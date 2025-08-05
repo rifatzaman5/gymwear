@@ -2,12 +2,12 @@
 
 import React from "react";
 
-const PortfolioPage = () => {
+const MainPage = () => {
   return (
-    <div className="relative min-h-screen bg-black text-white overflow-hidden">
+    <div>
       <h1>Hamza Hasmee</h1>
     </div>
   );
 };
 
-export default PortfolioPage;
+export default MainPage;
