@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Women Categories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font preconnect for better performance (optional but recommended) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen">
+    <!-- Navigation Header -->
+    <header class="fixed w-full top-0 z-50">
+      <nav class="nav-bar">
+        <!-- Brand Logo -->
+        <div class="flex-shrink-0">
+          <a
+            href="#"
+            class="logo no-underline hover:opacity-80 transition-opacity duration-300"
+          >
+            <img
+              src="images/logo.png"
+              alt="Logo"
+              style="height: 1em; vertical-align: middle"
+            />
+          </a>
+        </div>
+
+        <!-- Desktop Navigation Menu -->
+        <ul class="menu" role="menubar">
+          <li class="nav-item" role="none">
+            <a
+              href="#shop"
+              class="nav-link active"
+              role="menuitem"
+              aria-current="page"
+              >Shop</a
+            >
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#sale" class="nav-link" role="menuitem">Sale</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="men.html" class="nav-link" role="menuitem">Men</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="women.html" class="nav-link" role="menuitem">Women</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#accessories" class="nav-link" role="menuitem"
+              >Accessories</a
+            >
+          </li>
+        </ul>
+
+        <!-- Right Section Actions -->
+        <div class="right-section">
+          <!-- Wishlist Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Wishlist"
+            title="View Wishlist"
+          >
+            <i class="fas fa-heart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >0</span
+            >
+          </button>
+
+          <!-- Shopping Cart Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Shopping Cart"
+            title="View Cart"
+          >
+            <i class="fas fa-shopping-cart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >2</span
+            >
+          </button>
+
+          <!-- Sign In/Sign Up CTA Button -->
+          <button
+            class="cta-button hidden md:flex"
+            aria-label="Sign In or Sign Up"
+          >
+            <span class="cta-text">Sign In / Sign Up</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+          <!-- Mobile Menu Toggle -->
+          <button
+            class="mobile-menu-button lg:hidden"
+            id="mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div class="mobile-menu" id="mobile-menu" role="menu">
+          <ul class="flex flex-col">
+            <li class="mobile-nav-item" role="none">
+              <a href="#shop" class="mobile-nav-link active" role="menuitem"
+                >Shop</a
+              >
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#sale" class="mobile-nav-link" role="menuitem">Sale</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="men.html" class="mobile-nav-link" role="menuitem">Men</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="women.html" class="mobile-nav-link" role="menuitem"
+                >Women</a
+              >
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#accessories" class="mobile-nav-link" role="menuitem"
+                >Accessories</a
+              >
+            </li>
+          </ul>
+
+          <!-- Mobile CTA Button -->
+          <div class="mt-6 pt-6 border-t border-gray-700">
+            <button
+              class="cta-button w-full justify-center"
+              aria-label="Sign In or Sign Up"
+            >
+              <span class="cta-text">Sign In / Sign Up</span>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="pt-24">
+      <!-- Tab Header -->
+      <div class="tab-header px-4 sm:px-6 lg:px-20 py-8">
+        <!-- Main Tab Section -->
+        <div class="tab-main-section">
+          <div class="tab-men-frame">
+            <div class="tab-men-text">Women's Wear</div>
+          </div>
+        </div>
+
+        <!-- Category Menu -->
+        <div class="tab-menu">
+          <div class="tab-menu-item cursor-pointer" data-category="all">
+            <div class="tab-menu-text tab-active-menu">All</div>
+          </div>
+          <div class="tab-menu-item cursor-pointer" data-category="t-shirts">
+            <div class="tab-menu-text tab-inactive-menu">T-Shirts</div>
+          </div>
+          <div class="tab-menu-item cursor-pointer" data-category="leggings">
+            <div class="tab-menu-text tab-inactive-menu">Leggings</div>
+          </div>
+          <div class="tab-menu-item cursor-pointer" data-category="shorts">
+            <div class="tab-menu-text tab-inactive-menu">Shorts</div>
+          </div>
+          <div class="tab-menu-item cursor-pointer" data-category="sports-bras">
+            <div class="tab-menu-text tab-inactive-menu">Sports Bras</div>
+          </div>
+          <div
+            class="tab-menu-item cursor-pointer"
+            data-category="joggers-and-pants"
+          >
+            <div class="tab-menu-text tab-inactive-menu">Joggers and Pants</div>
+          </div>
+          <div class="tab-menu-item cursor-pointer" data-category="tops">
+            <div class="tab-menu-text tab-inactive-menu">Tops</div>
+          </div>
+          <div
+            class="tab-menu-item cursor-pointer"
+            data-category="hoodies-and-jackets"
+          >
+            <div class="tab-menu-text tab-inactive-menu">
+              Hoodies and Jackets
+            </div>
+          </div>
+          <div class="tab-menu-item cursor-pointer" data-category="tights">
+            <div class="tab-menu-text tab-inactive-menu">Tights</div>
+          </div>
+          <div class="tab-menu-item cursor-pointer" data-category="accessories">
+            <div class="tab-menu-text tab-inactive-menu">Accessories</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Categories Content -->
+      <div id="content-all" class="category-content">
+        <!-- Men's Sections -->
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <!-- Header -->
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Featured Collection</span>
+            </div>
+            <h2 class="section3-main-title">
+              Latest Women's Athletic Wear Collection
+            </h2>
+          </div>
+
+          <!-- Main Content Grid -->
+          <div
+            class="section3-content-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12"
+          >
+            <!-- Left Side - Sticky Card -->
+            <div class="section3-image-container">
+              <div class="section3-sticky-image">
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-2.svg"
+                      alt="Battle Box"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Side - Product Cards -->
+            <div class="section3-cards-container">
+              <div
+                class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6"
+              >
+                <!-- Card 1 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-5.svg"
+                      alt="Battle Box T-Shirt"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+
+                <!-- Card 2 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-3.svg"
+                      alt="Battle Box Jacket"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+
+                <!-- Card 3 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-5.svg"
+                      alt="Battle Box Shorts"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+
+                <!-- Card 4 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-4.svg"
+                      alt="Battle Box Tank Top"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-7.svg"
+                      alt="Battle Box Tank Top"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-6.svg"
+                      alt="Battle Box Tank Top"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Second Section - 4 Cards in Row -->
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <!-- Header -->
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Best Sellers</span>
+            </div>
+            <h2 class="section3-main-title">
+              Top Rated Women's Fitness Essentials
+            </h2>
+          </div>
+
+          <!-- 4 Cards in Row -->
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <!-- Card 1 -->
+            <a href="#" class="section3-card overflow-hidden">
+              <div class="relative">
+                <img
+                  src="images/gym-5.svg"
+                  alt="Battle Box T-Shirt"
+                  class="section3-product-image"
+                />
+                <button class="absolute top-3 right-3 p-2">
+                  <i class="far fa-heart section3-heart-icon text-lg"></i>
+                </button>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="section3-brand">Battle Box</p>
+                    <p class="section3-price">12,00$</p>
+                  </div>
+                  <button
+                    class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-plus text-sm"></i>
+                  </button>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 2 -->
+            <a href="#" class="section3-card overflow-hidden">
+              <div class="relative">
+                <img
+                  src="images/gym-3.svg"
+                  alt="Battle Box Jacket"
+                  class="section3-product-image"
+                />
+                <button class="absolute top-3 right-3 p-2">
+                  <i class="far fa-heart section3-heart-icon text-lg"></i>
+                </button>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="section3-brand">Battle Box</p>
+                    <p class="section3-price">12,00$</p>
+                  </div>
+                  <button
+                    class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-plus text-sm"></i>
+                  </button>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 3 -->
+            <a href="#" class="section3-card overflow-hidden">
+              <div class="relative">
+                <img
+                  src="images/gym-5.svg"
+                  alt="Battle Box Shorts"
+                  class="section3-product-image"
+                />
+                <button class="absolute top-3 right-3 p-2">
+                  <i class="far fa-heart section3-heart-icon text-lg"></i>
+                </button>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="section3-brand">Battle Box</p>
+                    <p class="section3-price">12,00$</p>
+                  </div>
+                  <button
+                    class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-plus text-sm"></i>
+                  </button>
+                </div>
+              </div>
+            </a>
+
+            <!-- Card 4 -->
+            <a href="#" class="section3-card overflow-hidden">
+              <div class="relative">
+                <img
+                  src="images/gym-4.svg"
+                  alt="Battle Box Tank Top"
+                  class="section3-product-image"
+                />
+                <button class="absolute top-3 right-3 p-2">
+                  <i class="far fa-heart section3-heart-icon text-lg"></i>
+                </button>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="section3-brand">Battle Box</p>
+                    <p class="section3-price">12,00$</p>
+                  </div>
+                  <button
+                    class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                  >
+                    <i class="fas fa-plus text-sm"></i>
+                  </button>
+                </div>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Third Section - Reversed Layout -->
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <!-- Header -->
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">New Arrivals</span>
+            </div>
+            <h2 class="section3-main-title">
+              Fresh Styles for Active Lifestyle
+            </h2>
+          </div>
+
+          <!-- Main Content Grid -->
+          <div
+            class="section3-content-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12"
+          >
+            <!-- Left Side - Product Cards -->
+            <div class="section3-cards-container">
+              <div
+                class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6"
+              >
+                <!-- Card 1 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-5.svg"
+                      alt="Battle Box T-Shirt"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+
+                <!-- Card 2 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-3.svg"
+                      alt="Battle Box Jacket"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+
+                <!-- Card 3 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-5.svg"
+                      alt="Battle Box Shorts"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+
+                <!-- Card 4 -->
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-4.svg"
+                      alt="Battle Box Tank Top"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-7.svg"
+                      alt="Battle Box Tank Top"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-8.svg"
+                      alt="Battle Box Tank Top"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Side - Sticky Card -->
+            <div class="section3-image-container">
+              <div class="section3-sticky-image">
+                <a href="#" class="section3-card overflow-hidden">
+                  <div class="relative">
+                    <img
+                      src="images/gym-2.svg"
+                      alt="Battle Box"
+                      class="section3-product-image"
+                    />
+                    <button class="absolute top-3 right-3 p-2">
+                      <i class="far fa-heart section3-heart-icon text-lg"></i>
+                    </button>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="section3-brand">Battle Box</p>
+                        <p class="section3-price">12,00$</p>
+                      </div>
+                      <button
+                        class="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                      >
+                        <i class="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- T-Shirts Content -->
+      <div id="content-t-shirts" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">T-Shirts Collection</span>
+            </div>
+            <h2 class="section3-main-title">Premium Women's T-Shirts</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-tshirt text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">T-Shirts coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Leggings Content -->
+      <div id="content-leggings" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Leggings Collection</span>
+            </div>
+            <h2 class="section3-main-title">Comfortable Women's Leggings</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-running text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Leggings coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Shorts Content -->
+      <div id="content-shorts" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Shorts Collection</span>
+            </div>
+            <h2 class="section3-main-title">Athletic Women's Shorts</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-male text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Shorts coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sports Bras Content -->
+      <div id="content-sports-bras" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Sports Bras Collection</span>
+            </div>
+            <h2 class="section3-main-title">Supportive Sports Bras</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-heart text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Sports Bras coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Joggers and Pants Content -->
+      <div id="content-joggers-and-pants" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Joggers & Pants</span>
+            </div>
+            <h2 class="section3-main-title">Comfortable Joggers and Pants</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-walking text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Joggers and Pants coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tops Content -->
+      <div id="content-tops" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Tops Collection</span>
+            </div>
+            <h2 class="section3-main-title">Stylish Athletic Tops</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-vest text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Tops coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Hoodies and Jackets Content -->
+      <div id="content-hoodies-and-jackets" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Hoodies & Jackets</span>
+            </div>
+            <h2 class="section3-main-title">Warm Hoodies and Jackets</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-jacket text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Hoodies and Jackets coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tights Content -->
+      <div id="content-tights" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Tights Collection</span>
+            </div>
+            <h2 class="section3-main-title">Performance Tights</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-user-ninja text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Tights coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Accessories Content -->
+      <div id="content-accessories" class="category-content hidden">
+        <section
+          class="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <div
+            class="section3-header flex flex-col gap-4 mb-20 items-center text-center"
+          >
+            <div
+              class="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center"
+            >
+              <div class="section3-badge-icon"></div>
+              <span class="section3-badge-text">Accessories</span>
+            </div>
+            <h2 class="section3-main-title">Essential Fitness Accessories</h2>
+          </div>
+          <div
+            class="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+          >
+            <div class="text-center p-8 bg-gray-50 rounded-lg">
+              <i class="fas fa-dumbbell text-4xl text-gray-400 mb-4"></i>
+              <p class="text-gray-600">Accessories coming soon</p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <!-- Mid CTA Section -->
+      <section class="mid-cta-section bg-white py-20 px-4 sm:px-6 lg:px-20">
+        <div class="mx-auto">
+          <div
+            class="cta-content-wrapper flex flex-col lg:flex-row gap-16 lg:gap-16 items-start"
+          >
+            <!-- Left Side - Header -->
+            <div class="cta-header flex-1">
+              <h2
+                class="cta-main-title text-black font-bold text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight uppercase opacity-90"
+              >
+                Gym Wear For Women - Women's Workout Clothes
+              </h2>
+            </div>
+
+            <!-- Right Side - Content -->
+            <div class="cta-content flex-1">
+              <div class="cta-text-content space-y-4">
+                <p
+                  class="cta-highlight text-gray-700 font-medium text-base leading-6"
+                >
+                  Premium Gym Wear For Women
+                </p>
+                <p
+                  class="cta-description text-gray-600 text-sm leading-relaxed"
+                >
+                  Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
+                  Aenean commodo ligula eget dolor. Aenean massa. Cum sociis
+                  natoque penatibus et magnis dis parturient montes, nascetur
+                  ridiculus mus. Donec quam felis, ultricies nec, pellentesque
+                  eu, pretium quis, sem. Nulla consequat massa quis enim. Donec
+                  pede justo, fringilla vel, aliquet nec, vulputate eget,
+                  arcu.massa. Cum sociis natoque penatibus et magnis dis
+                  parturient montes, nascetur ridiculus mus. Donec quam felis,
+                  ultricies nec, pellentesque eu, pretium quis, sem. Nulla
+                  consequat massa quis enim. Donec pede justo, fringilla vel,
+                  aliquet nec, vulputate eget, arcu
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-main">
+      <div class="footer-container">
+        <!-- Newsletter Section -->
+        <section class="footer-newsletter-section">
+          <div class="footer-newsletter-content">
+            <div class="footer-newsletter-text">
+              <h2 class="footer-main-heading">BECOME A PART OF THE PACK</h2>
+              <form class="footer-email-form">
+                <div class="footer-input-wrapper">
+                  <input
+                    type="email"
+                    class="footer-email-input"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+                <button type="submit" class="footer-subscribe-button">
+                  <span class="footer-subscribe-text">Subscribe</span>
+                </button>
+              </form>
+            </div>
+          </div>
+          <div class="footer-newsletter-image">
+            <img
+              src="images/hero.svg"
+              alt="Newsletter Image"
+              class="footer-image"
+            />
+          </div>
+        </section>
+
+        <!-- Main Footer Links -->
+        <section class="footer-links-section">
+          <div class="footer-links-container">
+            <!-- Logo Section -->
+            <div class="footer-logo-section">
+              <div class="footer-logo-wrapper">
+                <a href="#" class="footer-logo-link">
+                  <img
+                    src="images/logo.png  "
+                    alt="Company Logo"
+                    class="footer-logo-image"
+                  />
+                </a>
+              </div>
+            </div>
+
+            <!-- Footer Links Content -->
+            <div class="footer-links-content">
+              <!-- Shop Now Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Shop now</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Men</a>
+                  <a href="#" class="footer-nav-link">Women</a>
+                  <a href="#" class="footer-nav-link">Accessories</a>
+                  <a href="#" class="footer-nav-link">Modest workout clothes</a>
+                </nav>
+              </div>
+
+              <!-- Support Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Support</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Help center</a>
+                  <a href="#" class="footer-nav-link">Track my order</a>
+                  <a href="#" class="footer-nav-link">Delivery details</a>
+                  <a href="#" class="footer-nav-link">FAQ's</a>
+                </nav>
+              </div>
+
+              <!-- Social Column -->
+              <div class="footer-links-column footer-social-column">
+                <h4 class="footer-column-heading">Social</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-instagram"></i>
+                    <span>Instagram</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-facebook"></i>
+                    <span>Facebook</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-youtube"></i>
+                    <span>YouTube</span>
+                  </a>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Bottom -->
+          <div class="footer-bottom-section">
+            <div class="footer-bottom-content">
+              <p class="footer-copyright">
+                <span class="footer-copyright-symbol">©</span>
+                <span class="footer-copyright-year">2025</span>
+                <span class="footer-copyright-text"
+                  >SunLink INC all rights reserved</span
+                >
+              </p>
+              <nav class="footer-legal-links">
+                <a href="#" class="footer-legal-link">Terms & Conditions</a>
+                <a href="#" class="footer-legal-link">Privacy Policy</a>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <!-- Background Logo -->
+        <div class="footer-background-logo">
+          <img
+            src="images/logo.png"
+            alt="Background Logo"
+            class="footer-bg-logo-image"
+          />
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

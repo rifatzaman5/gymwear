@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Us</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font preconnect for better performance (optional but recommended) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen">
+    <!-- Navigation Header -->
+    <header class="fixed w-full top-0 z-50">
+      <nav class="nav-bar">
+        <!-- Brand Logo -->
+        <div class="flex-shrink-0">
+          <a
+            href="#"
+            class="logo no-underline hover:opacity-80 transition-opacity duration-300"
+          >
+            <img
+              src="images/logo.png"
+              alt="Logo"
+              style="height: 1em; vertical-align: middle"
+            />
+          </a>
+        </div>
+
+        <!-- Desktop Navigation Menu -->
+        <ul class="menu" role="menubar">
+          <li class="nav-item" role="none">
+            <a
+              href="#shop"
+              class="nav-link active"
+              role="menuitem"
+              aria-current="page"
+              >Shop</a
+            >
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#sale" class="nav-link" role="menuitem">Sale</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#men" class="nav-link" role="menuitem">Men</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#women" class="nav-link" role="menuitem">Women</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#accessories" class="nav-link" role="menuitem"
+              >Accessories</a
+            >
+          </li>
+        </ul>
+
+        <!-- Right Section Actions -->
+        <div class="right-section">
+          <!-- Wishlist Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Wishlist"
+            title="View Wishlist"
+          >
+            <i class="fas fa-heart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >0</span
+            >
+          </button>
+
+          <!-- Shopping Cart Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Shopping Cart"
+            title="View Cart"
+          >
+            <i class="fas fa-shopping-cart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >2</span
+            >
+          </button>
+
+          <!-- Sign In/Sign Up CTA Button -->
+          <button
+            class="cta-button hidden md:flex"
+            aria-label="Sign In or Sign Up"
+          >
+            <span class="cta-text">Sign In / Sign Up</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+          <!-- Mobile Menu Toggle -->
+          <button
+            class="mobile-menu-button lg:hidden"
+            id="mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div class="mobile-menu" id="mobile-menu" role="menu">
+          <ul class="flex flex-col">
+            <li class="mobile-nav-item" role="none">
+              <a href="#shop" class="mobile-nav-link active" role="menuitem"
+                >Shop</a
+              >
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#sale" class="mobile-nav-link" role="menuitem">Sale</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#men" class="mobile-nav-link" role="menuitem">Men</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#women" class="mobile-nav-link" role="menuitem">Women</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#accessories" class="mobile-nav-link" role="menuitem"
+                >Accessories</a
+              >
+            </li>
+          </ul>
+
+          <!-- Mobile CTA Button -->
+          <div class="mt-6 pt-6 border-t border-gray-700">
+            <button
+              class="cta-button w-full justify-center"
+              aria-label="Sign In or Sign Up"
+            >
+              <span class="cta-text">Sign In / Sign Up</span>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <!-- Main Content Container -->
+    <main class="pt-20">
+      <section style="background-color: #ffffff" class="overflow-hidden">
+        <!-- Hero with Modern Design -->
+        <div
+          class="relative about-us-section1-gradient-bg py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-20"
+        >
+          <div
+            class="absolute inset-0"
+            style="
+              background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.5) 0%,
+                rgba(174, 175, 178, 0.3) 100%
+              );
+            "
+          ></div>
+          <div class="relative z-10 mx-auto">
+            <div class="text-center space-y-8 about-us-section1-fade-in">
+              <div
+                class="inline-block px-6 py-2 backdrop-blur-sm rounded-full"
+                style="
+                  background: rgba(255, 255, 255, 0.8);
+                  border: 1px solid rgba(174, 175, 178, 0.5);
+                "
+              >
+                <span
+                  class="about-us-section1-hero-subtitle text-sm sm:text-base"
+                  >Our Story</span
+                >
+              </div>
+              <h1
+                class="about-us-section1-hero-title text-5xl sm:text-6xl lg:text-7xl xl:text-8xl leading-tight about-us-section1-floating"
+              >
+                We All Started<br />
+                <span class="about-us-section1-highlight">Somewhere</span>
+              </h1>
+              <p
+                class="text-xl sm:text-2xl max-w-3xl mx-auto leading-relaxed"
+                style="color: #6a6b70"
+              >
+                From passionate fitness enthusiasts to premium gymwear
+                innovators
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div
+          class="py-12 px-4 sm:px-8 lg:px-20"
+          style="background-color: #ffffff"
+        >
+          <div class="mx-auto about-us-section1-fade-in">
+            <div class="about-us-section1-stats-grid">
+              <div class="about-us-section1-stat-card">
+                <div class="text-3xl font-bold mb-2" style="color: #000000">
+                  2019
+                </div>
+                <div style="color: #6a6b70">Founded</div>
+              </div>
+              <div class="about-us-section1-stat-card">
+                <div class="text-3xl font-bold mb-2" style="color: #000000">
+                  50K+
+                </div>
+                <div style="color: #6a6b70">Happy Athletes</div>
+              </div>
+              <div class="about-us-section1-stat-card">
+                <div class="text-3xl font-bold mb-2" style="color: #000000">
+                  15+
+                </div>
+                <div style="color: #6a6b70">Countries</div>
+              </div>
+              <div class="about-us-section1-stat-card">
+                <div class="text-3xl font-bold mb-2" style="color: #000000">
+                  100%
+                </div>
+                <div style="color: #6a6b70">Quality Promise</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Image with Enhanced Design -->
+        <div
+          class="py-12 px-4 sm:px-8 lg:px-20"
+          style="background-color: #ffffff"
+        >
+          <div class="mx-auto about-us-section1-fade-in">
+            <div
+              class="about-us-section1-image-overlay about-us-section1-hover-card"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMJA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+                alt="Modern gym with premium equipment"
+                class="w-full h-96 sm:h-[500px] lg:h-[600px] object-cover transition-transform duration-700 hover:scale-105"
+              />
+              <div
+                class="absolute inset-0 flex items-center justify-center z-10 opacity-0 hover:opacity-100 transition-opacity duration-400"
+              >
+                <div
+                  class="backdrop-blur-sm px-8 py-4 rounded-full"
+                  style="background: rgba(255, 255, 255, 0.9)"
+                >
+                  <span class="font-semibold" style="color: #000000"
+                    >Where It All Began</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Mission & Vision with Modern Layout -->
+        <div
+          class="py-16 px-4 sm:px-8 lg:px-20 about-us-section1-dark-gradient bg-white"
+        >
+          <div class="mx-auto about-us-section1-fade-in">
+            <div class="text-center space-y-12">
+              <div class="space-y-6">
+                <h2
+                  class="mission-heading text-3xl sm:text-4xl lg:text-5xl"
+                  style="color: #000000"
+                >
+                  Mission & Vision
+                </h2>
+                <div
+                  class="w-24 h-1 mx-auto rounded-full"
+                  style="
+                    background: linear-gradient(to right, #bee304, #bee304);
+                  "
+                ></div>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
+                <div
+                  class="about-us-section1-glass-card p-8 rounded-2xl text-center"
+                >
+                  <div
+                    class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"
+                    style="background-color: #bee304"
+                  >
+                    <svg
+                      class="w-8 h-8"
+                      style="color: #000000"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h3 class="text-2xl font-bold mb-4" style="color: #ffffff">
+                    Our Mission
+                  </h3>
+                  <p class="leading-relaxed" style="color: #aeafb2">
+                    To empower every athlete with premium gymwear that enhances
+                    performance and confidence.
+                  </p>
+                </div>
+
+                <div
+                  class="about-us-section1-glass-card p-8 rounded-2xl text-center"
+                >
+                  <div
+                    class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"
+                    style="background-color: #bee304"
+                  >
+                    <svg
+                      class="w-8 h-8"
+                      style="color: #000000"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+                      />
+                    </svg>
+                  </div>
+                  <h3 class="text-2xl font-bold mb-4" style="color: #ffffff">
+                    Our Vision
+                  </h3>
+                  <p class="leading-relaxed" style="color: #aeafb2">
+                    To be the global leader in innovative, sustainable, and
+                    performance-driven athletic wear.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Image with Quote Overlay -->
+        <div class="relative">
+          <div
+            class="w-full h-96 sm:h-[600px] lg:h-[700px] overflow-hidden"
+            style="background-color: #aeafb2"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&ixid=M3wxMJA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+              alt="Athletes training together"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div
+            class="absolute inset-0 flex items-center justify-center"
+            style="background: rgba(0, 0, 0, 0.4)"
+          >
+            <div
+              class="max-w-4xl mx-auto px-4 text-center about-us-section1-fade-in"
+            >
+              <blockquote class="about-us-section1-quote-card">
+                <p
+                  class="text-2xl sm:text-3xl lg:text-4xl font-light leading-relaxed mb-6"
+                >
+                  "Quality gymwear that moves with you, supports your goals, and
+                  stands the test of time."
+                </p>
+                <div
+                  class="w-16 h-1 mx-auto mb-4"
+                  style="background-color: #ffffff"
+                ></div>
+                <cite class="text-lg not-italic" style="color: #aeafb2"
+                  >Our Promise to Every Athlete</cite
+                >
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        class="about-us-carousel-section px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+      >
+        <div class="mx-auto">
+          <!-- Header -->
+          <header class="text-center mb-24">
+            <div class="flex flex-col items-center gap-6 mb-8">
+              <!-- Badge -->
+              <div
+                class="flex items-center gap-2 px-4 py-2 rounded-full border border-transparent"
+              >
+                <div class="about-us-carousel-badge-icon"></div>
+                <span
+                  class="about-us-carousel-badge-text text-sm font-semibold lowercase tracking-wide"
+                  >JOURNEY</span
+                >
+              </div>
+
+              <!-- Title -->
+              <h1
+                class="about-us-carousel-title text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-tight text-center"
+              >
+                The Journey So Far
+              </h1>
+            </div>
+          </header>
+
+          <!-- Carousel Container -->
+          <div class="relative">
+            <!-- Left Navigation Arrow (Desktop Only) -->
+            <button
+              id="leftArrowBtn"
+              class="about-us-carousel-nav-button hidden lg:flex absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-16 w-12 h-12 rounded-full items-center justify-center z-10"
+              aria-label="Previous slide"
+            >
+              <i class="fas fa-chevron-left text-white text-lg"></i>
+            </button>
+
+            <!-- Right Navigation Arrow (Desktop Only) -->
+            <button
+              id="rightArrowBtn"
+              class="about-us-carousel-nav-button hidden lg:flex absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-16 w-12 h-12 rounded-full items-center justify-center z-10"
+              aria-label="Next slide"
+            >
+              <i class="fas fa-chevron-right text-white text-lg"></i>
+            </button>
+
+            <!-- Cards Container -->
+            <div
+              id="carouselContainer"
+              class="about-us-carousel-container flex gap-6 overflow-x-auto pb-4 scrollbar-hide"
+            >
+              <!-- Card 1 - 2020 -->
+              <article
+                class="about-us-carousel-card flex-shrink-0 rounded-lg overflow-hidden"
+              >
+                <a href="#" class="block h-full">
+                  <div class="h-2/3">
+                    <img
+                      src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                      alt="Gymwear brand founding in 2020"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div
+                    class="about-us-carousel-card-content h-1/3 p-4 flex flex-col justify-center"
+                  >
+                    <div class="space-y-2">
+                      <h3 class="about-us-carousel-card-year font-bold text-lg">
+                        2020
+                      </h3>
+                      <p
+                        class="about-us-carousel-card-text text-sm leading-relaxed font-normal"
+                      >
+                        Founded our premium gymwear brand with a vision to
+                        revolutionize athletic apparel through innovative design
+                        and superior quality materials.
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              </article>
+
+              <!-- Card 2 - 2021 -->
+              <article
+                class="about-us-carousel-card flex-shrink-0 rounded-lg overflow-hidden"
+              >
+                <a href="#" class="block h-full">
+                  <div class="h-2/3">
+                    <img
+                      src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                      alt="Gymwear product launch in 2021"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div
+                    class="about-us-carousel-card-content h-1/3 p-4 flex flex-col justify-center"
+                  >
+                    <div class="space-y-2">
+                      <h3 class="about-us-carousel-card-year font-bold text-lg">
+                        2021
+                      </h3>
+                      <p
+                        class="about-us-carousel-card-text text-sm leading-relaxed font-normal"
+                      >
+                        Launched our first collection featuring moisture-wicking
+                        fabrics and ergonomic designs, gaining recognition from
+                        fitness enthusiasts worldwide.
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              </article>
+
+              <!-- Card 3 - 2022 -->
+              <article
+                class="about-us-carousel-card flex-shrink-0 rounded-lg overflow-hidden"
+              >
+                <a href="#" class="block h-full">
+                  <div class="h-2/3">
+                    <img
+                      src="https://images.unsplash.com/photo-1549476464-37392f717541?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                      alt="Gymwear expansion in 2022"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div
+                    class="about-us-carousel-card-content h-1/3 p-4 flex flex-col justify-center"
+                  >
+                    <div class="space-y-2">
+                      <h3 class="about-us-carousel-card-year font-bold text-lg">
+                        2022
+                      </h3>
+                      <p
+                        class="about-us-carousel-card-text text-sm leading-relaxed font-normal"
+                      >
+                        Expanded internationally and introduced sustainable
+                        materials, partnering with eco-friendly suppliers to
+                        reduce our environmental impact.
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              </article>
+
+              <!-- Card 4 - 2023 -->
+              <article
+                class="about-us-carousel-card flex-shrink-0 rounded-lg overflow-hidden"
+              >
+                <a href="#" class="block h-full">
+                  <div class="h-2/3">
+                    <img
+                      src="https://images.unsplash.com/photo-1583500178690-82b2203ad093?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                      alt="Gymwear innovation in 2023"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div
+                    class="about-us-carousel-card-content h-1/3 p-4 flex flex-col justify-center"
+                  >
+                    <div class="space-y-2">
+                      <h3 class="about-us-carousel-card-year font-bold text-lg">
+                        2023
+                      </h3>
+                      <p
+                        class="about-us-carousel-card-text text-sm leading-relaxed font-normal"
+                      >
+                        Reached 50,000+ satisfied customers globally and
+                        launched our premium performance line with advanced
+                        compression technology.
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              </article>
+
+              <!-- Card 5 - 2024 -->
+              <article
+                class="about-us-carousel-card flex-shrink-0 rounded-lg overflow-hidden"
+              >
+                <a href="#" class="block h-full">
+                  <div class="h-2/3">
+                    <img
+                      src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                      alt="Gymwear future in 2024"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div
+                    class="about-us-carousel-card-content h-1/3 p-4 flex flex-col justify-center"
+                  >
+                    <div class="space-y-2">
+                      <h3 class="about-us-carousel-card-year font-bold text-lg">
+                        2024
+                      </h3>
+                      <p
+                        class="about-us-carousel-card-text text-sm leading-relaxed font-normal"
+                      >
+                        Continuing innovation with smart fabric technology and
+                        expanding our community of athletes who trust our brand
+                        for peak performance.
+                      </p>
+                    </div>
+                  </div>
+                </a>
+              </article>
+            </div>
+
+            <!-- Navigation Buttons (Mobile Only) -->
+            <div class="flex justify-center items-center gap-8 mt-8 lg:hidden">
+              <button
+                id="prevBtn"
+                class="about-us-carousel-nav-button w-12 h-12 rounded-full flex items-center justify-center"
+                aria-label="Previous slide"
+              >
+                <i class="fas fa-chevron-left text-white text-lg"></i>
+              </button>
+
+              <button
+                id="nextBtn"
+                class="about-us-carousel-nav-button w-12 h-12 rounded-full flex items-center justify-center"
+                aria-label="Next slide"
+              >
+                <i class="fas fa-chevron-right text-white text-lg"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="about-us-context-section py-20 px-4 sm:px-8 lg:px-20">
+        <div class="mx-auto">
+          <div
+            class="flex flex-col lg:flex-row gap-8 lg:gap-20 items-start about-us-context-flex-container"
+          >
+            <!-- Title Section -->
+            <div
+              class="lg:flex-shrink-0 lg:w-1/3 about-us-context-left-section"
+            >
+              <h2 class="about-us-context-title">Our Values</h2>
+              <p
+                class="text-lg leading-relaxed mt-6 mb-8"
+                style="color: #6a6b70; font-family: 'Inter', sans-serif"
+              >
+                The principles that drive every stitch, every design, and every
+                relationship we build with our athletic community.
+              </p>
+            </div>
+
+            <!-- Values Container -->
+            <div class="about-us-context-values-container flex-1 w-full">
+              <div class="space-y-6">
+                <!-- Value 1 -->
+                <article class="about-us-context-value-card">
+                  <div class="about-us-context-value-number">01</div>
+                  <div class="about-us-context-value-icon">
+                    <i
+                      class="fas fa-trophy text-2xl"
+                      style="color: #000000"
+                    ></i>
+                  </div>
+                  <h3 class="about-us-context-value-title">
+                    Performance Excellence
+                  </h3>
+                  <p class="about-us-context-value-description">
+                    Push your limits with premium gymwear engineered for maximum
+                    performance. Every fabric, every cut, every detail is
+                    designed to help you achieve greatness in your fitness
+                    journey.
+                  </p>
+                </article>
+
+                <!-- Value 2 -->
+                <article class="about-us-context-value-card">
+                  <div class="about-us-context-value-number">02</div>
+                  <div class="about-us-context-value-icon">
+                    <i class="fas fa-users text-2xl" style="color: #000000"></i>
+                  </div>
+                  <h3 class="about-us-context-value-title">
+                    Community Strength
+                  </h3>
+                  <p class="about-us-context-value-description">
+                    Build unbreakable bonds with fellow athletes who share your
+                    passion. Together, we create a supportive ecosystem where
+                    everyone thrives and achieves their personal best.
+                  </p>
+                </article>
+
+                <!-- Value 3 -->
+                <article class="about-us-context-value-card">
+                  <div class="about-us-context-value-icon">
+                    <i class="fas fa-leaf text-2xl" style="color: #000000"></i>
+                  </div>
+                  <div class="about-us-context-value-number">03</div>
+                  <h3 class="about-us-context-value-title">
+                    Sustainable Innovation
+                  </h3>
+                  <p class="about-us-context-value-description">
+                    Create positive impact through eco-conscious materials and
+                    revolutionary designs. We're committed to protecting the
+                    planet while delivering cutting-edge athletic wear.
+                  </p>
+                </article>
+
+                <!-- Value 4 -->
+                <article class="about-us-context-value-card">
+                  <div class="about-us-context-value-number">04</div>
+                  <div class="about-us-context-value-icon">
+                    <i class="fas fa-fire text-2xl" style="color: #000000"></i>
+                  </div>
+                  <h3 class="about-us-context-value-title">Fearless Pursuit</h3>
+                  <p class="about-us-context-value-description">
+                    Embrace every challenge as an opportunity to grow stronger.
+                    We believe in transforming setbacks into comebacks, turning
+                    every workout into a victory.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="about-us-journey-section about-us-journey-flex-container">
+        <!-- Left Sticky Title Section -->
+        <div class="about-us-journey-left-section">
+          <h2 class="about-us-journey-title">Starting of our journey</h2>
+        </div>
+
+        <!-- Main Content Section -->
+        <div class="about-us-journey-main">
+          <!-- Content Block 1 -->
+          <div class="about-us-journey-content-block">
+            <h3 class="about-us-journey-block-title">
+              Starting of our journey
+            </h3>
+            <p class="about-us-journey-description">
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+              eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+              enim ad minim veniam, quis nostrud exercitation ullamco laboris
+              nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+              reprehenderit in voluptate velit esse cillum dolore eu fugiat
+              nulla pariatur. Excepteur sint occaecat cupidatat non proident,
+              sunt in culpa qui officia deserunt mollit anim id est laborum.
+            </p>
+          </div>
+
+          <!-- Image 1 -->
+          <img
+            class="about-us-journey-image"
+            src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+            alt="Journey Image 1"
+          />
+
+          <!-- Content Block 2 -->
+          <div class="about-us-journey-content-block">
+            <h3 class="about-us-journey-block-title">
+              Building our foundation
+            </h3>
+            <p class="about-us-journey-description">
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+              eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+              enim ad minim veniam, quis nostrud exercitation ullamco laboris
+              nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+              reprehenderit in voluptate velit esse cillum dolore eu fugiat
+              nulla pariatur. Excepteur sint occaecat cupidatat non proident,
+              sunt in culpa qui officia deserunt mollit anim id est laborum.
+            </p>
+          </div>
+
+          <!-- Image 2 -->
+          <img
+            class="about-us-journey-image"
+            src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+            alt="Journey Image 2"
+          />
+
+          <!-- Content Block 3 -->
+          <div class="about-us-journey-content-block">
+            <h3 class="about-us-journey-block-title">Growing our community</h3>
+            <p class="about-us-journey-description">
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+              eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+              enim ad minim veniam, quis nostrud exercitation ullamco laboris
+              nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
+              reprehenderit in voluptate velit esse cillum dolore eu fugiat
+              nulla pariatur. Excepteur sint occaecat cupidatat non proident,
+              sunt in culpa qui officia deserunt mollit anim id est laborum.
+            </p>
+          </div>
+
+          <!-- Image 3 -->
+          <img
+            class="about-us-journey-image"
+            src="https://images.unsplash.com/photo-1549476464-37392f717541?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2087&q=80"
+            alt="Journey Image 3"
+          />
+        </div>
+      </section>
+    </main>
+    <footer class="footer-main">
+      <div class="footer-container">
+        <!-- Newsletter Section -->
+        <section class="footer-newsletter-section">
+          <div class="footer-newsletter-content">
+            <div class="footer-newsletter-text">
+              <h2 class="footer-main-heading">BECOME A PART OF THE PACK</h2>
+              <form class="footer-email-form">
+                <div class="footer-input-wrapper">
+                  <input
+                    type="email"
+                    class="footer-email-input"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+                <button type="submit" class="footer-subscribe-button">
+                  <span class="footer-subscribe-text">Subscribe</span>
+                </button>
+              </form>
+            </div>
+          </div>
+          <div class="footer-newsletter-image">
+            <img
+              src="images/hero.svg"
+              alt="Newsletter Image"
+              class="footer-image"
+            />
+          </div>
+        </section>
+
+        <!-- Main Footer Links -->
+        <section class="footer-links-section">
+          <div class="footer-links-container">
+            <!-- Logo Section -->
+            <div class="footer-logo-section">
+              <div class="footer-logo-wrapper">
+                <a href="#" class="footer-logo-link">
+                  <img
+                    src="images/logo.png  "
+                    alt="Company Logo"
+                    class="footer-logo-image"
+                  />
+                </a>
+              </div>
+            </div>
+
+            <!-- Footer Links Content -->
+            <div class="footer-links-content">
+              <!-- Shop Now Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Shop now</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Men</a>
+                  <a href="#" class="footer-nav-link">Women</a>
+                  <a href="#" class="footer-nav-link">Accessories</a>
+                  <a href="#" class="footer-nav-link">Modest workout clothes</a>
+                </nav>
+              </div>
+
+              <!-- Support Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Support</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Help center</a>
+                  <a href="#" class="footer-nav-link">Track my order</a>
+                  <a href="#" class="footer-nav-link">Delivery details</a>
+                  <a href="#" class="footer-nav-link">FAQ's</a>
+                </nav>
+              </div>
+
+              <!-- Social Column -->
+              <div class="footer-links-column footer-social-column">
+                <h4 class="footer-column-heading">Social</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-instagram"></i>
+                    <span>Instagram</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-facebook"></i>
+                    <span>Facebook</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-youtube"></i>
+                    <span>YouTube</span>
+                  </a>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Bottom -->
+          <div class="footer-bottom-section">
+            <div class="footer-bottom-content">
+              <p class="footer-copyright">
+                <span class="footer-copyright-symbol">©</span>
+                <span class="footer-copyright-year">2025</span>
+                <span class="footer-copyright-text"
+                  >SunLink INC all rights reserved</span
+                >
+              </p>
+              <nav class="footer-legal-links">
+                <a href="#" class="footer-legal-link">Terms & Conditions</a>
+                <a href="#" class="footer-legal-link">Privacy Policy</a>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <!-- Background Logo -->
+        <div class="footer-background-logo">
+          <img
+            src="images/logo.png"
+            alt="Background Logo"
+            class="footer-bg-logo-image"
+          />
+        </div>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { FaShoppingCart, FaHeart, FaArrowRight } from "react-icons/fa";
 
 const Header = () => (
   <header className="fixed w-full top-0 z-50">
@@ -59,7 +60,7 @@ const Header = () => (
           aria-label="Wishlist"
           title="View Wishlist"
         >
-          <i className="fas fa-heart"></i>
+          <FaHeart size={20} aria-hidden="true" />
           <span
             className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
           >
@@ -72,7 +73,7 @@ const Header = () => (
           aria-label="Shopping Cart"
           title="View Cart"
         >
-          <i className="fas fa-shopping-cart"></i>
+          <FaShoppingCart size={20} aria-hidden="true" />
           <span
             className="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
           >
@@ -85,7 +86,7 @@ const Header = () => (
           aria-label="Sign In or Sign Up"
         >
           <span className="cta-text">Sign In / Sign Up</span>
-          <i className="fas fa-arrow-right"></i>
+          <FaArrowRight size={20} aria-hidden="true" />
         </button>
 
         <button
@@ -133,7 +134,7 @@ const Header = () => (
             aria-label="Sign In or Sign Up"
           >
             <span className="cta-text">Sign In / Sign Up</span>
-            <i className="fas fa-arrow-right"></i>
+            <FaArrowRight size={20} aria-hidden="true" />
           </button>
         </div>
       </div>

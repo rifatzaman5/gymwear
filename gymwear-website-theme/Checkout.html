@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Detaails</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font preconnect for better performance (optional but recommended) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen">
+    <!-- Navigation Header -->
+    <header class="fixed w-full top-0 z-50">
+      <nav class="nav-bar">
+        <!-- Brand Logo -->
+        <div class="flex-shrink-0">
+          <a
+            href="#"
+            class="logo no-underline hover:opacity-80 transition-opacity duration-300"
+          >
+            <img
+              src="images/logo.png"
+              alt="Logo"
+              style="height: 1em; vertical-align: middle"
+            />
+          </a>
+        </div>
+
+        <!-- Desktop Navigation Menu -->
+        <ul class="menu" role="menubar">
+          <li class="nav-item" role="none">
+            <a
+              href="#shop"
+              class="nav-link active"
+              role="menuitem"
+              aria-current="page"
+              >Shop</a
+            >
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#sale" class="nav-link" role="menuitem">Sale</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#men" class="nav-link" role="menuitem">Men</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#women" class="nav-link" role="menuitem">Women</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#accessories" class="nav-link" role="menuitem"
+              >Accessories</a
+            >
+          </li>
+        </ul>
+
+        <!-- Right Section Actions -->
+        <div class="right-section">
+          <!-- Wishlist Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Wishlist"
+            title="View Wishlist"
+          >
+            <i class="fas fa-heart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >0</span
+            >
+          </button>
+
+          <!-- Shopping Cart Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Shopping Cart"
+            title="View Cart"
+          >
+            <i class="fas fa-shopping-cart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >2</span
+            >
+          </button>
+
+          <!-- Sign In/Sign Up CTA Button -->
+          <button
+            class="cta-button hidden md:flex"
+            aria-label="Sign In or Sign Up"
+          >
+            <span class="cta-text">Sign In / Sign Up</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+          <!-- Mobile Menu Toggle -->
+          <button
+            class="mobile-menu-button lg:hidden"
+            id="mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div class="mobile-menu" id="mobile-menu" role="menu">
+          <ul class="flex flex-col">
+            <li class="mobile-nav-item" role="none">
+              <a href="#shop" class="mobile-nav-link active" role="menuitem"
+                >Shop</a
+              >
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#sale" class="mobile-nav-link" role="menuitem">Sale</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#men" class="mobile-nav-link" role="menuitem">Men</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#women" class="mobile-nav-link" role="menuitem">Women</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#accessories" class="mobile-nav-link" role="menuitem"
+                >Accessories</a
+              >
+            </li>
+          </ul>
+
+          <!-- Mobile CTA Button -->
+          <div class="mt-6 pt-6 border-t border-gray-700">
+            <button
+              class="cta-button w-full justify-center"
+              aria-label="Sign In or Sign Up"
+            >
+              <span class="cta-text">Sign In / Sign Up</span>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <!-- Main Content Container -->
+    <main class="pt-24">
+      <section class="px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20 bg-white">
+        <div class="mx-auto">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            <!-- Checkout Form -->
+            <div class="space-y-12">
+              <div class="text-center lg:text-left">
+                <h1 class="checkout-section-title">Checkout Form</h1>
+              </div>
+
+              <form class="space-y-6">
+                <!-- Email Section -->
+                <div class="space-y-2">
+                  <label class="checkout-label block">Email</label>
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  />
+                </div>
+
+                <!-- Delivery Section -->
+                <div class="space-y-6">
+                  <h2 class="checkout-section-title">Delivery</h2>
+
+                  <!-- Country -->
+                  <div class="space-y-2">
+                    <label class="checkout-label block">Country</label>
+                    <div class="relative">
+                      <select
+                        class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none transition-all duration-200"
+                      >
+                        <option>Enter your country</option>
+                        <option>Pakistan</option>
+                        <option>India</option>
+                        <option>United States</option>
+                        <option>United Kingdom</option>
+                      </select>
+                      <i
+                        class="fas fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"
+                      ></i>
+                    </div>
+                  </div>
+
+                  <!-- Name Fields -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                      <label class="checkout-label block">First Name</label>
+                      <input
+                        type="text"
+                        placeholder="Name"
+                        class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      />
+                    </div>
+                    <div class="space-y-2">
+                      <label class="checkout-label block">Last Name</label>
+                      <input
+                        type="text"
+                        placeholder="Name"
+                        class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Address -->
+                  <div class="space-y-2">
+                    <label class="checkout-label block">Address</label>
+                    <input
+                      type="text"
+                      placeholder="Apartment, suite (etc)"
+                      class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    />
+                  </div>
+
+                  <!-- City and Postal Code -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                      <label class="checkout-label block">City</label>
+                      <input
+                        type="text"
+                        placeholder="Lahore"
+                        class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      />
+                    </div>
+                    <div class="space-y-2">
+                      <label class="checkout-label block"
+                        >Postal Code (optional)</label
+                      >
+                      <input
+                        type="text"
+                        placeholder="5108"
+                        class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Phone Number -->
+                  <div class="space-y-2">
+                    <label class="checkout-label block">Number</label>
+                    <input
+                      type="tel"
+                      placeholder="+92 987382 8967"
+                      class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    />
+                  </div>
+                </div>
+
+                <!-- Shipping Method -->
+                <div class="space-y-4">
+                  <label class="checkout-label block">Shipping Method</label>
+                  <div
+                    class="bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm"
+                  >
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="checkout-shipping-title"
+                          >Express Courier (Air)</span
+                        >
+                        <span class="checkout-shipping-price">$230</span>
+                      </div>
+                      <p class="checkout-price-text">4 to 5 business days</p>
+                      <p class="checkout-price-text">
+                        Prepayment of duties and taxes supported
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Duties and Taxes -->
+                <div class="space-y-4">
+                  <label class="checkout-label block">Duties and taxes</label>
+
+                  <!-- Pay now option -->
+                  <label
+                    class="bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors duration-200 block"
+                  >
+                    <div class="flex items-start space-x-3">
+                      <input
+                        type="radio"
+                        name="duties_taxes"
+                        value="pay_now"
+                        class="checkout-radio mt-1"
+                        checked
+                      />
+                      <div class="flex-1">
+                        <p class="checkout-label">Pay now</p>
+                        <p class="checkout-input text-sm">
+                          No additional fees on delivery
+                        </p>
+                      </div>
+                    </div>
+                  </label>
+
+                  <!-- Pay on delivery option -->
+                  <label
+                    class="bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors duration-200 block"
+                  >
+                    <div class="flex items-start space-x-3">
+                      <input
+                        type="radio"
+                        name="duties_taxes"
+                        value="pay_on_delivery"
+                        class="checkout-radio mt-1"
+                      />
+                      <div class="flex-1">
+                        <p class="checkout-label">Pay on deliver</p>
+                        <p class="checkout-input text-sm">
+                          Additional fees may apply
+                        </p>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
+                <!-- Payment Section -->
+                <div class="space-y-6">
+                  <h2 class="checkout-section-title">Payment</h2>
+
+                  <div class="space-y-4">
+                    <label class="checkout-label block">Duties and taxes</label>
+
+                    <!-- Credit/Debit Card Option -->
+                    <label
+                      class="bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm cursor-pointer block"
+                    >
+                      <div class="space-y-6">
+                        <!-- Card Option Header -->
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-start space-x-3">
+                            <input
+                              type="radio"
+                              name="payment_method"
+                              value="card"
+                              class="checkout-radio mt-1"
+                              checked
+                            />
+                            <div>
+                              <p class="checkout-label">Credit or Debit Card</p>
+                              <p class="checkout-input text-sm">
+                                No additional fees on delivery
+                              </p>
+                            </div>
+                          </div>
+                          <div class="flex items-center space-x-4">
+                            <img
+                              src="images/MasterCard.svg"
+                              alt="Mastercard"
+                              class="w-8 h-6"
+                            />
+                            <img
+                              src="images/Visa.svg"
+                              alt="Visa"
+                              class="w-8 h-3"
+                            />
+                            <img
+                              src="images/PayPal.svg"
+                              alt="PayPal"
+                              class="w-8 h-2"
+                            />
+                            <img
+                              src="images/unionpay.svg"
+                              alt="UnionPay"
+                              class="w-8 h-5"
+                            />
+                          </div>
+                        </div>
+
+                        <!-- Card Details -->
+                        <div class="space-y-5" id="card-details">
+                          <!-- Card Number -->
+                          <div class="space-y-2">
+                            <label class="checkout-label block"
+                              >Card number</label
+                            >
+                            <input
+                              type="text"
+                              placeholder="1237 67567 78656"
+                              class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            />
+                          </div>
+
+                          <!-- Expiration and Security Code -->
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                              <label class="checkout-label block"
+                                >Expiration</label
+                              >
+                              <input
+                                type="text"
+                                placeholder="MM/YYYY"
+                                class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                              />
+                            </div>
+                            <div class="space-y-2">
+                              <label class="checkout-label block"
+                                >Security code</label
+                              >
+                              <input
+                                type="text"
+                                placeholder="****"
+                                class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                              />
+                            </div>
+                          </div>
+
+                          <!-- Card Holder Name -->
+                          <div class="space-y-2">
+                            <label class="checkout-label block"
+                              >Card holder name</label
+                            >
+                            <input
+                              type="text"
+                              placeholder="Name"
+                              class="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            />
+                          </div>
+
+                          <!-- Use shipping address checkbox -->
+                          <label
+                            class="flex items-start space-x-3 cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              class="checkout-checkbox mt-1"
+                              checked
+                            />
+                            <p class="checkout-label">
+                              Use shipping address as billing
+                            </p>
+                          </label>
+                        </div>
+                      </div>
+                    </label>
+
+                    <!-- More Payment Options -->
+                    <label
+                      class="bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors duration-200 block"
+                    >
+                      <div class="flex items-start space-x-3">
+                        <input
+                          type="radio"
+                          name="payment_method"
+                          value="more_options"
+                          class="checkout-radio mt-1"
+                        />
+                        <p class="checkout-label">More payment options</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Pay Now Button -->
+                <div class="pt-6">
+                  <button
+                    type="submit"
+                    class="checkout-green-bg w-full mx-auto lg:mx-0 px-6 py-3 rounded-lg flex items-center justify-center space-x-2 text-black font-semibold hover:opacity-90 transition-opacity duration-200 checkout-green-shadow"
+                  >
+                    <span class="font-semibold">Pay Now</span>
+                    <i class="fas fa-arrow-right"></i>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Order Summary - Sticky on large screens -->
+            <div class="lg:pl-8">
+              <div class="sticky-summary">
+                <div class="bg-white rounded-lg shadow-sm p-6 space-y-8">
+                  <!-- Product Item -->
+                  <div class="space-y-6">
+                    <!-- Product Card -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                      <div class="flex items-center gap-4">
+                        <!-- Product Image -->
+                        <div class="flex-shrink-0">
+                          <img
+                            class="checkout-product-image w-20 h-20 md:w-24 md:h-24 rounded-lg"
+                            src="images/gym-2.svg"
+                            alt="WORDMARK CREW SOCKS 3 PACK -PEARL WHITE"
+                          />
+                        </div>
+
+                        <!-- Product Details -->
+                        <div class="flex-1 min-w-0">
+                          <div class="space-y-2">
+                            <div
+                              class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2"
+                            >
+                              <h3 class="checkout-product-title flex-1 pr-2">
+                                WORDMARK CREW SOCKS 3 PACK -PEARL WHITE
+                              </h3>
+                              <div
+                                class="checkout-shipping-price flex-shrink-0"
+                              >
+                                Rs 21,600.00
+                              </div>
+                            </div>
+                            <p class="checkout-product-size">SIZE: S</p>
+                          </div>
+                        </div>
+
+                        <!-- Quantity Badge -->
+                        <div class="flex-shrink-0">
+                          <span class="checkout-quantity-badge">1</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Discount Code Field -->
+                    <div class="flex flex-col sm:flex-row gap-4">
+                      <div class="flex-1">
+                        <input
+                          type="text"
+                          placeholder="Discount code or gift card"
+                          class="checkout-input w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                          id="discount-input"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        class="px-6 py-3 bg-gray-50 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors checkout-input duration-200"
+                        id="apply-discount"
+                      >
+                        APPLY
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Order Summary -->
+                  <div class="space-y-4">
+                    <!-- Subtotal -->
+                    <div class="flex items-center justify-between">
+                      <span class="checkout-subtotal-label">Subtotal</span>
+                      <span class="checkout-shipping-price" id="subtotal"
+                        >Rs 21,600.00</span
+                      >
+                    </div>
+
+                    <!-- Shipping -->
+                    <div class="flex items-center justify-between">
+                      <span class="checkout-subtotal-label">Shipping</span>
+                      <span class="checkout-shipping-price" id="shipping"
+                        >Rs 4,366.00</span
+                      >
+                    </div>
+
+                    <!-- Total -->
+                    <div class="pt-4 border-t border-gray-200">
+                      <div class="flex items-center justify-between">
+                        <span class="checkout-total-label">Total</span>
+                        <span class="checkout-total-price" id="total"
+                          >Rs 25,966.00</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-main">
+      <div class="footer-container">
+        <!-- Newsletter Section -->
+        <section class="footer-newsletter-section">
+          <div class="footer-newsletter-content">
+            <div class="footer-newsletter-text">
+              <h2 class="footer-main-heading">BECOME A PART OF THE PACK</h2>
+              <form class="footer-email-form">
+                <div class="footer-input-wrapper">
+                  <input
+                    type="email"
+                    class="footer-email-input"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+                <button type="submit" class="footer-subscribe-button">
+                  <span class="footer-subscribe-text">Subscribe</span>
+                </button>
+              </form>
+            </div>
+          </div>
+          <div class="footer-newsletter-image">
+            <img
+              src="images/hero.svg"
+              alt="Newsletter Image"
+              class="footer-image"
+            />
+          </div>
+        </section>
+
+        <!-- Main Footer Links -->
+        <section class="footer-links-section">
+          <div class="footer-links-container">
+            <!-- Logo Section -->
+            <div class="footer-logo-section">
+              <div class="footer-logo-wrapper">
+                <a href="#" class="footer-logo-link">
+                  <img
+                    src="images/logo.png  "
+                    alt="Company Logo"
+                    class="footer-logo-image"
+                  />
+                </a>
+              </div>
+            </div>
+
+            <!-- Footer Links Content -->
+            <div class="footer-links-content">
+              <!-- Shop Now Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Shop now</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Men</a>
+                  <a href="#" class="footer-nav-link">Women</a>
+                  <a href="#" class="footer-nav-link">Accessories</a>
+                  <a href="#" class="footer-nav-link">Modest workout clothes</a>
+                </nav>
+              </div>
+
+              <!-- Support Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Support</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Help center</a>
+                  <a href="#" class="footer-nav-link">Track my order</a>
+                  <a href="#" class="footer-nav-link">Delivery details</a>
+                  <a href="#" class="footer-nav-link">FAQ's</a>
+                </nav>
+              </div>
+
+              <!-- Social Column -->
+              <div class="footer-links-column footer-social-column">
+                <h4 class="footer-column-heading">Social</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-instagram"></i>
+                    <span>Instagram</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-facebook"></i>
+                    <span>Facebook</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-youtube"></i>
+                    <span>YouTube</span>
+                  </a>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Bottom -->
+          <div class="footer-bottom-section">
+            <div class="footer-bottom-content">
+              <p class="footer-copyright">
+                <span class="footer-copyright-symbol">©</span>
+                <span class="footer-copyright-year">2025</span>
+                <span class="footer-copyright-text"
+                  >SunLink INC all rights reserved</span
+                >
+              </p>
+              <nav class="footer-legal-links">
+                <a href="#" class="footer-legal-link">Terms & Conditions</a>
+                <a href="#" class="footer-legal-link">Privacy Policy</a>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <!-- Background Logo -->
+        <div class="footer-background-logo">
+          <img
+            src="images/logo.png"
+            alt="Background Logo"
+            class="footer-bg-logo-image"
+          />
+        </div>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>

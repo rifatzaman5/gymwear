@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Detaails</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font preconnect for better performance (optional but recommended) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen">
+    <!-- Navigation Header -->
+    <header class="fixed w-full top-0 z-50">
+      <nav class="nav-bar">
+        <!-- Brand Logo -->
+        <div class="flex-shrink-0">
+          <a
+            href="#"
+            class="logo no-underline hover:opacity-80 transition-opacity duration-300"
+          >
+            <img
+              src="images/logo.png"
+              alt="Logo"
+              style="height: 1em; vertical-align: middle"
+            />
+          </a>
+        </div>
+
+        <!-- Desktop Navigation Menu -->
+        <ul class="menu" role="menubar">
+          <li class="nav-item" role="none">
+            <a
+              href="#shop"
+              class="nav-link active"
+              role="menuitem"
+              aria-current="page"
+              >Shop</a
+            >
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#sale" class="nav-link" role="menuitem">Sale</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#men" class="nav-link" role="menuitem">Men</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#women" class="nav-link" role="menuitem">Women</a>
+          </li>
+          <li class="nav-item" role="none">
+            <a href="#accessories" class="nav-link" role="menuitem"
+              >Accessories</a
+            >
+          </li>
+        </ul>
+
+        <!-- Right Section Actions -->
+        <div class="right-section">
+          <!-- Wishlist Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Wishlist"
+            title="View Wishlist"
+          >
+            <i class="fas fa-heart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >0</span
+            >
+          </button>
+
+          <!-- Shopping Cart Button -->
+          <button
+            class="icon-button relative"
+            aria-label="Shopping Cart"
+            title="View Cart"
+          >
+            <i class="fas fa-shopping-cart"></i>
+            <span
+              class="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold"
+              >2</span
+            >
+          </button>
+
+          <!-- Sign In/Sign Up CTA Button -->
+          <button
+            class="cta-button hidden md:flex"
+            aria-label="Sign In or Sign Up"
+          >
+            <span class="cta-text">Sign In / Sign Up</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+          <!-- Mobile Menu Toggle -->
+          <button
+            class="mobile-menu-button lg:hidden"
+            id="mobile-menu-toggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div class="mobile-menu" id="mobile-menu" role="menu">
+          <ul class="flex flex-col">
+            <li class="mobile-nav-item" role="none">
+              <a href="#shop" class="mobile-nav-link active" role="menuitem"
+                >Shop</a
+              >
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#sale" class="mobile-nav-link" role="menuitem">Sale</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#men" class="mobile-nav-link" role="menuitem">Men</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#women" class="mobile-nav-link" role="menuitem">Women</a>
+            </li>
+            <li class="mobile-nav-item" role="none">
+              <a href="#accessories" class="mobile-nav-link" role="menuitem"
+                >Accessories</a
+              >
+            </li>
+          </ul>
+
+          <!-- Mobile CTA Button -->
+          <div class="mt-6 pt-6 border-t border-gray-700">
+            <button
+              class="cta-button w-full justify-center"
+              aria-label="Sign In or Sign Up"
+            >
+              <span class="cta-text">Sign In / Sign Up</span>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <!-- Main Content Container -->
+    <main class="pt-24">
+      <!-- Product Detail Section -->
+      <section
+        class="product-detail-section bg-white px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+      >
+        <div class="mx-auto">
+          <div
+            class="product-detail-wrapper flex flex-col lg:flex-row gap-16 items-center"
+          >
+            <!-- Left Side - Product Image -->
+            <div class="product-image-container flex-1">
+              <img
+                id="mainProductImage"
+                src="images/gym-2.svg"
+                alt="Wordmark Crew Socks 3 Pack Pearl White"
+                class="product-main-image w-full h-auto object-cover rounded-lg transition-all duration-300 hover:scale-105"
+              />
+            </div>
+
+            <!-- Right Side - Product Info -->
+            <div class="product-info-container flex-1 space-y-8">
+              <!-- Product Header -->
+              <div class="product-header-section space-y-6">
+                <div class="product-title-section space-y-4">
+                  <div class="product-name-brand space-y-1">
+                    <h1
+                      class="product-name text-black font-bold text-xl uppercase tracking-tight opacity-90"
+                    >
+                      WORDMARK CREW SOCKS 3 PACK -PEARL WHITE
+                    </h1>
+                    <p class="product-brand text-gray-600 text-sm font-normal">
+                      CRE CUT
+                    </p>
+                  </div>
+                  <div
+                    class="product-price text-gray-600 font-semibold text-base"
+                  >
+                    Rs <span id="productPrice">21,600.00</span>
+                  </div>
+                </div>
+
+                <!-- Product Actions Header -->
+                <div
+                  class="product-actions-header flex items-center justify-between"
+                >
+                  <div class="product-logo-points flex items-center gap-2">
+                    <span
+                      class="product-logo text-black font-bold text-base tracking-tight"
+                      >LOGO</span
+                    >
+                    <span
+                      class="points-text text-black font-medium text-base tracking-tight"
+                      >EARN <span id="vipPoints">291</span> PACKVIP POINTS</span
+                    >
+                  </div>
+
+                  <div class="product-rating-actions flex items-center gap-2">
+                    <div class="rating-display flex items-center gap-1.5">
+                      <span class="rating-number text-black text-sm">5.0</span>
+                      <i class="fas fa-star text-yellow-400 text-xs"></i>
+                    </div>
+                    <div class="action-icons flex items-center gap-1.5">
+                      <button
+                        id="wishlistBtn"
+                        class="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors"
+                        title="Add to Wishlist"
+                      >
+                        <i class="far fa-heart text-black text-lg"></i>
+                      </button>
+                      <button
+                        id="downloadBtn"
+                        class="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors"
+                        title="Download"
+                      >
+                        <i class="fas fa-download text-black text-lg"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Color Selection -->
+              <div class="color-selection-section space-y-1.5">
+                <h3
+                  class="color-label text-black font-semibold text-base tracking-tight"
+                >
+                  COLOR: <span id="selectedColorName">PEARL WHITE</span>
+                </h3>
+                <div class="color-options flex gap-4">
+                  <div
+                    class="color-option w-20 h-20 rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-gray-400 transition-all duration-200 transform hover:scale-105"
+                    data-color="pearl-white"
+                    data-image="images/gym-5.svg"
+                    data-name="PEARL WHITE"
+                  >
+                    <img
+                      src="images/gym-5.svg"
+                      alt="Pearl White"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div
+                    class="color-option w-20 h-20 rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-gray-400 transition-all duration-200 transform hover:scale-105"
+                    data-color="charcoal-black"
+                    data-image="images/gym-3.svg"
+                    data-name="CHARCOAL BLACK"
+                  >
+                    <img
+                      src="images/gym-3.svg"
+                      alt="Charcoal Black"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div
+                    class="color-option w-20 h-20 rounded-lg overflow-hidden cursor-pointer border-2 border-black transition-all duration-200 active-color"
+                    data-color="navy-blue"
+                    data-image="images/gym-4.svg"
+                    data-name="NAVY BLUE"
+                  >
+                    <img
+                      src="images/gym-4.svg"
+                      alt="Navy Blue"
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Size Selection -->
+              <div class="size-selection-section space-y-1.5">
+                <h3
+                  class="size-label text-black font-semibold text-base tracking-tight"
+                >
+                  SIZE: <span id="selectedSize">S</span>
+                </h3>
+                <div class="size-options flex gap-4">
+                  <button
+                    class="size-option-btn selected bg-black text-white py-1.5 px-6 font-bold text-lg tracking-tight w-22 text-center transition-all duration-200 hover:scale-105"
+                    data-size="S"
+                  >
+                    S
+                  </button>
+                  <button
+                    class="size-option-btn bg-gray-200 text-black py-1.5 px-6 font-bold text-lg tracking-tight w-22 text-center hover:bg-gray-300 transition-all duration-200 hover:scale-105"
+                    data-size="M"
+                  >
+                    M
+                  </button>
+                  <button
+                    class="size-option-btn bg-gray-200 text-black py-1.5 px-6 font-bold text-lg tracking-tight w-22 text-center hover:bg-gray-300 transition-all duration-200 hover:scale-105"
+                    data-size="L"
+                  >
+                    L
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quantity Selection -->
+              <div class="quantity-selection-section space-y-1.5">
+                <h3
+                  class="quantity-label text-black font-semibold text-base tracking-tight"
+                >
+                  QUANTITY
+                </h3>
+                <div class="quantity-controls flex items-center gap-4">
+                  <button
+                    id="decreaseQty"
+                    class="qty-btn bg-gray-200 hover:bg-gray-300 text-black w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-colors"
+                  >
+                    -
+                  </button>
+                  <span
+                    id="quantityDisplay"
+                    class="quantity-display font-semibold text-lg min-w-[2rem] text-center"
+                    >1</span
+                  >
+                  <button
+                    id="increaseQty"
+                    class="qty-btn bg-gray-200 hover:bg-gray-300 text-black w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-colors"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add to Cart Button -->
+              <div class="add-to-cart-section">
+                <button
+                  id="addToCartBtn"
+                  class="add-to-cart-btn text-black font-semibold text-sm py-3 px-6 rounded-lg w-full shadow-lg hover:bg-green-500 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  <span class="btn-text">ADD TO CART</span>
+                  <span class="btn-loading hidden">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    ADDING...
+                  </span>
+                </button>
+              </div>
+
+              <!-- Success Message -->
+              <div
+                id="successMessage"
+                class="success-message hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg"
+              >
+                <div class="flex items-center">
+                  <i class="fas fa-check-circle mr-2"></i>
+                  <span>Product added to cart successfully!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        class="product-highlight bg-white rounded-lg shadow-lg overflow-hidden"
+      >
+        <div
+          class="flex flex-col lg:flex-row gap-16 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+        >
+          <!-- Content Section -->
+          <div class="flex-1 space-y-8">
+            <!-- Section Header -->
+            <header class="flex justify-between items-center">
+              <h2 class="product-highlight__title text-black text-xl">
+                Product Highlight
+              </h2>
+              <button class="text-gray-700 hover:text-black transition-colors">
+                <i class="fas fa-chevron-up text-2xl"></i>
+              </button>
+            </header>
+
+            <!-- Product Content -->
+            <div class="space-y-8">
+              <!-- Product Image -->
+              <figure class="w-full">
+                <img
+                  src="images/gym-2.svg"
+                  alt="Product highlight image"
+                  class="product-highlight__image w-full h-96 object-cover rounded-lg"
+                />
+              </figure>
+
+              <!-- Product Description -->
+              <div class="border-b border-gray-400 pb-4">
+                <p class="product-highlight__description text-black text-base">
+                  Made for comfort and durability, these socks provide a
+                  reliable fit for everyday wear
+                </p>
+              </div>
+
+              <!-- Accordion Sections -->
+              <div class="space-y-0">
+                <!-- Purpose Section -->
+                <article class="product-highlight__accordion-item">
+                  <button
+                    class="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left"
+                    onclick="toggleAccordion('purpose')"
+                  >
+                    <h3
+                      class="product-highlight__section-title text-black text-base"
+                    >
+                      Purpose
+                    </h3>
+                    <i
+                      class="fas fa-chevron-down product-highlight__accordion-icon text-gray-700"
+                      id="purpose-icon"
+                    ></i>
+                  </button>
+                  <div
+                    class="product-highlight__accordion-content"
+                    id="purpose-content"
+                  >
+                    <div class="pb-4 text-gray-700">
+                      <p>
+                        Designed for active individuals who demand both
+                        performance and style. These premium socks offer
+                        superior moisture-wicking properties and enhanced
+                        cushioning for all-day comfort during workouts, daily
+                        activities, or professional settings.
+                      </p>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Features & Fit Section -->
+                <article class="product-highlight__accordion-item">
+                  <button
+                    class="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left"
+                    onclick="toggleAccordion('features')"
+                  >
+                    <h3
+                      class="product-highlight__section-title text-black text-base"
+                    >
+                      Features & Fit
+                    </h3>
+                    <i
+                      class="fas fa-chevron-down product-highlight__accordion-icon text-gray-700"
+                      id="features-icon"
+                    ></i>
+                  </button>
+                  <div
+                    class="product-highlight__accordion-content"
+                    id="features-content"
+                  >
+                    <div class="pb-4 text-gray-700">
+                      <ul class="space-y-2">
+                        <li>
+                          • Seamless toe construction for reduced friction
+                        </li>
+                        <li>• Reinforced heel and toe for durability</li>
+                        <li>• Compression arch support</li>
+                        <li>• Available in sizes S, M, L for perfect fit</li>
+                        <li>• Crew length design</li>
+                      </ul>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Materials & Care Section -->
+                <article class="product-highlight__accordion-item">
+                  <button
+                    class="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left"
+                    onclick="toggleAccordion('materials')"
+                  >
+                    <h3
+                      class="product-highlight__section-title text-black text-base"
+                    >
+                      Materials & Care
+                    </h3>
+                    <i
+                      class="fas fa-chevron-down product-highlight__accordion-icon text-gray-700"
+                      id="materials-icon"
+                    ></i>
+                  </button>
+                  <div
+                    class="product-highlight__accordion-content"
+                    id="materials-content"
+                  >
+                    <div class="pb-4 text-gray-700">
+                      <div class="space-y-3">
+                        <div>
+                          <h4 class="font-semibold">Materials:</h4>
+                          <p>75% Cotton, 20% Polyester, 5% Elastane</p>
+                        </div>
+                        <div>
+                          <h4 class="font-semibold">Care Instructions:</h4>
+                          <p>
+                            Machine wash cold, tumble dry low, do not bleach
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Reviews Section -->
+                <article class="product-highlight__accordion-item">
+                  <button
+                    class="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left"
+                    onclick="toggleAccordion('reviews')"
+                  >
+                    <div class="flex items-center justify-between w-full">
+                      <h3
+                        class="product-highlight__section-title text-black text-base"
+                      >
+                        Reviews
+                      </h3>
+                      <div class="flex items-center gap-4">
+                        <div
+                          class="flex items-center gap-1"
+                          aria-label="5 out of 5 stars"
+                        >
+                          <i class="fas fa-star product-highlight__star"></i>
+                          <i class="fas fa-star product-highlight__star"></i>
+                          <i class="fas fa-star product-highlight__star"></i>
+                          <i class="fas fa-star product-highlight__star"></i>
+                          <i class="fas fa-star product-highlight__star"></i>
+                        </div>
+                        <i
+                          class="fas fa-chevron-down product-highlight__accordion-icon text-gray-700"
+                          id="reviews-icon"
+                        ></i>
+                      </div>
+                    </div>
+                  </button>
+                  <div
+                    class="product-highlight__accordion-content"
+                    id="reviews-content"
+                  >
+                    <div class="pb-4 text-gray-700 space-y-4">
+                      <div class="border-l-4 border-green-400 pl-4">
+                        <p class="font-medium">
+                          "Incredibly comfortable and durable"
+                        </p>
+                        <p class="text-sm text-gray-600">
+                          - Sarah M. ⭐⭐⭐⭐⭐
+                        </p>
+                      </div>
+                      <div class="border-l-4 border-green-400 pl-4">
+                        <p class="font-medium">
+                          "Perfect fit and great quality materials"
+                        </p>
+                        <p class="text-sm text-gray-600">
+                          - Mike R. ⭐⭐⭐⭐⭐
+                        </p>
+                      </div>
+                      <div class="text-center pt-2">
+                        <button
+                          class="text-blue-600 hover:text-blue-800 font-medium"
+                        >
+                          View All Reviews →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Image -->
+          <div class="flex-1">
+            <figure class="h-full">
+              <img
+                src="images/gym-2.svg"
+                alt="Additional product showcase"
+                class="product-highlight__image w-full h-full object-cover rounded-lg"
+              />
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="add-to-cart">
+        <div class="add-to-cart__container">
+          <!-- Product Info -->
+          <div class="add-to-cart__product-info">
+            <h2 class="add-to-cart__product-title" id="cartProductTitle">
+              WORDMARK CREW SOCKS 3 PACK / PEARL WHITE / Rs 4,700.00
+            </h2>
+          </div>
+
+          <!-- Actions -->
+          <div class="add-to-cart__actions">
+            <!-- Size Selector -->
+            <div
+              class="add-to-cart__size-selector"
+              role="group"
+              aria-label="Size selection"
+            >
+              <button
+                class="add-to-cart__size-option selected"
+                data-size="S"
+                onclick="selectSize('S')"
+                aria-label="Size Small"
+              >
+                <span class="add-to-cart__size-text">S</span>
+              </button>
+              <button
+                class="add-to-cart__size-option"
+                data-size="M"
+                onclick="selectSize('M')"
+                aria-label="Size Medium"
+              >
+                <span class="add-to-cart__size-text">M</span>
+              </button>
+              <button
+                class="add-to-cart__size-option"
+                data-size="L"
+                onclick="selectSize('L')"
+                aria-label="Size Large"
+              >
+                <span class="add-to-cart__size-text">L</span>
+              </button>
+            </div>
+
+            <!-- Add to Cart Button -->
+            <button
+              class="add-to-cart__button"
+              id="addToCartBtn"
+              onclick="addToCart()"
+              aria-label="Add selected item to cart"
+            >
+              <span class="add-to-cart__button-text" id="buttonText"
+                >ADD TO CART</span
+              >
+              <i
+                class="fas fa-shopping-cart add-to-cart__button-icon"
+                id="buttonIcon"
+              ></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Success Message -->
+        <!-- <div class="add-to-cart__success-message" id="successMessage">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-check-circle"></i>
+            <span>Item added to cart successfully!</span>
+          </div>
+        </div> -->
+      </section>
+
+      <section
+        class="wordmark-section-container px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+      >
+        <!-- Section Header -->
+        <header
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8"
+        >
+          <h2 class="wordmark-title text-black">Complete your looks</h2>
+        </header>
+
+        <!-- Product Cards Grid -->
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8"
+        >
+          <!-- Product Card 1 -->
+          <article class="flex flex-col space-y-8">
+            <a
+              href="#"
+              class="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <!-- Product Image -->
+              <div class="flex-1 relative overflow-hidden">
+                <img
+                  class="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
+                  src="images/gym-5.svg"
+                  alt="Performance Tank Top - Black"
+                  loading="lazy"
+                />
+
+                <!-- Wishlist Button -->
+                <button
+                  class="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
+                  aria-label="Add to wishlist"
+                >
+                  <i
+                    class="far fa-heart text-black text-lg hover:text-red-500 transition-colors duration-200"
+                  ></i>
+                </button>
+              </div>
+
+              <!-- Card Footer with Battle Box Info -->
+              <footer class="wordmark-card-footer p-2">
+                <div class="flex items-center justify-between space-x-4">
+                  <div class="flex-1">
+                    <h3 class="wordmark-battle-box text-black">Quick Add</h3>
+                    <p class="wordmark-price text-black">$29.99</p>
+                  </div>
+                  <button
+                    class="p-2 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+                    aria-label="Add to cart"
+                  >
+                    <i class="fas fa-plus text-black text-lg"></i>
+                  </button>
+                </div>
+              </footer>
+            </a>
+
+            <!-- Product Details -->
+            <div class="space-y-2">
+              <h3 class="wordmark-product-title">
+                PERFORMANCE TANK TOP - MIDNIGHT BLACK
+              </h3>
+              <p class="wordmark-product-price">Rs 2,999.00</p>
+            </div>
+          </article>
+
+          <!-- Product Card 2 -->
+          <article class="flex flex-col space-y-8">
+            <a
+              href="#"
+              class="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <!-- Product Image -->
+              <div class="flex-1 relative overflow-hidden">
+                <img
+                  class="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
+                  src="images/gym-6.svg"
+                  alt="Athletic Shorts - Navy"
+                  loading="lazy"
+                />
+
+                <!-- Wishlist Button -->
+                <button
+                  class="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
+                  aria-label="Add to wishlist"
+                >
+                  <i
+                    class="far fa-heart text-black text-lg hover:text-red-500 transition-colors duration-200"
+                  ></i>
+                </button>
+              </div>
+
+              <!-- Card Footer with Battle Box Info -->
+              <footer class="wordmark-card-footer p-2">
+                <div class="flex items-center justify-between space-x-4">
+                  <div class="flex-1">
+                    <h3 class="wordmark-battle-box text-black">Quick Add</h3>
+                    <p class="wordmark-price text-black">$34.99</p>
+                  </div>
+                  <button
+                    class="p-2 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+                    aria-label="Add to cart"
+                  >
+                    <i class="fas fa-plus text-black text-lg"></i>
+                  </button>
+                </div>
+              </footer>
+            </a>
+
+            <!-- Product Details -->
+            <div class="space-y-2">
+              <h3 class="wordmark-product-title">
+                ATHLETIC TRAINING SHORTS - NAVY BLUE
+              </h3>
+              <p class="wordmark-product-price">Rs 3,499.00</p>
+            </div>
+          </article>
+
+          <!-- Product Card 3 -->
+          <article class="flex flex-col space-y-8 md:col-span-2 xl:col-span-1">
+            <a
+              href="#"
+              class="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <!-- Product Image -->
+              <div class="flex-1 relative overflow-hidden">
+                <img
+                  class="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
+                  src="images/gym-7.svg"
+                  alt="Training Sneakers - White"
+                  loading="lazy"
+                />
+
+                <!-- Wishlist Button -->
+                <button
+                  class="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
+                  aria-label="Add to wishlist"
+                >
+                  <i
+                    class="far fa-heart text-black text-lg hover:text-red-500 transition-colors duration-200"
+                  ></i>
+                </button>
+              </div>
+
+              <!-- Card Footer with Battle Box Info -->
+              <footer class="wordmark-card-footer p-2">
+                <div class="flex items-center justify-between space-x-4">
+                  <div class="flex-1">
+                    <h3 class="wordmark-battle-box text-black">Quick Add</h3>
+                    <p class="wordmark-price text-black">$89.99</p>
+                  </div>
+                  <button
+                    class="p-2 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+                    aria-label="Add to cart"
+                  >
+                    <i class="fas fa-plus text-black text-lg"></i>
+                  </button>
+                </div>
+              </footer>
+            </a>
+
+            <!-- Product Details -->
+            <div class="space-y-2">
+              <h3 class="wordmark-product-title">
+                CROSS TRAINING SNEAKERS - CLOUD WHITE
+              </h3>
+              <p class="wordmark-product-price">Rs 8,999.00</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- You May Also Like Section -->
+      <section
+        class="wordmark-section-container px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20"
+      >
+        <!-- Section Header -->
+        <header
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8"
+        >
+          <h2 class="wordmark-title text-black">You may also like</h2>
+        </header>
+
+        <!-- Product Cards Grid -->
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8"
+        >
+          <!-- Product Card 1 -->
+          <article class="flex flex-col space-y-8">
+            <a
+              href="#"
+              class="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <!-- Product Image -->
+              <div class="flex-1 relative overflow-hidden">
+                <img
+                  class="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
+                  src="images/gym-2.svg"
+                  alt="Compression Leggings - Charcoal"
+                  loading="lazy"
+                />
+
+                <!-- Wishlist Button -->
+                <button
+                  class="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
+                  aria-label="Add to wishlist"
+                >
+                  <i
+                    class="far fa-heart text-black text-lg hover:text-red-500 transition-colors duration-200"
+                  ></i>
+                </button>
+              </div>
+
+              <!-- Card Footer with Battle Box Info -->
+              <footer class="wordmark-card-footer p-2">
+                <div class="flex items-center justify-between space-x-4">
+                  <div class="flex-1">
+                    <h3 class="wordmark-battle-box text-black">Best Seller</h3>
+                    <p class="wordmark-price text-black">$42.99</p>
+                  </div>
+                  <button
+                    class="p-2 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+                    aria-label="Add to cart"
+                  >
+                    <i class="fas fa-plus text-black text-lg"></i>
+                  </button>
+                </div>
+              </footer>
+            </a>
+
+            <!-- Product Details -->
+            <div class="space-y-2">
+              <h3 class="wordmark-product-title">
+                COMPRESSION LEGGINGS - CHARCOAL GREY
+              </h3>
+              <p class="wordmark-product-price">Rs 4,299.00</p>
+            </div>
+          </article>
+
+          <!-- Product Card 2 -->
+          <article class="flex flex-col space-y-8">
+            <a
+              href="#"
+              class="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <!-- Product Image -->
+              <div class="flex-1 relative overflow-hidden">
+                <img
+                  class="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
+                  src="images/gym-3.svg"
+                  alt="Sports Bra - Ocean Blue"
+                  loading="lazy"
+                />
+
+                <!-- Wishlist Button -->
+                <button
+                  class="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
+                  aria-label="Add to wishlist"
+                >
+                  <i
+                    class="far fa-heart text-black text-lg hover:text-red-500 transition-colors duration-200"
+                  ></i>
+                </button>
+              </div>
+
+              <!-- Card Footer with Battle Box Info -->
+              <footer class="wordmark-card-footer p-2">
+                <div class="flex items-center justify-between space-x-4">
+                  <div class="flex-1">
+                    <h3 class="wordmark-battle-box text-black">New Arrival</h3>
+                    <p class="wordmark-price text-black">$24.99</p>
+                  </div>
+                  <button
+                    class="p-2 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+                    aria-label="Add to cart"
+                  >
+                    <i class="fas fa-plus text-black text-lg"></i>
+                  </button>
+                </div>
+              </footer>
+            </a>
+
+            <!-- Product Details -->
+            <div class="space-y-2">
+              <h3 class="wordmark-product-title">
+                HIGH SUPPORT SPORTS BRA - OCEAN BLUE
+              </h3>
+              <p class="wordmark-product-price">Rs 2,499.00</p>
+            </div>
+          </article>
+
+          <!-- Product Card 3 -->
+          <article class="flex flex-col space-y-8 md:col-span-2 xl:col-span-1">
+            <a
+              href="#"
+              class="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+            >
+              <!-- Product Image -->
+              <div class="flex-1 relative overflow-hidden">
+                <img
+                  class="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
+                  src="images/gym-4.svg"
+                  alt="Zip Hoodie - Heather Grey"
+                  loading="lazy"
+                />
+
+                <!-- Wishlist Button -->
+                <button
+                  class="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
+                  aria-label="Add to wishlist"
+                >
+                  <i
+                    class="far fa-heart text-black text-lg hover:text-red-500 transition-colors duration-200"
+                  ></i>
+                </button>
+              </div>
+
+              <!-- Card Footer with Battle Box Info -->
+              <footer class="wordmark-card-footer p-2">
+                <div class="flex items-center justify-between space-x-4">
+                  <div class="flex-1">
+                    <h3 class="wordmark-battle-box text-black">
+                      Limited Edition
+                    </h3>
+                    <p class="wordmark-price text-black">$59.99</p>
+                  </div>
+                  <button
+                    class="p-2 hover:bg-gray-200 rounded-lg transition-colors duration-200"
+                    aria-label="Add to cart"
+                  >
+                    <i class="fas fa-plus text-black text-lg"></i>
+                  </button>
+                </div>
+              </footer>
+            </a>
+
+            <!-- Product Details -->
+            <div class="space-y-2">
+              <h3 class="wordmark-product-title">
+                PERFORMANCE ZIP HOODIE - HEATHER GREY
+              </h3>
+              <p class="wordmark-product-price">Rs 5,999.00</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-main">
+      <div class="footer-container">
+        <!-- Newsletter Section -->
+        <section class="footer-newsletter-section">
+          <div class="footer-newsletter-content">
+            <div class="footer-newsletter-text">
+              <h2 class="footer-main-heading">BECOME A PART OF THE PACK</h2>
+              <form class="footer-email-form">
+                <div class="footer-input-wrapper">
+                  <input
+                    type="email"
+                    class="footer-email-input"
+                    placeholder="Enter your email"
+                    required
+                  />
+                </div>
+                <button type="submit" class="footer-subscribe-button">
+                  <span class="footer-subscribe-text">Subscribe</span>
+                </button>
+              </form>
+            </div>
+          </div>
+          <div class="footer-newsletter-image">
+            <img
+              src="images/hero.svg"
+              alt="Newsletter Image"
+              class="footer-image"
+            />
+          </div>
+        </section>
+
+        <!-- Main Footer Links -->
+        <section class="footer-links-section">
+          <div class="footer-links-container">
+            <!-- Logo Section -->
+            <div class="footer-logo-section">
+              <div class="footer-logo-wrapper">
+                <a href="#" class="footer-logo-link">
+                  <img
+                    src="images/logo.png  "
+                    alt="Company Logo"
+                    class="footer-logo-image"
+                  />
+                </a>
+              </div>
+            </div>
+
+            <!-- Footer Links Content -->
+            <div class="footer-links-content">
+              <!-- Shop Now Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Shop now</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Men</a>
+                  <a href="#" class="footer-nav-link">Women</a>
+                  <a href="#" class="footer-nav-link">Accessories</a>
+                  <a href="#" class="footer-nav-link">Modest workout clothes</a>
+                </nav>
+              </div>
+
+              <!-- Support Column -->
+              <div class="footer-links-column">
+                <h4 class="footer-column-heading">Support</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-nav-link">Help center</a>
+                  <a href="#" class="footer-nav-link">Track my order</a>
+                  <a href="#" class="footer-nav-link">Delivery details</a>
+                  <a href="#" class="footer-nav-link">FAQ's</a>
+                </nav>
+              </div>
+
+              <!-- Social Column -->
+              <div class="footer-links-column footer-social-column">
+                <h4 class="footer-column-heading">Social</h4>
+                <nav class="footer-nav-links">
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-instagram"></i>
+                    <span>Instagram</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-facebook"></i>
+                    <span>Facebook</span>
+                  </a>
+                  <a href="#" class="footer-social-link">
+                    <i class="fab fa-youtube"></i>
+                    <span>YouTube</span>
+                  </a>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Bottom -->
+          <div class="footer-bottom-section">
+            <div class="footer-bottom-content">
+              <p class="footer-copyright">
+                <span class="footer-copyright-symbol">©</span>
+                <span class="footer-copyright-year">2025</span>
+                <span class="footer-copyright-text"
+                  >SunLink INC all rights reserved</span
+                >
+              </p>
+              <nav class="footer-legal-links">
+                <a href="#" class="footer-legal-link">Terms & Conditions</a>
+                <a href="#" class="footer-legal-link">Privacy Policy</a>
+              </nav>
+            </div>
+          </div>
+        </section>
+
+        <!-- Background Logo -->
+        <div class="footer-background-logo">
+          <img
+            src="images/logo.png"
+            alt="Background Logo"
+            class="footer-bg-logo-image"
+          />
+        </div>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
