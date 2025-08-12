@@ -1,8 +1,22 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import { FaShoppingCart, FaHeart, FaArrowRight } from "react-icons/fa";
+import { FaShoppingCart, FaHeart, FaArrowRight, FaBars, FaTimes } from "react-icons/fa";
+import '@fortawesome/fontawesome-free/css/all.css';
 
-const Header = () => (
+const Header = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeLink, setActiveLink] = useState('shop');
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const handleLinkClick = (linkName: string) => {
+    setActiveLink(linkName);
+    setIsMobileMenuOpen(false); // Close mobile menu when link is clicked
+  };
+
+  return (
   <header className="fixed w-full top-0 z-50">
     <nav className="nav-bar">
       {/* Brand Logo */}
@@ -16,7 +30,7 @@ const Header = () => (
             alt="Logo"
             width={100}
             height={100}
-            style={{ height: "1em", verticalAlign: "middle" }}
+            style={{  verticalAlign: "middle" }}
           />
         </a>
       </div>
@@ -25,30 +39,66 @@ const Header = () => (
         <li className="nav-item" role="none">
           <a
             href="#shop"
-            className="nav-link active"
+            className={`nav-link ${activeLink === 'shop' ? 'active' : ''}`}
             role="menuitem"
-            aria-current="page"
+            aria-current={activeLink === 'shop' ? 'page' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('shop');
+            }}
           >
             Shop
           </a>
         </li>
         <li className="nav-item" role="none">
-          <a href="#sale" className="nav-link" role="menuitem">
+          <a 
+            href="#sale" 
+            className={`nav-link ${activeLink === 'sale' ? 'active' : ''}`} 
+            role="menuitem"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('sale');
+            }}
+          >
             Sale
           </a>
         </li>
         <li className="nav-item" role="none">
-          <a href="/men" className="nav-link" role="menuitem">
+          <a 
+            href="/men" 
+            className={`nav-link ${activeLink === 'men' ? 'active' : ''}`} 
+            role="menuitem"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('men');
+            }}
+          >
             Men
           </a>
         </li>
         <li className="nav-item" role="none">
-          <a href="/women" className="nav-link" role="menuitem">
+          <a 
+            href="/women" 
+            className={`nav-link ${activeLink === 'women' ? 'active' : ''}`} 
+            role="menuitem"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('women');
+            }}
+          >
             Women
           </a>
         </li>
         <li className="nav-item" role="none">
-          <a href="#accessories" className="nav-link" role="menuitem">
+          <a 
+            href="#accessories" 
+            className={`nav-link ${activeLink === 'accessories' ? 'active' : ''}`} 
+            role="menuitem"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('accessories');
+            }}
+          >
             Accessories
           </a>
         </li>
@@ -82,7 +132,7 @@ const Header = () => (
         </button>
 
         <button
-          className="cta-button hidden md:flex"
+          className="cta-button for-mobile hidden md:flex"
           aria-label="Sign In or Sign Up"
         >
           <span className="cta-text">Sign In / Sign Up</span>
@@ -91,38 +141,85 @@ const Header = () => (
 
         <button
           className="mobile-menu-button lg:hidden"
-          id="mobile-menu-toggle"
+          onClick={toggleMobileMenu}
           aria-label="Toggle navigation menu"
-          aria-expanded="false"
+          aria-expanded={isMobileMenuOpen}
         >
-          <i className="fas fa-bars"></i>
+          {isMobileMenuOpen ? (
+            <FaTimes size={20} />
+          ) : (
+            <FaBars size={20} />
+          )}
         </button>
       </div>
 
-      <div className="mobile-menu" id="mobile-menu" role="menu">
+      <div 
+        className={`mobile-menu ${isMobileMenuOpen ? 'active' : ''}`} 
+        role="menu"
+      >
         <ul className="flex flex-col">
           <li className="mobile-nav-item" role="none">
-            <a href="#shop" className="mobile-nav-link active" role="menuitem">
+            <a 
+              href="#shop" 
+              className={`mobile-nav-link ${activeLink === 'shop' ? 'active' : ''}`} 
+              role="menuitem"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('shop');
+              }}
+            >
               Shop
             </a>
           </li>
           <li className="mobile-nav-item" role="none">
-            <a href="#sale" className="mobile-nav-link" role="menuitem">
+            <a 
+              href="#sale" 
+              className={`mobile-nav-link ${activeLink === 'sale' ? 'active' : ''}`} 
+              role="menuitem"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('sale');
+              }}
+            >
               Sale
             </a>
           </li>
           <li className="mobile-nav-item" role="none">
-            <a href="/men" className="mobile-nav-link" role="menuitem">
+            <a 
+              href="/men" 
+              className={`mobile-nav-link ${activeLink === 'men' ? 'active' : ''}`} 
+              role="menuitem"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('men');
+              }}
+            >
               Men
             </a>
           </li>
           <li className="mobile-nav-item" role="none">
-            <a href="/women" className="mobile-nav-link" role="menuitem">
+            <a 
+              href="/women" 
+              className={`mobile-nav-link ${activeLink === 'women' ? 'active' : ''}`} 
+              role="menuitem"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('women');
+              }}
+            >
               Women
             </a>
           </li>
           <li className="mobile-nav-item" role="none">
-            <a href="#accessories" className="mobile-nav-link" role="menuitem">
+            <a 
+              href="#accessories" 
+              className={`mobile-nav-link ${activeLink === 'accessories' ? 'active' : ''}`} 
+              role="menuitem"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('accessories');
+              }}
+            >
               Accessories
             </a>
           </li>
@@ -140,6 +237,7 @@ const Header = () => (
       </div>
     </nav>
   </header>
-);
+  );
+};
 
 export default Header;

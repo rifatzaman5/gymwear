@@ -1,0 +1,125 @@
+"use client";
+import React, { useState } from "react";
+import '@fortawesome/fontawesome-free/css/all.css';
+
+const WhyChooseUs: React.FC = () => {
+  const [favorites, setFavorites] = useState<number[]>([]);
+
+  // Sample products data
+  const products = [
+    { id: 1, name: "Battle Box T-Shirt", image: "images/gym-5.svg", brand: "Battle Box", price: "12,00$" },
+    { id: 2, name: "Battle Box Jacket", image: "images/gym-3.svg", brand: "Battle Box", price: "12,00$" },
+    { id: 3, name: "Battle Box Shorts", image: "images/gym-5.svg", brand: "Battle Box", price: "12,00$" },
+    { id: 4, name: "Battle Box Tank Top", image: "images/gym-4.svg", brand: "Battle Box", price: "12,00$" },
+    { id: 5, name: "Battle Box Hoodie", image: "images/gym-3.svg", brand: "Battle Box", price: "12,00$" },
+    { id: 6, name: "Battle Box Leggings", image: "images/gym-2.svg", brand: "Battle Box", price: "12,00$" },
+  ];
+
+  const toggleFavorite = (productId: number) => {
+    setFavorites(prev => 
+      prev.includes(productId)
+        ? prev.filter(id => id !== productId)
+        : [...prev, productId]
+    );
+  };
+
+  const handleAddToCart = (productId: number) => {
+    console.log(`Added product ${productId} to cart`);
+    // Add your cart logic here
+  };
+
+  const handleProductClick = (productId: number) => {
+    console.log(`Clicked on product ${productId}`);
+    // Add your product navigation logic here
+  };
+
+  return (
+    <>
+      <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
+        {/* Header */}
+        <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
+          <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
+            <div className="section3-badge-icon"></div>
+            <span className="section3-badge-text">Why Choose Us</span>
+          </div>
+          <h2 className="section3-main-title">
+            Premium Quality Gymwear for Every Athlete
+          </h2>
+        </div>
+
+        {/* Main Content Grid */}
+        <div className="section3-content-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+          {/* Left Side - Sticky Image */}
+          <div className="section3-image-container">
+            <div className="section3-sticky-image">
+              <img
+                src="images/gym-large.svg"
+                alt="Fitness Equipment"
+                className="w-full h-96 lg:h-[500px] object-cover rounded-xl shadow-lg"
+              />
+            </div>
+          </div>
+
+          {/* Right Side - Product Cards */}
+          <div className="section3-cards-container">
+            <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {products.map((product) => (
+                <a
+                  key={product.id}
+                  href="#"
+                  className="section3-card overflow-hidden"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleProductClick(product.id);
+                  }}
+                >
+                  <div className="relative">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="section3-product-image"
+                    />
+                    <button 
+                      className="absolute top-3 right-3 p-2"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleFavorite(product.id);
+                      }}
+                    >
+                      <i 
+                        className={`${
+                          favorites.includes(product.id) ? 'fas' : 'far'
+                        } fa-heart section3-heart-icon text-lg`}
+                      ></i>
+                    </button>
+                  </div>
+                  <div className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="section3-brand">{product.brand}</p>
+                        <p className="section3-price">{product.price}</p>
+                      </div>
+                      <button
+                        className="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleAddToCart(product.id);
+                        }}
+                      >
+                        <i className="fas fa-plus text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default WhyChooseUs;
