@@ -112,8 +112,8 @@ const Footer = () => (
               </span>
             </p>
             <nav className="footer-legal-links">
-              <Link href="/privacy" className="footer-legal-link">Terms & Conditions</Link>
-              <Link href="/privacy" className="footer-legal-link">Privacy Policy</Link>
+              <Link href="/privacy-policy" className="footer-legal-link">Terms & Conditions</Link>
+              <Link href="/privacy-policy" className="footer-legal-link">Privacy Policy</Link>
             </nav>
           </div>
         </div>

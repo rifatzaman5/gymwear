@@ -26,7 +26,7 @@ const PrivacyPage = () => {
                   <i className="fas fa-question-circle mr-2"></i>
                   FAQS
                 </Link>
-                <Link href="/privacy" className="privacy-faq-nav-tab w-full px-6 py-4 text-left font-medium text-sm border-b border-gray-100 privacy-faq-nav-active block">
+                <Link href="/privacy-policy" className="privacy-faq-nav-tab w-full px-6 py-4 text-left font-medium text-sm border-b border-gray-100 privacy-faq-nav-active block">
                   <i className="fas fa-shield-alt mr-2"></i>
                   PRIVACY
                 </Link>
