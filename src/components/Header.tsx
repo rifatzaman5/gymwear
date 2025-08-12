@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { FaShoppingCart, FaHeart, FaArrowRight, FaBars, FaTimes } from "react-icons/fa";
 import '@fortawesome/fontawesome-free/css/all.css';
 
@@ -23,8 +24,8 @@ const Header = () => {
     <nav className="nav-bar">
       {/* Brand Logo */}
       <div className="flex-shrink-0">
-        <a
-          href="#"
+        <Link
+          href="/"
           className="logo no-underline hover:opacity-80 transition-opacity duration-300"
         >
           <Image
@@ -34,7 +35,7 @@ const Header = () => {
             height={100}
             style={{  verticalAlign: "middle" }}
           />
-        </a>
+        </Link>
       </div>
 
       <ul className="menu" role="menubar">

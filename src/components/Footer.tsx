@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const Footer = () => (
   <footer className="footer-main">
@@ -43,7 +44,7 @@ const Footer = () => (
           {/* Logo Section */}
           <div className="footer-logo-section">
             <div className="footer-logo-wrapper">
-              <a href="#" className="footer-logo-link">
+              <Link href="/" className="footer-logo-link">
                 <Image
                   width={100}
                   height={100}
@@ -51,7 +52,7 @@ const Footer = () => (
                   alt="Company Logo"
                   className="footer-logo-image"
                 />
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -72,10 +73,10 @@ const Footer = () => (
             <div className="footer-links-column">
               <h4 className="footer-column-heading">Support</h4>
               <nav className="footer-nav-links">
-                <a href="#" className="footer-nav-link">Help center</a>
-                <a href="#" className="footer-nav-link">Track my order</a>
-                <a href="#" className="footer-nav-link">Delivery details</a>
-                <a href="#" className="footer-nav-link">FAQ&apos;s</a>
+                <Link href="/contact-us" className="footer-nav-link">Help center</Link>
+                <Link href="/checkout" className="footer-nav-link">Track my order</Link>
+                <Link href="/contact-us" className="footer-nav-link">Delivery details</Link>
+                <Link href="/faqs" className="footer-nav-link">FAQ&apos;s</Link>
               </nav>
             </div>
 
@@ -111,8 +112,8 @@ const Footer = () => (
               </span>
             </p>
             <nav className="footer-legal-links">
-              <a href="#" className="footer-legal-link">Terms & Conditions</a>
-              <a href="#" className="footer-legal-link">Privacy Policy</a>
+              <Link href="/privacy" className="footer-legal-link">Terms & Conditions</Link>
+              <Link href="/privacy" className="footer-legal-link">Privacy Policy</Link>
             </nav>
           </div>
         </div>
