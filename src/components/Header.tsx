@@ -139,7 +139,7 @@ const Header = () => {
           aria-label="Sign In or Sign Up"
         >
           <span className="cta-text">Sign In / Sign Up</span>
-          <FaArrowRight size={20} aria-hidden="true" />
+          <FaArrowRight size={15} aria-hidden="true" className="text-black" />
         </button>
 
         <button
@@ -234,7 +234,7 @@ const Header = () => {
             aria-label="Sign In or Sign Up"
           >
             <span className="cta-text">Sign In / Sign Up</span>
-            <FaArrowRight size={20} aria-hidden="true" />
+            <FaArrowRight size={15} aria-hidden="true" className="text-black" />
           </button>
         </div>
       </div>

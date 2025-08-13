@@ -3588,7 +3588,7 @@ body {
 .about-us-context-left-section {
   position: -webkit-sticky;
   position: sticky;
-  top: 2rem;
+  top: 6rem;
   height: fit-content;
 }
 
@@ -3998,6 +3998,7 @@ body {
     padding: 20px 0;
     gap: 32px;
   }
+ 
 }
 
 .gym-blog-custom-bg-dark {
