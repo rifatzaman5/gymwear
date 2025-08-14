@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import '@fortawesome/fontawesome-free/css/all.css';
+import "@fortawesome/fontawesome-free/css/all.css";
 
 const BlogsDetail = () => {
   return (
@@ -9,60 +9,73 @@ const BlogsDetail = () => {
       {/* Main Content Container */}
       <main className="pt-20 gym-blog-detail-custom-bg-dark text-white">
         {/* Hero Section */}
-        <section className="relative py-20 lg:py-32 overflow-hidden">
-          <div className="absolute inset-0">
-            <img
-              src="images/hero.svg"
-              alt="Push Day Workout"
-              className="w-full h-full object-cover"
-            />
-            <div className="gym-blog-detail-hero-overlay absolute inset-0"></div>
-          </div>
+      
+<section className="relative py-20 lg:py-32 overflow-hidden">
+  <div className="absolute inset-0">
+    <img
+      src="images/hero.svg"
+      alt="Push Day Workout"
+      className="w-full h-full object-cover"
+    />
+    <div className="gym-blog-detail-hero-overlay absolute inset-0"></div>
+  </div>
 
-          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8">
-              <span className="gym-blog-detail-custom-bg-green text-black px-4 py-2 rounded-full text-sm font-bold uppercase mb-6 inline-block">
-                Workout Guide
-              </span>
-              <h1 className="font-montserrat font-black text-4xl sm:text-5xl lg:text-7xl uppercase tracking-wide mb-6 gym-blog-detail-text-shadow">
-                Ultimate Push Day Workout
-              </h1>
-              <p className="text-xl lg:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto">
-                Master your chest, shoulders, and triceps with this comprehensive
-                push day routine designed for maximum muscle growth and strength
-                gains.
-              </p>
-            </div>
+  {/* Absolute breadcrumb (top-left) */}
+  <nav
+    aria-label="Breadcrumb"
+    className="absolute top-4 left-4 lg:top-6 lg:left-20 z-20 text-sm text-gray-200"
+  >
+    <Link href="/blogs" className="hover:gym-blog-detail-custom-text-green">
+      Blogs
+    </Link>
+    <span className="mx-2 text-gray-400">/</span>
+    <span className="text-white">Ultimate Push Day Workout</span>
+  </nav>
 
-            {/* Article Meta */}
-            <div className="flex flex-wrap items-center justify-center gap-6 text-gray-300">
-              <div className="flex items-center gap-2">
-                <img
-                  src="images/gym-1.svg"
-                  alt="Mike Johnson"
-                  className="w-10 h-10 rounded-full object-cover"
-                />
-                <span className="font-semibold">Mike Johnson</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <i className="far fa-calendar"></i>
-                <span>Dec 15, 2024</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <i className="far fa-clock"></i>
-                <span>8 min read</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <i className="far fa-eye"></i>
-                <span>12.5k views</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <i className="fas fa-dumbbell"></i>
-                <span>Intermediate</span>
-              </div>
-            </div>
-          </div>
-        </section>
+  <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="text-center mb-8">
+      <span className="gym-blog-detail-custom-bg-green text-black px-4 py-2 rounded-full text-sm font-bold uppercase mb-6 inline-block">
+        Workout Guide
+      </span>
+      <h1 className="font-montserrat font-black text-4xl sm:text-5xl lg:text-7xl uppercase tracking-wide mb-6 gym-blog-detail-text-shadow">
+        Ultimate Push Day Workout
+      </h1>
+      <p className="text-xl lg:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto">
+        Master your chest, shoulders, and triceps with this comprehensive
+        push day routine designed for maximum muscle growth and strength
+        gains.
+      </p>
+    </div>
+
+    {/* Article Meta */}
+    <div className="flex flex-wrap items-center justify-center gap-6 text-gray-300">
+      <div className="flex items-center gap-2">
+        <img
+          src="images/gym-1.svg"
+          alt="Mike Johnson"
+          className="w-10 h-10 rounded-full object-cover"
+        />
+        <span className="font-semibold">Mike Johnson</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <i className="far fa-calendar"></i>
+        <span>Dec 15, 2024</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <i className="far fa-clock"></i>
+        <span>8 min read</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <i className="far fa-eye"></i>
+        <span>12.5k views</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <i className="fas fa-dumbbell"></i>
+        <span>Intermediate</span>
+      </div>
+    </div>
+  </div>
+</section>
 
         {/* Main Content */}
         <section className="px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
@@ -108,7 +121,7 @@ const BlogsDetail = () => {
                     </div>
                   </div>
 
-                  <h2>What is Push Day Training?</h2>
+                  <h2 id="what-is-push">What is Push Day Training?</h2>
                   <p>
                     Push day training focuses on all the muscles involved in
                     pushing movements - primarily your chest, shoulders, and
@@ -120,13 +133,13 @@ const BlogsDetail = () => {
 
                   <p>
                     The beauty of push day training lies in its efficiency. Since
-                    you're working muscles that naturally complement each other,
+                    you&apos;re working muscles that naturally complement each other,
                     you can achieve maximum muscle activation while minimizing
                     workout time. This approach has been proven effective by
                     countless bodybuilders and fitness enthusiasts worldwide.
                   </p>
 
-                  <h2>Why This Workout Works</h2>
+                  <h2 id="why-this-works">Why This Workout Works</h2>
                   <p>
                     This particular push day routine combines compound movements
                     with targeted isolation exercises to ensure complete muscle
@@ -143,7 +156,7 @@ const BlogsDetail = () => {
                     <li>Scalable for different fitness levels</li>
                   </ul>
 
-                  <h2>The Complete Push Day Workout</h2>
+                  <h2 id="complete-workout">The Complete Push Day Workout</h2>
 
                   {/* Exercise Cards */}
                   <div className="space-y-6 my-12">
@@ -430,10 +443,10 @@ const BlogsDetail = () => {
                     </div>
                   </div>
 
-                  <h2>Progressive Overload Strategy</h2>
+                  <h2 id="progressive-overload">Progressive Overload Strategy</h2>
                   <p>
                     To see continuous progress, you need to gradually increase the
-                    demands on your muscles. Here's how to apply progressive
+                    demands on your muscles. Here&apos;s how to apply progressive
                     overload to this workout:
                   </p>
 
@@ -447,7 +460,7 @@ const BlogsDetail = () => {
                   <h3>Week 3-4: Increase the Load</h3>
                   <p>
                     Add 2.5-5 lbs to compound movements and 2.5 lbs to isolation
-                    exercises. If you can't complete all reps, that's normal -
+                    exercises. If you can&apos;t complete all reps, that&apos;s normal -
                     work back up to the full rep count.
                   </p>
 
@@ -457,7 +470,7 @@ const BlogsDetail = () => {
                     weight again. Listen to your body and prioritize recovery.
                   </p>
 
-                  <h2>Common Mistakes to Avoid</h2>
+                  <h2 id="common-mistakes">Common Mistakes to Avoid</h2>
                   <ul>
                     <li>Ego lifting - prioritize form over heavy weight</li>
                     <li>Neglecting warm-up - always start with 5-10 minutes of light cardio</li>
@@ -466,10 +479,10 @@ const BlogsDetail = () => {
                     <li>Training push muscles too frequently - allow 48-72 hours between push sessions</li>
                   </ul>
 
-                  <h2>Nutrition and Recovery</h2>
+                  <h2 id="nutrition-recovery">Nutrition and Recovery</h2>
                   <p>
                     Your workout is only as good as your recovery. Make sure
-                    you're eating in a slight caloric surplus with adequate
+                    you&apos;re eating in a slight caloric surplus with adequate
                     protein (0.8-1g per lb of body weight) and getting 7-9 hours
                     of quality sleep.
                   </p>
@@ -501,6 +514,16 @@ const BlogsDetail = () => {
                       </button>
                     </div>
                   </div>
+                </div>
+
+                {/* Back to Blogs */}
+                <div className="mt-8">
+                  <Link
+                    href="/blogs"
+                    className="gym-blog-detail-glass-effect inline-flex items-center gap-2 text-white font-semibold px-5 py-3 rounded-lg hover:scale-105 transition-all duration-300"
+                  >
+                    <i className="fas fa-arrow-left"></i> Back to Blogs
+                  </Link>
                 </div>
               </article>
 
@@ -548,52 +571,52 @@ const BlogsDetail = () => {
                     </h3>
                     <ul className="space-y-2 text-sm">
                       <li>
-                        <Link
-                          href="#"
+                        <a
+                          href="#what-is-push"
                           className="text-gray-300 hover:gym-blog-detail-custom-text-green transition-colors"
                         >
                           What is Push Day Training?
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link
-                          href="#"
+                        <a
+                          href="#why-this-works"
                           className="text-gray-300 hover:gym-blog-detail-custom-text-green transition-colors"
                         >
                           Why This Workout Works
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link
-                          href="#"
+                        <a
+                          href="#complete-workout"
                           className="text-gray-300 hover:gym-blog-detail-custom-text-green transition-colors"
                         >
                           The Complete Workout
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link
-                          href="#"
+                        <a
+                          href="#progressive-overload"
                           className="text-gray-300 hover:gym-blog-detail-custom-text-green transition-colors"
                         >
                           Progressive Overload Strategy
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link
-                          href="#"
+                        <a
+                          href="#common-mistakes"
                           className="text-gray-300 hover:gym-blog-detail-custom-text-green transition-colors"
                         >
                           Common Mistakes
-                        </Link>
+                        </a>
                       </li>
                       <li>
-                        <Link
-                          href="#"
+                        <a
+                          href="#nutrition-recovery"
                           className="text-gray-300 hover:gym-blog-detail-custom-text-green transition-colors"
                         >
                           Nutrition and Recovery
-                        </Link>
+                        </a>
                       </li>
                     </ul>
                   </div>
@@ -604,7 +627,7 @@ const BlogsDetail = () => {
                       Related Articles
                     </h3>
                     <div className="space-y-4">
-                      <article className="group cursor-pointer">
+                      <Link href="/blogs-detail" className="group cursor-pointer block">
                         <div className="flex gap-3">
                           <img
                             src="images/gym-bdetail1.svg"
@@ -618,9 +641,9 @@ const BlogsDetail = () => {
                             <p className="text-gray-400 text-xs mt-1">7 min read</p>
                           </div>
                         </div>
-                      </article>
+                      </Link>
 
-                      <article className="group cursor-pointer">
+                      <Link href="/blogs-detail" className="group cursor-pointer block">
                         <div className="flex gap-3">
                           <img
                             src="images/gym-bdetail2.svg"
@@ -634,7 +657,7 @@ const BlogsDetail = () => {
                             <p className="text-gray-400 text-xs mt-1">4 min read</p>
                           </div>
                         </div>
-                      </article>
+                      </Link>
                     </div>
                   </div>
 
@@ -735,7 +758,7 @@ const BlogsDetail = () => {
                       <span className="text-sm text-gray-400">2 days ago</span>
                     </div>
                     <p className="text-gray-300 mb-3">
-                      This workout is incredible! I've been following it for 3
+                      This workout is incredible! I&apos;ve been following it for 3
                       weeks and already seeing amazing results. The progression
                       tips are especially helpful. Thanks Mike!
                     </p>
@@ -796,7 +819,7 @@ const BlogsDetail = () => {
                             Great question Alex! Start with about 80-85% of your
                             regular bench press weight. Focus on form first, then
                             gradually increase the load. The triceps are smaller
-                            muscles, so they'll fatigue faster.
+                            muscles, so they&apos;ll fatigue faster.
                           </p>
                         </div>
                       </div>
@@ -815,7 +838,7 @@ const BlogsDetail = () => {
           </div>
         </section>
 
-        {/* Related Articles Section */}
+        {/* Related/More Guides */}
         <section className="py-16 gym-blog-detail-custom-bg-dark">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-montserrat font-bold text-2xl lg:text-3xl mb-12 text-center gym-blog-detail-custom-text-green">
@@ -848,7 +871,7 @@ const BlogsDetail = () => {
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-gray-500">6 min read</span>
                     <Link
-                      href="#"
+                      href="/blogs-detail"
                       className="gym-blog-detail-custom-text-green font-semibold text-sm hover:underline"
                     >
                       Read Now →
@@ -927,6 +950,16 @@ const BlogsDetail = () => {
                   </div>
                 </div>
               </article>
+            </div>
+
+            {/* Back to Blogs CTA */}
+            <div className="text-center mt-10">
+              <Link
+                href="/blogs"
+                className="gym-blog-detail-custom-gradient-green text-black font-semibold px-6 py-3 rounded-lg hover:scale-105 transition-all duration-300 inline-flex items-center gap-2"
+              >
+                <i className="fas fa-book-open"></i> Explore All Blogs
+              </Link>
             </div>
           </div>
         </section>

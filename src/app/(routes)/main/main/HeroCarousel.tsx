@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import Link from "next/link";
 
 const slides = [
   {
@@ -38,15 +39,20 @@ const HeroCarousel: React.FC = () => {
     return () => clearInterval(timer);
   }, [autoPlay, active]);
 
-  // Pause auto-move on user interaction for a short period
   const pauseAndMove = (moveFn: () => void) => {
     setAutoPlay(false);
     moveFn();
     setTimeout(() => setAutoPlay(true), AUTO_INTERVAL);
   };
 
-  const handlePrev = () => pauseAndMove(() => setActive((prev) => (prev === 0 ? slides.length - 1 : prev - 1)));
-  const handleNext = () => pauseAndMove(() => setActive((prev) => (prev === slides.length - 1 ? 0 : prev + 1)));
+  const handlePrev = () =>
+    pauseAndMove(() =>
+      setActive((prev) => (prev === 0 ? slides.length - 1 : prev - 1))
+    );
+  const handleNext = () =>
+    pauseAndMove(() =>
+      setActive((prev) => (prev === slides.length - 1 ? 0 : prev + 1))
+    );
   const goTo = (idx: number) => pauseAndMove(() => setActive(idx));
 
   return (
@@ -56,7 +62,7 @@ const HeroCarousel: React.FC = () => {
       role="banner"
       aria-label="Fashion showcase carousel"
     >
-      <div className="hero-carousel relative">
+      <div className="hero-carousel relative" id="hero-carousel">
         {slides.map((slide, idx) => (
           <article
             key={idx}
@@ -80,24 +86,24 @@ const HeroCarousel: React.FC = () => {
                     <p className="hero-description">{slide.description}</p>
                   </header>
                   <nav className="hero-buttons" aria-label="Shop categories">
-                    <a
-                      href="#men"
+                    <Link
+                      href="/mens-wear"
                       className="hero-cta-button"
                       role="button"
                       aria-label="Shop men's collection"
                     >
                       <span className="hero-cta-text">Shop Men</span>
                       <i className="fas fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                    <a
-                      href="#women"
+                    </Link>
+                    <Link
+                      href="/women-wear"
                       className="hero-cta-button"
                       role="button"
                       aria-label="Shop women's collection"
                     >
                       <span className="hero-cta-text">Shop Women</span>
                       <i className="fas fa-arrow-right" aria-hidden="true"></i>
-                    </a>
+                    </Link>
                   </nav>
                 </div>
               </div>
@@ -135,11 +141,7 @@ const HeroCarousel: React.FC = () => {
             />
           </svg>
         </button>
-        <div
-          className="hero-indicators"
-          role="tablist"
-          aria-label="Slide indicators"
-        >
+        <div className="hero-indicators" role="tablist" aria-label="Slide indicators">
           {slides.map((_, idx) => (
             <button
               key={idx}

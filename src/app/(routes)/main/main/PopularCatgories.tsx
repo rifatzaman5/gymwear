@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
-import '@fortawesome/fontawesome-free/css/all.css';
+import Link from "next/link";
+import "@fortawesome/fontawesome-free/css/all.css";
 
 const PopularCategories: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -9,14 +10,22 @@ const PopularCategories: React.FC = () => {
 
   // Sample data - replace with your actual data
   const categories = [
-    { id: 1, name: "Track Suits", image: "images/gym-5.svg", href: "#track-suits" },
-    { id: 2, name: "Athletic Wear", image: "images/gym-2.svg", href: "#athletic-wear" },
-    { id: 3, name: "Workout Gear", image: "images/gym-3.svg", href: "#workout-gear" },
-    { id: 4, name: "Sports Equipment", image: "images/gym-4.svg", href: "#sports-equipment" },
-    { id: 5, name: "Fitness Apparel", image: "images/gym-5.svg", href: "#fitness-apparel" },
-    { id: 6, name: "Training Clothes", image: "images/gym-3.svg", href: "#training-clothes" },
-    { id: 7, name: "Running Gear", image: "images/gym-2.svg", href: "#running-gear" },
+    { id: 1, name: "Track Suits", image: "images/gym-5.svg" },
+    { id: 2, name: "Athletic Wear", image: "images/gym-2.svg" },
+    { id: 3, name: "Workout Gear", image: "images/gym-3.svg" },
+    { id: 4, name: "Sports Equipment", image: "images/gym-4.svg" },
+    { id: 5, name: "Fitness Apparel", image: "images/gym-5.svg" },
+    { id: 6, name: "Training Clothes", image: "images/gym-3.svg" },
+    { id: 7, name: "Running Gear", image: "images/gym-2.svg" },
   ];
+
+  const slugify = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
 
   const updateScrollButtons = () => {
     if (containerRef.current) {
@@ -33,7 +42,7 @@ const PopularCategories: React.FC = () => {
       const cardWidth = 290 + 24; // card width + gap
       containerRef.current.scrollBy({
         left: -cardWidth * 2, // scroll 2 cards at a time
-        behavior: 'smooth'
+        behavior: "smooth",
       });
     }
   };
@@ -43,24 +52,24 @@ const PopularCategories: React.FC = () => {
       const cardWidth = 290 + 24; // card width + gap
       containerRef.current.scrollBy({
         left: cardWidth * 2, // scroll 2 cards at a time
-        behavior: 'smooth'
+        behavior: "smooth",
       });
     }
   };
 
   const handleCategoryClick = (category: typeof categories[0]) => {
     console.log(`Category clicked: ${category.name}`);
-    // Add your click handler logic here
+    // Add your analytics or state logic here
   };
 
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
-      container.addEventListener('scroll', updateScrollButtons);
+      container.addEventListener("scroll", updateScrollButtons);
       updateScrollButtons(); // Initial check
-      
+
       return () => {
-        container.removeEventListener('scroll', updateScrollButtons);
+        container.removeEventListener("scroll", updateScrollButtons);
       };
     }
   }, []);
@@ -89,9 +98,9 @@ const PopularCategories: React.FC = () => {
                 onClick={scrollLeft}
                 disabled={!canScrollLeft}
                 className={`section2-nav-btn w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 transition-all ${
-                  canScrollLeft 
-                    ? 'hover:border-gray-400 cursor-pointer hover:bg-gray-50' 
-                    : 'opacity-50 cursor-not-allowed'
+                  canScrollLeft
+                    ? "hover:border-gray-400 cursor-pointer hover:bg-gray-50"
+                    : "opacity-50 cursor-not-allowed"
                 }`}
                 aria-label="Previous categories"
               >
@@ -101,9 +110,9 @@ const PopularCategories: React.FC = () => {
                 onClick={scrollRight}
                 disabled={!canScrollRight}
                 className={`section2-nav-btn w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 transition-all ${
-                  canScrollRight 
-                    ? 'hover:border-gray-400 cursor-pointer hover:bg-gray-50' 
-                    : 'opacity-50 cursor-not-allowed'
+                  canScrollRight
+                    ? "hover:border-gray-400 cursor-pointer hover:bg-gray-50"
+                    : "opacity-50 cursor-not-allowed"
                 }`}
                 aria-label="Next categories"
               >
@@ -118,36 +127,40 @@ const PopularCategories: React.FC = () => {
               ref={containerRef}
               id="section2-cardsContainer"
               className="section2-cards-container flex gap-4 sm:gap-6 overflow-x-auto pb-4 scroll-smooth scrollbar-hide"
-              style={{ scrollSnapType: 'x mandatory' }}
+              style={{ scrollSnapType: "x mandatory" }}
             >
-              {categories.map((category) => (
-                <a
-                  key={category.id}
-                  href={category.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleCategoryClick(category);
-                  }}
-                  className="section2-card-link flex-shrink-0 w-72 sm:w-80 lg:w-[290px] h-[380px] sm:h-[420px] lg:h-[426px] bg-green-50 rounded-lg overflow-hidden group focus:outline-none focus:ring-4 focus:ring-green-200 hover:shadow-lg transition-shadow"
-                  style={{ scrollSnapAlign: 'start' }}
-                >
-                  <article className="h-full flex flex-col">
-                    <div className="flex-1 overflow-hidden">
-                      <img
-                        src={category.image}
-                        alt={`${category.name} Collection`}
-                        className="section2-card-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
-                    <footer className="bg-gray-100 px-4 py-3 sm:py-4">
-                      <h3 className="section2-font-montserrat font-bold text-black text-center text-sm sm:text-base">
-                        {category.name}
-                      </h3>
-                    </footer>
-                  </article>
-                </a>
-              ))}
+              {categories.map((category) => {
+                const href = {
+                  pathname: "/main",
+                  query: { category: slugify(category.name) },
+                };
+                return (
+                  <Link
+                    key={category.id}
+                    href={href}
+                    onClick={() => handleCategoryClick(category)}
+                    aria-label={`Browse ${category.name}`}
+                    className="section2-card-link flex-shrink-0 w-72 sm:w-80 lg:w-[290px] h-[380px] sm:h-[420px] lg:h-[426px] bg-green-50 rounded-lg overflow-hidden group focus:outline-none focus:ring-4 focus:ring-green-200 hover:shadow-lg transition-shadow"
+                    style={{ scrollSnapAlign: "start" }}
+                  >
+                    <article className="h-full flex flex-col">
+                      <div className="flex-1 overflow-hidden">
+                        <img
+                          src={category.image}
+                          alt={`${category.name} Collection`}
+                          className="section2-card-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                        />
+                      </div>
+                      <footer className="bg-gray-100 px-4 py-3 sm:py-4">
+                        <h3 className="section2-font-montserrat font-bold text-black text-center text-sm sm:text-base">
+                          {category.name}
+                        </h3>
+                      </footer>
+                    </article>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>

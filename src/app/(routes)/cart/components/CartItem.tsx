@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { CartItem as CartItemType } from "@/types/cart";
 
 interface CartItemProps {
@@ -12,20 +13,22 @@ export const CartItem = ({ item, onUpdateQuantity, onRemove }: CartItemProps) =>
     <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
       <div className="flex gap-3 sm:gap-4 flex-1">
         <div className="flex-shrink-0">
-          <Image 
-            src={item.image} 
-            alt={item.name}
-            width={96}
-            height={96}
-            className="gym-cart-product-image flex-shrink-0"
-          />
+          <Link href="/product-detail" className="block">
+            <Image 
+              src={item.image} 
+              alt={item.name}
+              width={96}
+              height={96}
+              className="gym-cart-product-image flex-shrink-0"
+            />
+          </Link>
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-col gap-2 mb-2">
-            <h3 className="gym-cart-product-title text-black">
+            <Link href="/product-detail" className="gym-cart-product-title text-black hover:underline">
               {item.name}
-            </h3>
+            </Link>
             <p className="gym-cart-product-size text-black">
               SIZE: {item.size}
             </p>

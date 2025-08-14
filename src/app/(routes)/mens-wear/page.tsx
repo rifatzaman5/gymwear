@@ -1,7 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import '@fortawesome/fontawesome-free/css/all.css';
+import { useSearchParams } from "next/navigation";
+import "@fortawesome/fontawesome-free/css/all.css";
 
 interface CategoryContentProps {
   title: string;
@@ -33,17 +34,14 @@ interface ProductCardProps {
   imageAlt: string;
   brand: string;
   price: string;
+  href?: string;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ imageSrc, imageAlt, brand, price }) => (
-  <Link href="#" className="section3-card overflow-hidden">
+const ProductCard: React.FC<ProductCardProps> = ({ imageSrc, imageAlt, brand, price, href = "/product-detail" }) => (
+  <Link href={href} className="section3-card overflow-hidden">
     <div className="relative">
-      <img
-        src={imageSrc}
-        alt={imageAlt}
-        className="section3-product-image"
-      />
-      <button className="absolute top-3 right-3 p-2">
+      <img src={imageSrc} alt={imageAlt} className="section3-product-image" />
+      <button className="absolute top-3 right-3 p-2" aria-label="Add to wishlist">
         <i className="far fa-heart section3-heart-icon text-lg"></i>
       </button>
     </div>
@@ -53,7 +51,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ imageSrc, imageAlt, brand, pr
           <p className="section3-brand">{brand}</p>
           <p className="section3-price">{price}</p>
         </div>
-        <button className="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center">
+        <button className="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center" aria-label="Quick add">
           <i className="fas fa-plus text-sm"></i>
         </button>
       </div>
@@ -62,11 +60,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ imageSrc, imageAlt, brand, pr
 );
 
 const MensWear: React.FC = () => {
+  const searchParams = useSearchParams();
   const [activeCategory, setActiveCategory] = useState<string>("all");
 
-  const handleCategoryClick = (category: string): void => {
-    setActiveCategory(category);
-  };
+  useEffect(() => {
+    const cat = searchParams.get("category") || "all";
+    setActiveCategory(cat);
+  }, [searchParams]);
 
   const categories = [
     { id: "all", label: "All" },
@@ -77,7 +77,7 @@ const MensWear: React.FC = () => {
     { id: "tops", label: "Tops" },
     { id: "hoodies-and-jackets", label: "Hoodies and Jackets" },
     { id: "tights", label: "Tights" },
-    { id: "accessories", label: "Accessories" }
+    { id: "accessories", label: "Accessories" },
   ];
 
   const productCards = [
@@ -86,8 +86,11 @@ const MensWear: React.FC = () => {
     { imageSrc: "images/gym-5.svg", imageAlt: "Battle Box Shorts", brand: "Battle Box", price: "12,00$" },
     { imageSrc: "images/gym-4.svg", imageAlt: "Battle Box Tank Top", brand: "Battle Box", price: "12,00$" },
     { imageSrc: "images/gym-7.svg", imageAlt: "Battle Box Tank Top", brand: "Battle Box", price: "12,00$" },
-    { imageSrc: "images/gym-6.svg", imageAlt: "Battle Box Tank Top", brand: "Battle Box", price: "12,00$" }
+    { imageSrc: "images/gym-6.svg", imageAlt: "Battle Box Tank Top", brand: "Battle Box", price: "12,00$" },
   ];
+
+  const categoryHref = (id: string) =>
+    id === "all" ? "/mens-wear" : ({ pathname: "/mens-wear", query: { category: id } } as any);
 
   return (
     <main className="pt-24">
@@ -96,23 +99,22 @@ const MensWear: React.FC = () => {
         {/* Main Tab Section */}
         <div className="tab-main-section">
           <div className="tab-men-frame">
-            <div className="tab-men-text">Men's Wear</div>
+            <div className="tab-men-text">Men&apos;s Wear</div>
           </div>
         </div>
 
-        {/* Category Menu */}
+        {/* Category Menu (linked, no repetitive click handlers) */}
         <div className="tab-menu">
           {categories.map((category) => (
-            <div
-              key={category.id}
-              className="tab-menu-item cursor-pointer"
-              data-category={category.id}
-              onClick={() => handleCategoryClick(category.id)}
-            >
-              <div className={`tab-menu-text ${activeCategory === category.id ? 'tab-active-menu' : 'tab-inactive-menu'}`}>
+            <Link key={category.id} href={categoryHref(category.id)} className="tab-menu-item">
+              <div
+                className={`tab-menu-text ${
+                  activeCategory === category.id ? "tab-active-menu" : "tab-inactive-menu"
+                }`}
+              >
                 {category.label}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
@@ -120,122 +122,74 @@ const MensWear: React.FC = () => {
       {/* All Categories Content */}
       {activeCategory === "all" && (
         <div id="content-all" className="category-content">
-          {/* Men's Sections */}
+          {/* Featured */}
           <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
-            {/* Header */}
             <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
               <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
                 <div className="section3-badge-icon"></div>
                 <span className="section3-badge-text">Featured Collection</span>
               </div>
-              <h2 className="section3-main-title">
-                Latest Men's Athletic Wear Collection
-              </h2>
+              <h2 className="section3-main-title">Latest Men&apos;s Athletic Wear Collection</h2>
             </div>
 
-            {/* Main Content Grid */}
             <div className="section3-content-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-              {/* Left Side - Sticky Card */}
+              {/* Sticky */}
               <div className="section3-image-container">
                 <div className="section3-sticky-image">
-                  <ProductCard
-                    imageSrc="images/gym-2.svg"
-                    imageAlt="Battle Box"
-                    brand="Battle Box"
-                    price="12,00$"
-                  />
+                  <ProductCard imageSrc="images/gym-2.svg" imageAlt="Battle Box" brand="Battle Box" price="12,00$" />
                 </div>
               </div>
 
-              {/* Right Side - Product Cards */}
+              {/* Grid */}
               <div className="section3-cards-container">
                 <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {productCards.map((product, index) => (
-                    <ProductCard
-                      key={index}
-                      imageSrc={product.imageSrc}
-                      imageAlt={product.imageAlt}
-                      brand={product.brand}
-                      price={product.price}
-                    />
+                  {productCards.map((p, i) => (
+                    <ProductCard key={i} imageSrc={p.imageSrc} imageAlt={p.imageAlt} brand={p.brand} price={p.price} />
                   ))}
                 </div>
               </div>
             </div>
           </section>
 
-          {/* Second Section - 4 Cards in Row */}
+          {/* Best Sellers */}
           <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
-            {/* Header */}
             <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
               <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
                 <div className="section3-badge-icon"></div>
                 <span className="section3-badge-text">Best Sellers</span>
               </div>
-              <h2 className="section3-main-title">
-                Top Rated Men's Fitness Essentials
-              </h2>
+              <h2 className="section3-main-title">Top Rated Men&apos;s Fitness Essentials</h2>
             </div>
 
-            {/* 4 Cards in Row */}
             <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-              {productCards.slice(0, 4).map((product, index) => (
-                <ProductCard
-                  key={index}
-                  imageSrc={product.imageSrc}
-                  imageAlt={product.imageAlt}
-                  brand={product.brand}
-                  price={product.price}
-                />
+              {productCards.slice(0, 4).map((p, i) => (
+                <ProductCard key={i} imageSrc={p.imageSrc} imageAlt={p.imageAlt} brand={p.brand} price={p.price} />
               ))}
             </div>
           </section>
 
-          {/* Third Section - Reversed Layout */}
+          {/* New Arrivals */}
           <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
-            {/* Header */}
             <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
               <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
                 <div className="section3-badge-icon"></div>
                 <span className="section3-badge-text">New Arrivals</span>
               </div>
-              <h2 className="section3-main-title">
-                Fresh Styles for Active Lifestyle
-              </h2>
             </div>
 
-            {/* Main Content Grid */}
             <div className="section3-content-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-              {/* Left Side - Product Cards */}
               <div className="section3-cards-container">
                 <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {productCards.map((product, index) => (
-                    <ProductCard
-                      key={index}
-                      imageSrc={product.imageSrc}
-                      imageAlt={product.imageAlt}
-                      brand={product.brand}
-                      price={product.price}
-                    />
+                  {productCards.map((p, i) => (
+                    <ProductCard key={i} imageSrc={p.imageSrc} imageAlt={p.imageAlt} brand={p.brand} price={p.price} />
                   ))}
-                  <ProductCard
-                    imageSrc="images/gym-8.svg"
-                    imageAlt="Battle Box Tank Top"
-                    brand="Battle Box"
-                    price="12,00$"
-                  />
+                  <ProductCard imageSrc="images/gym-8.svg" imageAlt="Battle Box Tank Top" brand="Battle Box" price="12,00$" />
                 </div>
               </div>
 
-              {/* Right Side - Sticky Card */}
               <div className="section3-image-container">
                 <div className="section3-sticky-image">
-                  <ProductCard
-                    imageSrc="images/gym-2.svg"
-                    imageAlt="Battle Box"
-                    brand="Battle Box"
-                    price="12,00$"
-                  />
+                  <ProductCard imageSrc="images/gym-2.svg" imageAlt="Battle Box" brand="Battle Box" price="12,00$" />
                 </div>
               </div>
             </div>
@@ -247,7 +201,7 @@ const MensWear: React.FC = () => {
       {activeCategory === "t-shirts" && (
         <div id="content-t-shirts" className="category-content">
           <CategoryContent
-            title="Premium Men's T-Shirts"
+            title="Premium Men&apos;s T-Shirts"
             badgeText="T-Shirts Collection"
             comingSoonText="T-Shirts coming soon"
             iconClass="fas fa-tshirt"
@@ -259,7 +213,7 @@ const MensWear: React.FC = () => {
       {activeCategory === "leggings" && (
         <div id="content-leggings" className="category-content">
           <CategoryContent
-            title="Comfortable Men's Leggings"
+            title="Comfortable Men&apos;s Leggings"
             badgeText="Leggings Collection"
             comingSoonText="Leggings coming soon"
             iconClass="fas fa-running"
@@ -271,7 +225,7 @@ const MensWear: React.FC = () => {
       {activeCategory === "shorts" && (
         <div id="content-shorts" className="category-content">
           <CategoryContent
-            title="Athletic Men's Shorts"
+            title="Athletic Men&apos;s Shorts"
             badgeText="Shorts Collection"
             comingSoonText="Shorts coming soon"
             iconClass="fas fa-male"
@@ -343,31 +297,18 @@ const MensWear: React.FC = () => {
       <section className="mid-cta-section bg-white py-20 px-4 sm:px-6 lg:px-20">
         <div className="mx-auto">
           <div className="cta-content-wrapper flex flex-col lg:flex-row gap-16 lg:gap-16 items-start">
-            {/* Left Side - Header */}
             <div className="cta-header flex-1">
               <h2 className="cta-main-title text-black font-bold text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight uppercase opacity-90">
-                Gym Wear For Men - Men's Workout Clothes
+                Gym Wear For Men - Men&apos;s Workout Clothes
               </h2>
             </div>
-
-            {/* Right Side - Content */}
             <div className="cta-content flex-1">
               <div className="cta-text-content space-y-4">
                 <p className="cta-highlight text-gray-700 font-medium text-base leading-6">
                   Premium Gym Wear For Men
                 </p>
                 <p className="cta-description text-gray-600 text-sm leading-relaxed">
-                  Lorem ipsum dolor sit amet, consectetuer adipiscing elit.
-                  Aenean commodo ligula eget dolor. Aenean massa. Cum sociis
-                  natoque penatibus et magnis dis parturient montes, nascetur
-                  ridiculus mus. Donec quam felis, ultricies nec, pellentesque
-                  eu, pretium quis, sem. Nulla consequat massa quis enim. Donec
-                  pede justo, fringilla vel, aliquet nec, vulputate eget,
-                  arcu.massa. Cum sociis natoque penatibus et magnis dis
-                  parturient montes, nascetur ridiculus mus. Donec quam felis,
-                  ultricies nec, pellentesque eu, pretium quis, sem. Nulla
-                  consequat massa quis enim. Donec pede justo, fringilla vel,
-                  aliquet nec, vulputate eget, arcu
+                  Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa...
                 </p>
               </div>
             </div>

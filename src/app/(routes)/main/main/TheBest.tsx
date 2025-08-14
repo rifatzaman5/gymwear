@@ -1,9 +1,10 @@
 "use client";
 import React, { useState, useRef } from "react";
-import '@fortawesome/fontawesome-free/css/all.css';
+import Link from "next/link";
+import "@fortawesome/fontawesome-free/css/all.css";
 
 const TheBest: React.FC = () => {
-  const [wishlistStates, setWishlistStates] = useState<{[key: number]: boolean}>({});
+  const [wishlistStates, setWishlistStates] = useState<{ [key: number]: boolean }>({});
   const cardsContainerRef = useRef<HTMLDivElement>(null);
 
   const products = [
@@ -19,9 +20,9 @@ const TheBest: React.FC = () => {
     e.preventDefault();
     e.stopPropagation();
 
-    setWishlistStates(prev => ({
+    setWishlistStates((prev) => ({
       ...prev,
-      [productId]: !prev[productId]
+      [productId]: !prev[productId],
     }));
 
     const isWishlisted = !wishlistStates[productId];
@@ -34,23 +35,21 @@ const TheBest: React.FC = () => {
 
     console.log(`Added to cart: ${productName}`);
 
-    // Visual feedback
     const target = e.currentTarget as HTMLElement;
     target.style.transform = "scale(1.2)";
     setTimeout(() => (target.style.transform = ""), 200);
   };
 
-  const scroll = (direction: 'left' | 'right') => {
+  const scroll = (direction: "left" | "right") => {
     if (cardsContainerRef.current) {
       const scrollAmount = 320; // Card width + gap
       const currentScroll = cardsContainerRef.current.scrollLeft;
-      const targetScroll = direction === 'left' 
-        ? currentScroll - scrollAmount 
-        : currentScroll + scrollAmount;
-      
+      const targetScroll =
+        direction === "left" ? currentScroll - scrollAmount : currentScroll + scrollAmount;
+
       cardsContainerRef.current.scrollTo({
         left: targetScroll,
-        behavior: 'smooth'
+        behavior: "smooth",
       });
     }
   };
@@ -72,14 +71,14 @@ const TheBest: React.FC = () => {
           {/* Navigation Controls */}
           <nav className="flex items-center gap-5" aria-label="Product carousel navigation">
             <button
-              onClick={() => scroll('left')}
+              onClick={() => scroll("left")}
               className="section4-nav-btn w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-gray-300 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400"
               aria-label="Previous products"
             >
               <i className="fas fa-chevron-left text-gray-700 text-sm sm:text-base"></i>
             </button>
             <button
-              onClick={() => scroll('right')}
+              onClick={() => scroll("right")}
               className="section4-nav-btn w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full border border-gray-300 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400"
               aria-label="Next products"
             >
@@ -93,23 +92,30 @@ const TheBest: React.FC = () => {
           <div
             ref={cardsContainerRef}
             className="section4-cards-container flex gap-4 sm:gap-6 overflow-x-auto pb-4 scroll-smooth hide-scrollbar"
-            style={{ scrollSnapType: 'x mandatory' }}
+            style={{ scrollSnapType: "x mandatory" }}
           >
             {products.map((product) => (
               <div
                 key={product.id}
                 className="section4-product-card flex-shrink-0 w-72 sm:w-80 lg:w-[290px] rounded-xl overflow-hidden group relative"
-                style={{ scrollSnapAlign: 'start' }}
+                style={{ scrollSnapAlign: "start" }}
               >
                 <article className="h-full flex flex-col">
                   {/* Image Container */}
                   <div className="relative overflow-hidden h-80 sm:h-96 bg-gray-100">
-                    <img
-                      src={product.image}
-                      alt={product.alt}
-                      className="section4-product-image w-full h-full object-cover"
-                      loading="lazy"
-                    />
+                    <Link
+                      href="/product-detail"
+                      aria-label={`${product.alt} - view details`}
+                      className="block h-full"
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.alt}
+                        className="section4-product-image w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </Link>
+
                     {/* Wishlist Button */}
                     <button
                       onClick={(e) => handleWishlistClick(product.id, e)}
@@ -117,11 +123,9 @@ const TheBest: React.FC = () => {
                       aria-label="Add to wishlist"
                     >
                       <i
-                        className={`${
-                          wishlistStates[product.id] ? 'fas' : 'far'
-                        } fa-heart text-lg`}
+                        className={`${wishlistStates[product.id] ? "fas" : "far"} fa-heart text-lg`}
                         style={{
-                          color: wishlistStates[product.id] ? '#ef4444' : '#6b7280'
+                          color: wishlistStates[product.id] ? "#ef4444" : "#6b7280",
                         }}
                       ></i>
                     </button>
@@ -130,9 +134,13 @@ const TheBest: React.FC = () => {
                   {/* Brand Tag with Add Button */}
                   <div className="relative">
                     <div className="section4-brand-container px-4 py-3 flex items-center justify-between">
-                      <span className="section4-brand-tag text-black text-sm font-bold uppercase tracking-wide">
+                      <Link
+                        href="/product-detail"
+                        className="section4-brand-tag text-black text-sm font-bold uppercase tracking-wide"
+                        aria-label={`${product.alt} - open product`}
+                      >
                         Battle Box
-                      </span>
+                      </Link>
                       <button
                         onClick={(e) => handleAddToCart(product.alt, e)}
                         className="section4-add-btn w-8 h-8 bg-black hover:bg-gray-800 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-black group-hover:scale-110"
@@ -149,7 +157,6 @@ const TheBest: React.FC = () => {
         </div>
       </div>
     </section>
-    
   );
 };
 

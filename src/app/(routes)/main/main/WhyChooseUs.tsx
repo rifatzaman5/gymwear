@@ -1,11 +1,11 @@
 "use client";
 import React, { useState } from "react";
-import '@fortawesome/fontawesome-free/css/all.css';
+import Link from "next/link";
+import "@fortawesome/fontawesome-free/css/all.css";
 
 const WhyChooseUs: React.FC = () => {
   const [favorites, setFavorites] = useState<number[]>([]);
 
-  // Sample products data
   const products = [
     { id: 1, name: "Battle Box T-Shirt", image: "images/gym-5.svg", brand: "Battle Box", price: "12,00$" },
     { id: 2, name: "Battle Box Jacket", image: "images/gym-3.svg", brand: "Battle Box", price: "12,00$" },
@@ -16,10 +16,8 @@ const WhyChooseUs: React.FC = () => {
   ];
 
   const toggleFavorite = (productId: number) => {
-    setFavorites(prev => 
-      prev.includes(productId)
-        ? prev.filter(id => id !== productId)
-        : [...prev, productId]
+    setFavorites(prev =>
+      prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]
     );
   };
 
@@ -29,8 +27,8 @@ const WhyChooseUs: React.FC = () => {
   };
 
   const handleProductClick = (productId: number) => {
+    // Optional: analytics before navigating
     console.log(`Clicked on product ${productId}`);
-    // Add your product navigation logic here
   };
 
   return (
@@ -64,14 +62,12 @@ const WhyChooseUs: React.FC = () => {
           <div className="section3-cards-container">
             <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6">
               {products.map((product) => (
-                <a
+                <Link
                   key={product.id}
-                  href="#"
+                  href="/product-detail"
                   className="section3-card overflow-hidden"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleProductClick(product.id);
-                  }}
+                  onClick={() => handleProductClick(product.id)}
+                  aria-label={`${product.name} - view details`}
                 >
                   <div className="relative">
                     <img
@@ -79,17 +75,17 @@ const WhyChooseUs: React.FC = () => {
                       alt={product.name}
                       className="section3-product-image"
                     />
-                    <button 
+                    <button
                       className="absolute top-3 right-3 p-2"
                       onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
+                        e.stopPropagation(); // prevent Link navigation
                         toggleFavorite(product.id);
                       }}
+                      aria-label={favorites.includes(product.id) ? "Remove from wishlist" : "Add to wishlist"}
                     >
-                      <i 
+                      <i
                         className={`${
-                          favorites.includes(product.id) ? 'fas' : 'far'
+                          favorites.includes(product.id) ? "fas" : "far"
                         } fa-heart section3-heart-icon text-lg`}
                       ></i>
                     </button>
@@ -103,16 +99,16 @@ const WhyChooseUs: React.FC = () => {
                       <button
                         className="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center"
                         onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
+                          e.stopPropagation(); // prevent Link navigation
                           handleAddToCart(product.id);
                         }}
+                        aria-label="Add to cart"
                       >
                         <i className="fas fa-plus text-sm"></i>
                       </button>
                     </div>
                   </div>
-                </a>
+                </Link>
               ))}
             </div>
           </div>
