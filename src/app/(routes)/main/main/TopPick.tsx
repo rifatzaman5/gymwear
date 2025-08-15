@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
-import '@fortawesome/fontawesome-free/css/all.css';
+import Link from "next/link";
+import "@fortawesome/fontawesome-free/css/all.css";
 
 const TopPick: React.FC = () => {
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -16,14 +17,12 @@ const TopPick: React.FC = () => {
 
     if (!carousel || !dots.length) return;
 
-    // Scroll carousel function for section 6
     const scrollCarousel6 = (direction: number) => {
       const cardWidth = carousel.children[0] ? (carousel.children[0] as HTMLElement).offsetWidth + 16 : 0;
       carousel.scrollLeft += direction * cardWidth;
       updateDots();
     };
 
-    // Scroll to specific slide
     const scrollToSlide6 = (index: number) => {
       const cardWidth = carousel.children[0] ? (carousel.children[0] as HTMLElement).offsetWidth + 16 : 0;
       carousel.scrollLeft = index * cardWidth;
@@ -31,7 +30,6 @@ const TopPick: React.FC = () => {
       updateDots();
     };
 
-    // Update dots based on current position
     const updateDots = () => {
       const scrollLeft = carousel.scrollLeft;
       const cardWidth = carousel.children[0] ? (carousel.children[0] as HTMLElement).offsetWidth + 16 : 0;
@@ -43,7 +41,6 @@ const TopPick: React.FC = () => {
       });
     };
 
-    // Heart toggle functionality
     document.querySelectorAll(".section6-heart-icon").forEach((heart) => {
       heart.addEventListener("click", function (this: HTMLElement) {
         const icon = this.querySelector("i");
@@ -55,10 +52,8 @@ const TopPick: React.FC = () => {
       });
     });
 
-    // Update dots on scroll
     carousel.addEventListener("scroll", updateDots);
 
-    // Expose functions globally for onclick handlers
     (window as any).scrollCarousel6 = scrollCarousel6;
     (window as any).scrollToSlide6 = scrollToSlide6;
   };
@@ -81,13 +76,16 @@ const TopPick: React.FC = () => {
                 ref={carouselRef}
                 className="section6-carousel flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4"
               >
+                {/* Slide 1 */}
                 <div className="section6-card min-w-full md:min-w-[calc(50%-8px)] lg:min-w-[calc(50%-8px)] snap-start flex-shrink-0 rounded-lg overflow-hidden shadow-lg">
                   <div className="relative">
-                    <img
-                      src="images/gym-2.svg"
-                      alt="Shop Now Collection"
-                      className="w-full h-64 object-cover"
-                    />
+                    <Link href="/main" aria-label="Open Shop Now collection" className="block">
+                      <img
+                        src="images/gym-2.svg"
+                        alt="Shop Now Collection"
+                        className="w-full h-64 object-cover"
+                      />
+                    </Link>
                     <button className="section6-heart-icon absolute top-3 right-3 bg-white/90 hover:bg-white rounded-lg p-2 transition-all duration-300">
                       <i className="far fa-heart text-black"></i>
                     </button>
@@ -95,74 +93,88 @@ const TopPick: React.FC = () => {
                   <div className="section6-context p-4 space-y-4">
                     <h3 className="text-lg font-bold text-black">Shop Now</h3>
                     <div className="flex flex-col sm:flex-row gap-3">
-                      <a
-                        href="#"
+                      <Link
+                        href="/mens-wear"
                         className="section6-button flex-1 px-4 py-2 rounded-lg text-black font-semibold flex items-center justify-center gap-2 text-xs"
+                        aria-label="Shop Men"
                       >
                         <span>Shop Men</span>
                         <i className="fas fa-arrow-right text-xs"></i>
-                      </a>
-                      <a
-                        href="#"
+                      </Link>
+                      <Link
+                        href="/women-wear"
                         className="section6-button flex-1 px-4 py-2 rounded-lg text-black font-semibold flex items-center justify-center gap-2 text-xs"
+                        aria-label="Shop Women"
                       >
                         <span>Shop Women</span>
                         <i className="fas fa-arrow-right text-xs"></i>
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </div>
 
+                {/* Slide 2 */}
                 <div className="section6-card min-w-full md:min-w-[calc(50%-8px)] lg:min-w-[calc(50%-8px)] snap-start flex-shrink-0 rounded-lg overflow-hidden shadow-lg">
                   <div className="relative">
-                    <img
-                      src="images/gym-3.svg"
-                      alt="Accessories Collection"
-                      className="w-full h-64 object-cover"
-                    />
+                    <Link
+                      href={{ pathname: "/main", query: { category: "accessories" } }}
+                      aria-label="Open Accessories collection"
+                      className="block"
+                    >
+                      <img
+                        src="images/gym-3.svg"
+                        alt="Accessories Collection"
+                        className="w-full h-64 object-cover"
+                      />
+                    </Link>
                     <button className="section6-heart-icon absolute top-3 right-3 bg-white/90 hover:bg-white rounded-lg p-2 transition-all duration-300">
                       <i className="far fa-heart text-black"></i>
                     </button>
                   </div>
                   <div className="section6-context p-4 space-y-4">
-                    <h3 className="text-lg font-bold text-black">
-                      Accessories On The Go
-                    </h3>
+                    <h3 className="text-lg font-bold text-black">Accessories On The Go</h3>
                     <div className="flex justify-center">
-                      <a
-                        href="#"
+                      <Link
+                        href={{ pathname: "/main", query: { category: "accessories" } }}
                         className="section6-button px-4 py-2 rounded-lg text-black font-semibold flex items-center gap-2 text-xs"
+                        aria-label="Shop Accessories"
                       >
                         <span>Shop</span>
                         <i className="fas fa-arrow-right text-xs"></i>
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </div>
 
+                {/* Slide 3 */}
                 <div className="section6-card min-w-full md:min-w-[calc(50%-8px)] lg:min-w-[calc(50%-8px)] snap-start flex-shrink-0 rounded-lg overflow-hidden shadow-lg">
                   <div className="relative">
-                    <img
-                      src="images/gym-4.svg"
-                      alt="Premium Collection"
-                      className="w-full h-64 object-cover"
-                    />
+                    <Link
+                      href={{ pathname: "/main", query: { category: "premium" } }}
+                      aria-label="Open Premium collection"
+                      className="block"
+                    >
+                      <img
+                        src="images/gym-4.svg"
+                        alt="Premium Collection"
+                        className="w-full h-64 object-cover"
+                      />
+                    </Link>
                     <button className="section6-heart-icon absolute top-3 right-3 bg-white/90 hover:bg-white rounded-lg p-2 transition-all duration-300">
                       <i className="far fa-heart text-black"></i>
                     </button>
                   </div>
                   <div className="section6-context p-4 space-y-4">
-                    <h3 className="text-lg font-bold text-black">
-                      Premium Collection
-                    </h3>
+                    <h3 className="text-lg font-bold text-black">Premium Collection</h3>
                     <div className="flex justify-center">
-                      <a
-                        href="#"
+                      <Link
+                        href={{ pathname: "/main", query: { category: "premium" } }}
                         className="section6-button px-4 py-2 rounded-lg text-black font-semibold flex items-center gap-2 text-xs"
+                        aria-label="Explore Premium collection"
                       >
                         <span>Explore</span>
                         <i className="fas fa-arrow-right text-xs"></i>
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -172,6 +184,7 @@ const TopPick: React.FC = () => {
                 <button
                   onClick={() => (window as any).scrollCarousel6(-1)}
                   className="bg-white/90 hover:bg-white rounded-lg p-2 text-gray-600 hover:text-black transition-all duration-300"
+                  aria-label="Previous slide"
                 >
                   <i className="fas fa-arrow-left"></i>
                 </button>
@@ -181,22 +194,26 @@ const TopPick: React.FC = () => {
                     onClick={() => (window as any).scrollToSlide6(0)}
                     className="section6-dot w-3 h-3 rounded-full bg-gray-300 active"
                     data-slide="0"
+                    aria-label="Go to slide 1"
                   ></button>
                   <button
                     onClick={() => (window as any).scrollToSlide6(1)}
                     className="section6-dot w-3 h-3 rounded-full bg-gray-300"
                     data-slide="1"
+                    aria-label="Go to slide 2"
                   ></button>
                   <button
                     onClick={() => (window as any).scrollToSlide6(2)}
                     className="section6-dot w-3 h-3 rounded-full bg-gray-300"
                     data-slide="2"
+                    aria-label="Go to slide 3"
                   ></button>
                 </div>
 
                 <button
                   onClick={() => (window as any).scrollCarousel6(1)}
                   className="bg-white/90 hover:bg-white rounded-lg p-2 text-gray-600 hover:text-black transition-all duration-300"
+                  aria-label="Next slide"
                 >
                   <i className="fas fa-arrow-right"></i>
                 </button>
@@ -205,11 +222,13 @@ const TopPick: React.FC = () => {
           </article>
 
           <aside className="w-full lg:w-[550px] h-80 md:h-96 lg:h-[550px] flex-shrink-0">
-            <img
-              src="images/gym-large.svg"
-              alt="Featured Product"
-              className="w-full h-full object-cover rounded-xl shadow-lg"
-            />
+            <Link href="/product-detail" aria-label="Open featured product">
+              <img
+                src="images/gym-large.svg"
+                alt="Featured Product"
+                className="w-full h-full object-cover rounded-xl shadow-lg"
+              />
+            </Link>
           </aside>
         </div>
       </section>

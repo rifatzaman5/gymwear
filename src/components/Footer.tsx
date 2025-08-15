@@ -62,10 +62,9 @@ const Footer = () => (
             <div className="footer-links-column">
               <h4 className="footer-column-heading">Shop now</h4>
               <nav className="footer-nav-links">
-                <a href="#" className="footer-nav-link">Men</a>
-                <a href="#" className="footer-nav-link">Women</a>
-                <a href="#" className="footer-nav-link">Accessories</a>
-                <a href="#" className="footer-nav-link">Modest workout clothes</a>
+                <Link href="/mens-wear" className="footer-nav-link">Men</Link>
+                <Link href="/women-wear" className="footer-nav-link">Women</Link>
+                <Link href="/main" className="footer-nav-link">Shop All</Link>
               </nav>
             </div>
 
@@ -75,8 +74,8 @@ const Footer = () => (
               <nav className="footer-nav-links">
                 <Link href="/contact-us" className="footer-nav-link">Help center</Link>
                 <Link href="/checkout" className="footer-nav-link">Track my order</Link>
-                <Link href="/contact-us" className="footer-nav-link">Delivery details</Link>
-                <Link href="/faqs" className="footer-nav-link">FAQ&apos;s</Link>
+                <Link href="/contact-us" className="footer-nav-link">Contact Us</Link>
+                <Link href="/blogs" className="footer-nav-link">Blogs</Link>
               </nav>
             </div>
 
@@ -112,7 +111,7 @@ const Footer = () => (
               </span>
             </p>
             <nav className="footer-legal-links">
-              <Link href="/privacy-policy" className="footer-legal-link">Terms & Conditions</Link>
+              <Link href="/faqs" className="footer-legal-link">Faqs</Link>
               <Link href="/privacy-policy" className="footer-legal-link">Privacy Policy</Link>
             </nav>
           </div>

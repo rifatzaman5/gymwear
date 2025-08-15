@@ -1,5 +1,9 @@
+// app/layout.tsx
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import ClientLayout from "@/components/ClientLayout";
+import "./globals.css";
+import '@fortawesome/fontawesome-free/css/all.css';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,12 +20,6 @@ export const metadata: Metadata = {
   description: "High-quality gym and fitness apparel for men and women",
 };
 
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Script from "next/script";
-import "./globals.css";
-import '@fortawesome/fontawesome-free/css/all.css';
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,11 +27,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black text-white min-h-screen`}>
-        <Header />
-        {children}
-        <Script src="/script.js" strategy="afterInteractive" />
-        <Footer />
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900 min-h-screen`}>
+        <ClientLayout>
+          {children}
+        </ClientLayout>
       </body>
     </html>
   );

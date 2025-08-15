@@ -3998,7 +3998,6 @@ body {
     padding: 20px 0;
     gap: 32px;
   }
- 
 }
 
 .gym-blog-custom-bg-dark {
@@ -4301,3 +4300,5 @@ html {
   box-shadow: 0 0 20px rgba(190, 227, 4, 0.8),
     inset 0 0 15px rgba(255, 255, 255, 0.3);
 }
+
+
