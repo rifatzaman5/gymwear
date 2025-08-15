@@ -3,41 +3,41 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  FaShoppingCart,
-  FaHeart,
-  FaArrowRight,
-  FaBars,
-  FaTimes,
-} from "react-icons/fa";
+import { usePathname } from "next/navigation";
+import { FaShoppingCart, FaHeart, FaArrowRight, FaBars, FaTimes } from "react-icons/fa";
 import "@fortawesome/fontawesome-free/css/all.css";
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeLink, setActiveLink] = useState("shop");
+  const pathname = usePathname();
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const handleLinkClick = (linkName: string) => {
-    setActiveLink(linkName);
-    setIsMobileMenuOpen(false);
-  };
+  const toggleMobileMenu = () => setIsMobileMenuOpen((s) => !s);
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   // Only routes that exist
   const routes = {
     shop: "/main",
     men: "/mens-wear",
     women: "/women-wear",
-    contact:"/contact-us",
     blogs: "/blogs",
+    contact: "/contact-us",
+    about: "/about-us",
     wishlist: "/wishlist",
     cart: "/cart",
     auth: "/authentication",
-    about: "/about-us",
     home: "/",
   };
+
+  const navItems = [
+    { key: "shop", label: "Shop", href: routes.shop },
+    { key: "men", label: "Men", href: routes.men },
+    { key: "women", label: "Women", href: routes.women },
+    { key: "blogs", label: "Blog", href: routes.blogs },
+    { key: "contact", label: "Contact", href: routes.contact },
+    { key: "about", label: "About", href: routes.about },
+  ];
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
     <header className="fixed w-full top-0 z-50">
@@ -47,86 +47,28 @@ const Header = () => {
           <Link
             href={routes.home}
             className="logo no-underline hover:opacity-80 transition-opacity duration-300"
-            onClick={() => handleLinkClick("shop")}
+            onClick={closeMobileMenu}
+            aria-label="Go to homepage"
           >
-            <Image
-              src="/images/logo.png"
-              alt="Logo"
-              width={100}
-              height={100}
-              style={{ verticalAlign: "middle" }}
-            />
+            <Image src="/images/logo.png" alt="Logo" width={100} height={100} style={{ verticalAlign: "middle" }} />
           </Link>
         </div>
 
         {/* Desktop Menu */}
         <ul className="menu" role="menubar">
-          <li className="nav-item" role="none">
-            <Link
-              href={routes.shop}
-              className={`nav-link ${activeLink === "shop" ? "active" : ""}`}
-              role="menuitem"
-              aria-current={activeLink === "shop" ? "page" : undefined}
-              onClick={() => handleLinkClick("shop")}
-            >
-              Shop
-            </Link>
-          </li>
-          <li className="nav-item" role="none">
-            <Link
-              href={routes.men}
-              className={`nav-link ${activeLink === "men" ? "active" : ""}`}
-              role="menuitem"
-              aria-current={activeLink === "men" ? "page" : undefined}
-              onClick={() => handleLinkClick("men")}
-            >
-              Men
-            </Link>
-          </li>
-          <li className="nav-item" role="none">
-            <Link
-              href={routes.women}
-              className={`nav-link ${activeLink === "women" ? "active" : ""}`}
-              role="menuitem"
-              aria-current={activeLink === "women" ? "page" : undefined}
-              onClick={() => handleLinkClick("women")}
-            >
-              Women
-            </Link>
-          </li>
-           <li className="nav-item" role="none">
-            <Link
-              href={routes.blogs}
-              className={`nav-link ${activeLink === "blogs" ? "active" : ""}`}
-              role="menuitem"
-              aria-current={activeLink === "blogs" ? "page" : undefined}
-              onClick={() => handleLinkClick("blogs")}
-            >
-              Blog
-            </Link>
-          </li>
-           <li className="nav-item" role="none">
-            <Link
-              href={routes.contact}
-              className={`nav-link ${activeLink === "contact" ? "active" : ""}`}
-              role="menuitem"
-              aria-current={activeLink === "contact" ? "page" : undefined}
-              onClick={() => handleLinkClick("contact")}
-            >
-              Contact 
-            </Link>
-          </li>
-           <li className="nav-item" role="none">
-            <Link
-              href={routes.about}
-              className={`nav-link ${activeLink === "about" ? "active" : ""}`}
-              role="menuitem"
-              aria-current={activeLink === "about" ? "page" : undefined}
-              onClick={() => handleLinkClick("about")}
-            >
-              About 
-            </Link>
-          </li>
+          {navItems.map((item) => (
+            <li key={item.key} className="nav-item" role="none">
+              <Link
+                href={item.href}
+                className={`nav-link ${isActive(item.href) ? "active" : ""}`}
+                role="menuitem"
+                aria-current={isActive(item.href) ? "page" : undefined}
+                onClick={closeMobileMenu}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
         </ul>
 
         {/* Right Section */}
@@ -136,7 +78,7 @@ const Header = () => {
             className="icon-button relative"
             aria-label="Wishlist"
             title="View Wishlist"
-            onClick={() => handleLinkClick("wishlist")}
+            onClick={closeMobileMenu}
           >
             <FaHeart size={20} aria-hidden="true" />
             <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
@@ -149,7 +91,7 @@ const Header = () => {
             className="icon-button relative"
             aria-label="Shopping Cart"
             title="View Cart"
-            onClick={() => handleLinkClick("cart")}
+            onClick={closeMobileMenu}
           >
             <FaShoppingCart size={20} aria-hidden="true" />
             <span className="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
@@ -161,7 +103,7 @@ const Header = () => {
             href={routes.auth}
             className="cta-button for-mobile hidden md:flex"
             aria-label="Sign In or Sign Up"
-            onClick={() => handleLinkClick("auth")}
+            onClick={closeMobileMenu}
           >
             <span className="cta-text">Sign In / Sign Up</span>
             <FaArrowRight size={15} aria-hidden="true" className="text-black" />
@@ -180,56 +122,28 @@ const Header = () => {
         {/* Mobile Menu */}
         <div className={`mobile-menu ${isMobileMenuOpen ? "active" : ""}`} role="menu">
           <ul className="flex flex-col">
-            <li className="mobile-nav-item" role="none">
-              <Link
-                href={routes.shop}
-                className={`mobile-nav-link ${activeLink === "shop" ? "active" : ""}`}
-                role="menuitem"
-                onClick={() => handleLinkClick("shop")}
-              >
-                Shop
-              </Link>
-            </li>
-            <li className="mobile-nav-item" role="none">
-              <Link
-                href={routes.men}
-                className={`mobile-nav-link ${activeLink === "men" ? "active" : ""}`}
-                role="menuitem"
-                onClick={() => handleLinkClick("men")}
-              >
-                Men
-              </Link>
-            </li>
-            <li className="mobile-nav-item" role="none">
-              <Link
-                href={routes.women}
-                className={`mobile-nav-link ${activeLink === "women" ? "active" : ""}`}
-                role="menuitem"
-                onClick={() => handleLinkClick("women")}
-              >
-                Women
-              </Link>
-            </li>
+            {navItems.map((item) => (
+              <li key={item.key} className="mobile-nav-item" role="none">
+                <Link
+                  href={item.href}
+                  className={`mobile-nav-link ${isActive(item.href) ? "active" : ""}`}
+                  role="menuitem"
+                  onClick={closeMobileMenu}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
 
             {/* Quick links */}
             <li className="mobile-nav-item mt-3" role="none">
-              <Link
-                href={routes.wishlist}
-                className="mobile-nav-link"
-                role="menuitem"
-                onClick={() => handleLinkClick("wishlist")}
-              >
+              <Link href={routes.wishlist} className="mobile-nav-link" role="menuitem" onClick={closeMobileMenu}>
                 <i className="far fa-heart mr-2" />
                 Wishlist
               </Link>
             </li>
             <li className="mobile-nav-item" role="none">
-              <Link
-                href={routes.cart}
-                className="mobile-nav-link"
-                role="menuitem"
-                onClick={() => handleLinkClick("cart")}
-              >
+              <Link href={routes.cart} className="mobile-nav-link" role="menuitem" onClick={closeMobileMenu}>
                 <i className="fas fa-shopping-cart mr-2" />
                 Cart
               </Link>
@@ -241,7 +155,7 @@ const Header = () => {
               href={routes.auth}
               className="cta-button w-full justify-center"
               aria-label="Sign In or Sign Up"
-              onClick={() => handleLinkClick("auth")}
+              onClick={closeMobileMenu}
             >
               <span className="cta-text">Sign In / Sign Up</span>
               <FaArrowRight size={15} aria-hidden="true" className="text-black" />

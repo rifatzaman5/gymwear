@@ -535,7 +535,7 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-6">
-                  <h3 className="font-semibold text-xl mb-3 group-hover:gym-blog-custom-text-green transition-colors">
+                  <h3 className="font-semibold text-lg mb-3 group-hover:gym-blog-custom-text-green transition-colors">
                     Optimum Nutrition Gold Standard
                   </h3>
                   <p className="text-gray-400 text-sm mb-4">
@@ -570,7 +570,7 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-6">
-                  <h3 className="font-semibold text-xl mb-3 group-hover:gym-blog-custom-text-green transition-colors">
+                  <h3 className="font-semibold text-lg mb-3 group-hover:gym-blog-custom-text-green transition-colors">
                     Garmin Forerunner 955
                   </h3>
                   <p className="text-gray-400 text-sm mb-4">
@@ -605,7 +605,7 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-6">
-                  <h3 className="font-semibold text-xl mb-3 group-hover:gym-blog-custom-text-green transition-colors">
+                  <h3 className="font-semibold text-lg mb-3 group-hover:gym-blog-custom-text-green transition-colors">
                     Garmin Forerunner 955
                   </h3>
                   <p className="text-gray-400 text-sm mb-4">
@@ -734,7 +734,7 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
+                  <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
                     5 Recovery Hacks That Actually Work
                   </h3>
                   <p className="text-gray-400 text-sm mb-3 line-clamp-2">
@@ -764,7 +764,7 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
+                  <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
                     Build a Home Gym Under $500
                   </h3>
                   <p className="text-gray-400 text-sm mb-3 line-clamp-2">
@@ -794,7 +794,7 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
+                  <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
                     Fitness for Mental Wellness
                   </h3>
                   <p className="text-gray-400 text-sm mb-3 line-clamp-2">
@@ -824,7 +824,7 @@ const Blogs: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
+                  <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
                     10 Gym Mistakes to Avoid
                   </h3>
                   <p className="text-gray-400 text-sm mb-3 line-clamp-2">
