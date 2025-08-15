@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 
 const BlogsDetail = () => {
@@ -12,10 +13,12 @@ const BlogsDetail = () => {
       
 <section className="relative py-20 lg:py-32 overflow-hidden">
   <div className="absolute inset-0">
-    <img
-      src="images/hero.svg"
+    <Image
+      src="/images/hero.svg"
       alt="Push Day Workout"
-      className="w-full h-full object-cover"
+      fill
+      className="object-cover"
+      priority
     />
     <div className="gym-blog-detail-hero-overlay absolute inset-0"></div>
   </div>
@@ -50,10 +53,12 @@ const BlogsDetail = () => {
     {/* Article Meta */}
     <div className="flex flex-wrap items-center justify-center gap-6 text-gray-300">
       <div className="flex items-center gap-2">
-        <img
-          src="images/gym-1.svg"
+        <Image
+          src="/images/gym-1.svg"
           alt="Mike Johnson"
-          className="w-10 h-10 rounded-full object-cover"
+          width={40}
+          height={40}
+          className="rounded-full object-cover"
         />
         <span className="font-semibold">Mike Johnson</span>
       </div>
@@ -164,9 +169,11 @@ const BlogsDetail = () => {
                     <div className="gym-blog-detail-exercise-card gym-blog-detail-card-gradient rounded-xl p-6 transition-all duration-300">
                       <div className="flex flex-col lg:flex-row gap-6">
                         <div className="lg:w-1/3">
-                          <img
-                            src="images/gym-2.svg"
+                          <Image
+                            src="/images/gym-2.svg"
                             alt="Barbell Bench Press"
+                            width={300}
+                            height={200}
                             className="w-full h-48 lg:h-32 object-cover rounded-lg"
                           />
                         </div>
@@ -211,9 +218,11 @@ const BlogsDetail = () => {
                     <div className="gym-blog-detail-exercise-card gym-blog-detail-card-gradient rounded-xl p-6 transition-all duration-300">
                       <div className="flex flex-col lg:flex-row gap-6">
                         <div className="lg:w-1/3">
-                          <img
-                            src="images/gym-3.svg"
+                          <Image
+                            src="/images/gym-3.svg"
                             alt="Incline Dumbbell Press"
+                            width={300}
+                            height={200}
                             className="w-full h-48 lg:h-32 object-cover rounded-lg"
                           />
                         </div>
@@ -258,9 +267,11 @@ const BlogsDetail = () => {
                     <div className="gym-blog-detail-exercise-card gym-blog-detail-card-gradient rounded-xl p-6 transition-all duration-300">
                       <div className="flex flex-col lg:flex-row gap-6">
                         <div className="lg:w-1/3">
-                          <img
-                            src="images/gym-4.svg"
+                          <Image
+                            src="/images/gym-4.svg"
                             alt="Overhead Press"
+                            width={300}
+                            height={200}
                             className="w-full h-48 lg:h-32 object-cover rounded-lg"
                           />
                         </div>
@@ -305,9 +316,11 @@ const BlogsDetail = () => {
                     <div className="gym-blog-detail-exercise-card gym-blog-detail-card-gradient rounded-xl p-6 transition-all duration-300">
                       <div className="flex flex-col lg:flex-row gap-6">
                         <div className="lg:w-1/3">
-                          <img
-                            src="images/gym-5.svg"
+                          <Image
+                            src="/images/gym-5.svg"
                             alt="Lateral Raises"
+                            width={300}
+                            height={200}
                             className="w-full h-48 lg:h-32 object-cover rounded-lg"
                           />
                         </div>
@@ -352,9 +365,11 @@ const BlogsDetail = () => {
                     <div className="gym-blog-detail-exercise-card gym-blog-detail-card-gradient rounded-xl p-6 transition-all duration-300">
                       <div className="flex flex-col lg:flex-row gap-6">
                         <div className="lg:w-1/3">
-                          <img
-                            src="images/gym-6.svg"
+                          <Image
+                            src="/images/gym-6.svg"
                             alt="Close Grip Bench Press"
+                            width={300}
+                            height={200}
                             className="w-full h-48 lg:h-32 object-cover rounded-lg"
                           />
                         </div>
@@ -399,9 +414,11 @@ const BlogsDetail = () => {
                     <div className="gym-blog-detail-exercise-card gym-blog-detail-card-gradient rounded-xl p-6 transition-all duration-300">
                       <div className="flex flex-col lg:flex-row gap-6">
                         <div className="lg:w-1/3">
-                          <img
-                            src="images/gym-7.svg"
+                          <Image
+                            src="/images/gym-7.svg"
                             alt="Tricep Dips"
+                            width={300}
+                            height={200}
                             className="w-full h-48 lg:h-32 object-cover rounded-lg"
                           />
                         </div>
@@ -533,10 +550,12 @@ const BlogsDetail = () => {
                   {/* Author Info */}
                   <div className="gym-blog-detail-card-gradient rounded-xl p-6">
                     <div className="text-center mb-6">
-                      <img
-                        src="images/gym-8.svg"
+                      <Image
+                        src="/images/gym-8.svg"
                         alt="Mike Johnson"
-                        className="w-20 h-20 rounded-full object-cover mx-auto mb-4"
+                        width={80}
+                        height={80}
+                        className="rounded-full object-cover mx-auto mb-4"
                       />
                       <h3 className="font-bold text-xl mb-2">Mike Johnson</h3>
                       <p className="text-gray-400 text-sm mb-4">
@@ -629,10 +648,12 @@ const BlogsDetail = () => {
                     <div className="space-y-4">
                       <Link href="/blogs-detail" className="group cursor-pointer block">
                         <div className="flex gap-3">
-                          <img
-                            src="images/gym-bdetail1.svg"
+                          <Image
+                            src="/images/gym-bdetail1.svg"
                             alt="Pull Day Workout"
-                            className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                            width={64}
+                            height={64}
+                            className="rounded-lg object-cover flex-shrink-0"
                           />
                           <div>
                             <h4 className="font-semibold text-sm group-hover:gym-blog-detail-custom-text-green transition-colors">
@@ -645,10 +666,12 @@ const BlogsDetail = () => {
 
                       <Link href="/blogs-detail" className="group cursor-pointer block">
                         <div className="flex gap-3">
-                          <img
-                            src="images/gym-bdetail2.svg"
+                          <Image
+                            src="/images/gym-bdetail2.svg"
                             alt="Pre Workout Nutrition"
-                            className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                            width={64}
+                            height={64}
+                            className="rounded-lg object-cover flex-shrink-0"
                           />
                           <div>
                             <h4 className="font-semibold text-sm group-hover:gym-blog-detail-custom-text-green transition-colors">
@@ -747,10 +770,12 @@ const BlogsDetail = () => {
             <div className="space-y-6">
               <div className="gym-blog-detail-card-gradient rounded-xl p-6">
                 <div className="flex items-start gap-4">
-                  <img
-                    src="images/gym-bdetail3.svg"
+                  <Image
+                    src="/images/gym-bdetail3.svg"
                     alt="Sarah M"
-                    className="w-12 h-12 rounded-full object-cover flex-shrink-0"
+                    width={48}
+                    height={48}
+                    className="rounded-full object-cover flex-shrink-0"
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
@@ -776,10 +801,12 @@ const BlogsDetail = () => {
 
               <div className="gym-blog-detail-card-gradient rounded-xl p-6">
                 <div className="flex items-start gap-4">
-                  <img
-                    src="images/gym-large.svg"
+                  <Image
+                    src="/images/gym-large.svg"
                     alt="Alex T"
-                    className="w-12 h-12 rounded-full object-cover flex-shrink-0"
+                    width={48}
+                    height={48}
+                    className="rounded-full object-cover flex-shrink-0"
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
@@ -803,10 +830,12 @@ const BlogsDetail = () => {
                     {/* Reply */}
                     <div className="mt-4 ml-8 p-4 bg-white/5 rounded-lg">
                       <div className="flex items-start gap-3">
-                        <img
-                          src="images/gym-blog-1.svg"
+                        <Image
+                          src="/images/gym-blog-1.svg"
                           alt="Mike Johnson"
-                          className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                          width={32}
+                          height={32}
+                          className="rounded-full object-cover flex-shrink-0"
                         />
                         <div>
                           <div className="flex items-center gap-2 mb-1">
@@ -849,9 +878,11 @@ const BlogsDetail = () => {
               {/* Available Article */}
               <article className="gym-blog-detail-card-gradient rounded-xl overflow-hidden hover:transform hover:scale-105 transition-all duration-500 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-blog-2.svg"
+                  <Image
+                    src="/images/gym-blog-2.svg"
                     alt="Pull Day Guide"
+                    width={400}
+                    height={192}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4">
@@ -883,9 +914,11 @@ const BlogsDetail = () => {
               {/* Coming Soon Articles */}
               <article className="gym-blog-detail-card-gradient rounded-xl overflow-hidden opacity-75 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-blog-3.svg"
+                  <Image
+                    src="/images/gym-blog-3.svg"
                     alt="Leg Day Guide"
+                    width={400}
+                    height={192}
                     className="w-full h-full object-cover filter grayscale"
                   />
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
@@ -918,9 +951,11 @@ const BlogsDetail = () => {
 
               <article className="gym-blog-detail-card-gradient rounded-xl overflow-hidden opacity-75 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-bdetail2.svg"
+                  <Image
+                    src="/images/gym-bdetail2.svg"
                     alt="Full Body Guide"
+                    width={400}
+                    height={192}
                     className="w-full h-full object-cover filter grayscale"
                   />
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

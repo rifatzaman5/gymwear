@@ -3,14 +3,23 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: true,
-  swcMinify: true,
   output: 'standalone',
   images: {
-    domains: [
-      'localhost',
-      'images.unsplash.com',
-      'other-levels.com'
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+      },
+      {
+        protocol: 'https',
+        hostname: 'other-levels.com',
+      },
     ],
+    // Disable image optimization in development for faster builds
     unoptimized: process.env.NODE_ENV !== 'production',
   },
   compiler: {

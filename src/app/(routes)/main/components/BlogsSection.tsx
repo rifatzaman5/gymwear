@@ -2,6 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import "@fortawesome/fontawesome-free/css/all.css";
+import Image from "next/image";
 
 const BlogsSection: React.FC = () => {
   return (
@@ -46,10 +47,13 @@ const BlogsSection: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <img
+                <Image
                   className="section7-image"
                   src="/images/hero.svg"
                   alt="Gym wear essentials displayed"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
                 />
               </Link>
             </div>
@@ -75,10 +79,13 @@ const BlogsSection: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <img
+                <Image
                   className="section7-image2"
                   src="/images/gym-large.svg"
                   alt="Home gym setup with equipment"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
                 />
               </Link>
             </div>
@@ -105,10 +112,13 @@ const BlogsSection: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <img
+                <Image
                   className="section7-image2"
                   src="/images/hero.svg"
                   alt="Healthy nutrition foods for fitness"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
                 />
               </Link>
             </div>

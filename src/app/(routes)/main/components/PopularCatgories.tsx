@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 
 const PopularCategories: React.FC = () => {
@@ -27,7 +28,7 @@ const PopularCategories: React.FC = () => {
       .trim()
       .replace(/\s+/g, "-");
 
-  const updateScrollButtons = () => {
+  const updateScrollButtons = useCallback(() => {
     if (containerRef.current) {
       const container = containerRef.current;
       setCanScrollLeft(container.scrollLeft > 0);
@@ -35,9 +36,9 @@ const PopularCategories: React.FC = () => {
         container.scrollLeft < container.scrollWidth - container.clientWidth
       );
     }
-  };
+  }, []);
 
-  const scrollLeft = () => {
+  const scrollLeft = useCallback(() => {
     if (containerRef.current) {
       const cardWidth = 290 + 24; // card width + gap
       containerRef.current.scrollBy({
@@ -45,9 +46,9 @@ const PopularCategories: React.FC = () => {
         behavior: "smooth",
       });
     }
-  };
+  }, []);
 
-  const scrollRight = () => {
+  const scrollRight = useCallback(() => {
     if (containerRef.current) {
       const cardWidth = 290 + 24; // card width + gap
       containerRef.current.scrollBy({
@@ -55,24 +56,30 @@ const PopularCategories: React.FC = () => {
         behavior: "smooth",
       });
     }
-  };
+  }, []);
 
-  const handleCategoryClick = (category: typeof categories[0]) => {
+  const handleCategoryClick = useCallback((category: typeof categories[0]) => {
     console.log(`Category clicked: ${category.name}`);
     // Add your analytics or state logic here
-  };
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
       container.addEventListener("scroll", updateScrollButtons);
-      updateScrollButtons(); // Initial check
+      // Initial check after images are loaded
+      const handleLoad = () => updateScrollButtons();
+      window.addEventListener('load', handleLoad);
+      
+      // Initial check
+      updateScrollButtons();
 
       return () => {
         container.removeEventListener("scroll", updateScrollButtons);
+        window.removeEventListener('load', handleLoad);
       };
     }
-  }, []);
+  }, [updateScrollButtons]);
 
   return (
     <>
@@ -145,12 +152,16 @@ const PopularCategories: React.FC = () => {
                   >
                     <article className="h-full flex flex-col">
                       <div className="flex-1 overflow-hidden">
-                        <img
-                          src={category.image}
-                          alt={`${category.name} Collection`}
-                          className="section2-card-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
-                        />
+                        <div className="relative w-full h-full">
+                          <Image
+                            src={`/${category.image}`}
+                            alt={`${category.name} Collection`}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                            priority={category.id <= 3} // Load first 3 images with priority
+                          />
+                        </div>
                       </div>
                       <footer className="bg-gray-100 px-4 py-3 sm:py-4">
                         <h3 className="section2-font-montserrat font-bold text-black text-center text-sm sm:text-base">

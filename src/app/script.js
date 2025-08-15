@@ -663,7 +663,7 @@ document.addEventListener("DOMContentLoaded", function () {
  * Toggle accordion sections in the product highlight component
  * @param {string} section - The section identifier (purpose, features, materials, reviews)
  */
-function toggleAccordion(section) {
+window.toggleAccordion = function(section) {
   const content = document.getElementById(`${section}-content`);
   const icon = document.getElementById(`${section}-icon`);
 
@@ -759,7 +759,7 @@ let addToCartState = {
  * Select a size option in the add to cart section
  * @param {string} size - The size to select (S, M, L)
  */
-function selectSize(size) {
+window.selectSize = function(size) {
   if (addToCartState.isLoading) return;
 
   // Remove selected class from all options
@@ -803,7 +803,7 @@ function updateCartProductTitle() {
 /**
  * Add item to cart with loading states
  */
-async function addToCart() {
+window.addToCart = async function() {
   if (addToCartState.isLoading) return;
 
   const button = document.getElementById("addToCartBtn");

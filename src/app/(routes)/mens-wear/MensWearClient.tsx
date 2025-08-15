@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import "@fortawesome/fontawesome-free/css/all.css";
 
@@ -27,7 +28,7 @@ const CategoryContent: React.FC<CategoryContentProps> = ({
     </div>
     <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
       <div className="text-center p-8 bg-gray-50 rounded-lg">
-        <i className={`${iconClass} text-4xl text-gray-400 mb-4`}></i>
+        <i className={`${iconClass} text-4xl text-gray-400 mb-4`} aria-hidden="true"></i>
         <p className="text-gray-600">{comingSoonText}</p>
       </div>
     </div>
@@ -50,10 +51,21 @@ const ProductCard: React.FC<ProductCardProps> = ({
   href = "/product-detail",
 }) => (
   <Link href={href} className="section3-card overflow-hidden">
-    <div className="relative">
-      <img src={imageSrc} alt={imageAlt} className="section3-product-image" />
-      <button className="absolute top-3 right-3 p-2" aria-label="Add to wishlist">
-        <i className="far fa-heart section3-heart-icon text-lg"></i>
+    <div className="relative aspect-square">
+      <Image
+        src={`/${imageSrc}`} // ensure files are in /public/images/...
+        alt={imageAlt}
+        fill
+        className="object-cover w-full h-full"
+        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        priority={false}
+      />
+      <button
+        className="absolute top-3 right-3 p-2 bg-white/80 hover:bg-white rounded-full transition-colors"
+        aria-label="Add to wishlist"
+        type="button"
+      >
+        <i className="far fa-heart section3-heart-icon text-lg" aria-hidden="true"></i>
       </button>
     </div>
     <div className="p-4">
@@ -62,19 +74,22 @@ const ProductCard: React.FC<ProductCardProps> = ({
           <p className="section3-brand">{brand}</p>
           <p className="section3-price">{price}</p>
         </div>
-        <button className="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center" aria-label="Quick add">
-          <i className="fas fa-plus text-sm"></i>
+        <button
+          className="section3-plus-icon w-8 h-8 rounded-full flex items-center justify-center bg-black text-white hover:bg-gray-800 transition-colors"
+          aria-label="Quick add"
+          type="button"
+        >
+          <i className="fas fa-plus text-sm" aria-hidden="true"></i>
         </button>
       </div>
     </div>
   </Link>
 );
 
-const WomenWear: React.FC = () => {
+const MensWear: React.FC = () => {
   const searchParams = useSearchParams();
   const [activeCategory, setActiveCategory] = useState<string>("all");
 
-  // Sync activeCategory with URL (?category=slug). No duplicate click handlers.
   useEffect(() => {
     const cat = searchParams.get("category") || "all";
     setActiveCategory(cat);
@@ -101,8 +116,12 @@ const WomenWear: React.FC = () => {
     { imageSrc: "images/gym-6.svg", imageAlt: "Battle Box Tank Top", brand: "Battle Box", price: "12,00$" },
   ];
 
-  const categoryHref = (id: string) =>
-    id === "all" ? "/women-wear" : ({ pathname: "/women-wear", query: { category: id } } as any);
+  const categoryHref = (id: string): string => {
+    if (id === "all") return "/mens-wear";
+    const params = new URLSearchParams();
+    params.set("category", id);
+    return `/mens-wear?${params.toString()}`;
+  };
 
   return (
     <main className="pt-24">
@@ -111,18 +130,14 @@ const WomenWear: React.FC = () => {
         {/* Main Tab Section */}
         <div className="tab-main-section">
           <div className="tab-men-frame">
-            <div className="tab-men-text">Women&apos;s Wear</div>
+            <div className="tab-men-text">Men&apos;s Wear</div>
           </div>
         </div>
 
-        {/* Category Menu (links reflect in URL) */}
+        {/* Category Menu */}
         <div className="tab-menu">
           {categories.map((category) => (
-            <Link
-              key={category.id}
-              href={categoryHref(category.id)}
-              className="tab-menu-item"
-            >
+            <Link key={category.id} href={categoryHref(category.id)} className="tab-menu-item">
               <div
                 className={`tab-menu-text ${
                   activeCategory === category.id ? "tab-active-menu" : "tab-inactive-menu"
@@ -138,94 +153,66 @@ const WomenWear: React.FC = () => {
       {/* All Categories Content */}
       {activeCategory === "all" && (
         <div id="content-all" className="category-content">
-          {/* Section 1 */}
+          {/* Featured */}
           <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
             <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
               <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
                 <div className="section3-badge-icon"></div>
                 <span className="section3-badge-text">Featured Collection</span>
               </div>
-              <h2 className="section3-main-title">
-                Latest Men&apos;s Athletic Wear Collection
-              </h2>
+              <h2 className="section3-main-title">Latest Men&apos;s Athletic Wear Collection</h2>
             </div>
 
             <div className="section3-content-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-              {/* Sticky Card */}
+              {/* Sticky */}
               <div className="section3-image-container">
                 <div className="section3-sticky-image">
-                  <ProductCard
-                    imageSrc="images/gym-2.svg"
-                    imageAlt="Battle Box"
-                    brand="Battle Box"
-                    price="12,00$"
-                  />
+                  <ProductCard imageSrc="images/gym-2.svg" imageAlt="Battle Box" brand="Battle Box" price="12,00$" />
                 </div>
               </div>
-              {/* Grid Cards */}
+
+              {/* Grid */}
               <div className="section3-cards-container">
                 <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {productCards.map((product, index) => (
-                    <ProductCard
-                      key={index}
-                      imageSrc={product.imageSrc}
-                      imageAlt={product.imageAlt}
-                      brand={product.brand}
-                      price={product.price}
-                    />
+                  {productCards.map((p, i) => (
+                    <ProductCard key={i} imageSrc={p.imageSrc} imageAlt={p.imageAlt} brand={p.brand} price={p.price} />
                   ))}
                 </div>
               </div>
             </div>
           </section>
 
-          {/* Section 2 */}
+          {/* Best Sellers */}
           <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
             <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
               <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
                 <div className="section3-badge-icon"></div>
                 <span className="section3-badge-text">Best Sellers</span>
               </div>
-              <h2 className="section3-main-title">
-                Top Rated Men&apos;s Fitness Essentials
-              </h2>
+              <h2 className="section3-main-title">Top Rated Men&apos;s Fitness Essentials</h2>
             </div>
 
             <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-              {productCards.slice(0, 4).map((product, index) => (
-                <ProductCard
-                  key={index}
-                  imageSrc={product.imageSrc}
-                  imageAlt={product.imageAlt}
-                  brand={product.brand}
-                  price={product.price}
-                />
+              {productCards.slice(0, 4).map((p, i) => (
+                <ProductCard key={i} imageSrc={p.imageSrc} imageAlt={p.imageAlt} brand={p.brand} price={p.price} />
               ))}
             </div>
           </section>
 
-          {/* Section 3 */}
+          {/* New Arrivals */}
           <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
             <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
               <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
                 <div className="section3-badge-icon"></div>
                 <span className="section3-badge-text">New Arrivals</span>
               </div>
-              <h2 className="section3-main-title">Fresh Styles for Active Lifestyle</h2>
             </div>
 
             <div className="section3-content-grid grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-              {/* Cards */}
               <div className="section3-cards-container">
                 <div className="section3-cards-grid grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {productCards.map((product, index) => (
-                    <ProductCard
-                      key={index}
-                      imageSrc={product.imageSrc}
-                      imageAlt={product.imageAlt}
-                      brand={product.brand}
-                      price={product.price}
-                    />
+                  {productCards.map((p, i) => (
+                    <ProductCard key={i} imageSrc={p.imageSrc} imageAlt={p.imageAlt} brand={p.brand} price={p.price} />
                   ))}
                   <ProductCard
                     imageSrc="images/gym-8.svg"
@@ -235,15 +222,10 @@ const WomenWear: React.FC = () => {
                   />
                 </div>
               </div>
-              {/* Sticky */}
+
               <div className="section3-image-container">
                 <div className="section3-sticky-image">
-                  <ProductCard
-                    imageSrc="images/gym-2.svg"
-                    imageAlt="Battle Box"
-                    brand="Battle Box"
-                    price="12,00$"
-                  />
+                  <ProductCard imageSrc="images/gym-2.svg" imageAlt="Battle Box" brand="Battle Box" price="12,00$" />
                 </div>
               </div>
             </div>
@@ -255,7 +237,7 @@ const WomenWear: React.FC = () => {
       {activeCategory === "t-shirts" && (
         <div id="content-t-shirts" className="category-content">
           <CategoryContent
-            title="Premium Men's T-Shirts"
+            title="Premium Men&apos;s T-Shirts"
             badgeText="T-Shirts Collection"
             comingSoonText="T-Shirts coming soon"
             iconClass="fas fa-tshirt"
@@ -267,7 +249,7 @@ const WomenWear: React.FC = () => {
       {activeCategory === "leggings" && (
         <div id="content-leggings" className="category-content">
           <CategoryContent
-            title="Comfortable Men's Leggings"
+            title="Comfortable Men&apos;s Leggings"
             badgeText="Leggings Collection"
             comingSoonText="Leggings coming soon"
             iconClass="fas fa-running"
@@ -279,7 +261,7 @@ const WomenWear: React.FC = () => {
       {activeCategory === "shorts" && (
         <div id="content-shorts" className="category-content">
           <CategoryContent
-            title="Athletic Men's Shorts"
+            title="Athletic Men&apos;s Shorts"
             badgeText="Shorts Collection"
             comingSoonText="Shorts coming soon"
             iconClass="fas fa-male"
@@ -292,7 +274,7 @@ const WomenWear: React.FC = () => {
         <div id="content-joggers-and-pants" className="category-content">
           <CategoryContent
             title="Comfortable Joggers and Pants"
-            badgeText="Joggers & Pants"
+            badgeText="Joggers &amp; Pants"
             comingSoonText="Joggers and Pants coming soon"
             iconClass="fas fa-walking"
           />
@@ -316,9 +298,9 @@ const WomenWear: React.FC = () => {
         <div id="content-hoodies-and-jackets" className="category-content">
           <CategoryContent
             title="Warm Hoodies and Jackets"
-            badgeText="Hoodies & Jackets"
+            badgeText="Hoodies &amp; Jackets"
             comingSoonText="Hoodies and Jackets coming soon"
-            iconClass="fas fa-jacket"
+            iconClass="fas fa-snowflake" // FontAwesome 5 doesn't have "fa-jacket"
           />
         </div>
       )}
@@ -362,14 +344,7 @@ const WomenWear: React.FC = () => {
                   Premium Gym Wear For Men
                 </p>
                 <p className="cta-description text-gray-600 text-sm leading-relaxed">
-                  Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget
-                  dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes,
-                  nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis,
-                  sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec,
-                  vulputate eget, arcu.massa. Cum sociis natoque penatibus et magnis dis parturient montes,
-                  nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis,
-                  sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec,
-                  vulputate eget, arcu
+                  Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa...
                 </p>
               </div>
             </div>
@@ -380,4 +355,4 @@ const WomenWear: React.FC = () => {
   );
 };
 
-export default WomenWear;
+export default MensWear;

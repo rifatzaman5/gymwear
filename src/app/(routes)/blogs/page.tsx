@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const Blogs: React.FC = () => {
   const [email, setEmail] = useState<string>("");
@@ -17,10 +18,12 @@ const Blogs: React.FC = () => {
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden text-white">
         <div className="absolute inset-0">
-          <img
-            src="images/hero.svg"
+          <Image
+            src="/images/hero.svg"
             alt="Fitness Hero"
-            className="w-full  object-cover"
+            fill
+            className="object-cover"
+            priority
           />
           <div className="gym-blog-hero-overlay absolute inset-0"></div>
         </div>
@@ -75,10 +78,12 @@ const Blogs: React.FC = () => {
           <div className="mb-16">
             <article className="relative overflow-hidden rounded-2xl gym-blog-hover-lift transition-all duration-500 group">
               <div className="relative h-96 lg:h-[500px]">
-                <img
-                  src="images/gym-large.svg"
+                <Image
+                  src="/images/gym-large.svg"
                   alt="Amazing Transformation Story"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  priority
                 />
                 <div className="gym-blog-image-overlay absolute inset-0"></div>
                 <div className="absolute bottom-0 left-0 right-0 p-4 lg:p-12">
@@ -123,10 +128,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-blog-3.svg"
+                  <Image
+                    src="/images/gym-blog-3.svg"
                     alt="Weight Loss Journey"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4">
                     <span className="bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold uppercase">
@@ -153,10 +159,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-blog-2.svg"
+                  <Image
+                    src="/images/gym-blog-2.svg"
                     alt="Strength Training"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4">
                     <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold uppercase">
@@ -183,10 +190,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-blog-1.svg"
+                  <Image
+                    src="/images/gym-blog-1.svg"
                     alt="Marathon Training"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4">
                     <span className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold uppercase">
@@ -242,10 +250,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="lg:row-span-2 relative overflow-hidden rounded-2xl gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-80 lg:h-full min-h-[400px]">
-                  <img
-                    src="images/hero.svg"
+                  <Image
+                    src="/images/hero.svg"
                     alt="Ultimate Push Day Guide"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="gym-blog-image-overlay absolute inset-0"></div>
                   <div className="absolute bottom-0 left-0 right-0 p-8">
@@ -274,67 +283,69 @@ const Blogs: React.FC = () => {
 
             {/* Smaller Guide Cards */}
             <div>
-            <Link href="/blogs-detail" className="block">
-              <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group mb-3">
-                <div className="flex h-48">
-                  <div className="w-1/2 relative overflow-hidden">
-                    <img
-                      src="images/gym-blog-2.svg"
-                      alt="Leg Day Guide"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="w-1/2 p-6 flex flex-col justify-between">
-                    <div>
-                      <span className="bg-purple-500 text-white px-2 py-1 rounded text-xs font-bold uppercase mb-2 inline-block">
-                        Lower Body
-                      </span>
-                      <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors">
-                        Complete Leg Day
-                      </h3>
-                      <p className="text-gray-400 text-sm">
-                        Build powerful legs with this comprehensive routine.
-                      </p>
+              <Link href="/blogs-detail" className="block">
+                <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group mb-3">
+                  <div className="flex h-48">
+                    <div className="w-1/2 relative overflow-hidden">
+                      <Image
+                        src="/images/gym-blog-2.svg"
+                        alt="Leg Day Guide"
+                        fill
+                        className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500">60 min</span>
-                      <i className="fas fa-arrow-right gym-blog-custom-text-green"></i>
+                    <div className="w-1/2 p-6 flex flex-col justify-between">
+                      <div>
+                        <span className="bg-purple-500 text-white px-2 py-1 rounded text-xs font-bold uppercase mb-2 inline-block">
+                          Lower Body
+                        </span>
+                        <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors">
+                          Complete Leg Day
+                        </h3>
+                        <p className="text-gray-400 text-sm">
+                          Build powerful legs with this comprehensive routine.
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-500">60 min</span>
+                        <i className="fas fa-arrow-right gym-blog-custom-text-green"></i>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            </Link>
+                </article>
+              </Link>
 
-            <Link href="/blogs-detail" className="block">
-              <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
-                <div className="flex h-48">
-                  <div className="w-1/2 relative overflow-hidden">
-                    <img
-                      src="images/gym-large.svg"
-                      alt="HIIT Training"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="w-1/2 p-6 flex flex-col justify-between">
-                    <div>
-                      <span className="bg-orange-500 text-white px-2 py-1 rounded text-xs font-bold uppercase mb-2 inline-block">
-                        Cardio
-                      </span>
-                      <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors">
-                        HIIT Fat Burner
-                      </h3>
-                      <p className="text-gray-400 text-sm">
-                        High-intensity intervals for maximum fat loss.
-                      </p>
+              <Link href="/blogs-detail" className="block">
+                <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
+                  <div className="flex h-48">
+                    <div className="w-1/2 relative overflow-hidden">
+                      <Image
+                        src="/images/gym-large.svg"
+                        alt="HIIT Training"
+                        fill
+                        className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500">20 min</span>
-                      <i className="fas fa-arrow-right gym-blog-custom-text-green"></i>
+                    <div className="w-1/2 p-6 flex flex-col justify-between">
+                      <div>
+                        <span className="bg-orange-500 text-white px-2 py-1 rounded text-xs font-bold uppercase mb-2 inline-block">
+                          Cardio
+                        </span>
+                        <h3 className="font-semibold text-lg mb-2 group-hover:gym-blog-custom-text-green transition-colors">
+                          HIIT Fat Burner
+                        </h3>
+                        <p className="text-gray-400 text-sm">
+                          High-intensity intervals for maximum fat loss.
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-500">20 min</span>
+                        <i className="fas fa-arrow-right gym-blog-custom-text-green"></i>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            </Link>
+                </article>
+              </Link>
             </div>
           </div>
 
@@ -382,10 +393,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block lg:col-span-2">
               <article className="relative overflow-hidden rounded-2xl gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-80">
-                  <img
-                    src="images/gym-bdetail1.svg"
+                  <Image
+                    src="/images/gym-bdetail1.svg"
                     alt="Meal Prep Mastery"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="gym-blog-image-overlay absolute inset-0"></div>
                   <div className="absolute bottom-0 left-0 right-0 p-8">
@@ -418,10 +430,12 @@ const Blogs: React.FC = () => {
                 <article className="gym-blog-card-gradient rounded-xl p-6 gym-blog-hover-lift transition-all duration-500 group">
                   <div className="flex items-start gap-4">
                     <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                      <img
-                        src="images/dry-fruits.png"
+                      <Image
+                        src="/images/dry-fruits.png"
                         alt="Protein Guide"
-                        className="w-full h-full object-cover"
+                        width={64}
+                        height={64}
+                        className="object-cover"
                       />
                     </div>
                     <div>
@@ -443,10 +457,12 @@ const Blogs: React.FC = () => {
                 <article className="gym-blog-card-gradient rounded-xl p-6 gym-blog-hover-lift transition-all duration-500 group">
                   <div className="flex items-start gap-4">
                     <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                      <img
-                        src="images/pure-honey.png"
+                      <Image
+                        src="/images/pure-honey.png"
                         alt="Supplements"
-                        className="w-full h-full object-cover"
+                        width={64}
+                        height={64}
+                        className="object-cover"
                       />
                     </div>
                     <div>
@@ -468,10 +484,12 @@ const Blogs: React.FC = () => {
                 <article className="gym-blog-card-gradient rounded-xl p-6 gym-blog-hover-lift transition-all duration-500 group">
                   <div className="flex items-start gap-4">
                     <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                      <img
-                        src="images/dry-fruits.png"
+                      <Image
+                        src="/images/dry-fruits.png"
                         alt="Hydration"
-                        className="w-full h-full object-cover"
+                        width={64}
+                        height={64}
+                        className="object-cover"
                       />
                     </div>
                     <div>
@@ -518,10 +536,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-2.svg"
+                  <Image
+                    src="/images/gym-2.svg"
                     alt="Running Shoes Review"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-4 right-4">
                     <div className="bg-gym-blog-custom-bg-green text-black px-2 py-1 rounded font-bold text-sm">
@@ -553,12 +572,13 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-3.svg"
+                  <Image
+                    src="/images/gym-3.svg"
                     alt="Fitness Smartwatch"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
-                <div className="absolute top-4 right-4">
+                  <div className="absolute top-4 right-4">
                     <div className="bg-gym-blog-custom-bg-green text-black px-2 py-1 rounded font-bold text-sm">
                       9.5/10
                     </div>
@@ -588,10 +608,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src="images/gym-4.svg"
+                  <Image
+                    src="/images/gym-4.svg"
                     alt="Fitness Smartwatch"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-4 right-4">
                     <div className="bg-gym-blog-custom-bg-green text-black px-2 py-1 rounded font-bold text-sm">
@@ -722,10 +743,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-40 overflow-hidden">
-                  <img
-                    src="images/gym-blog-1.svg"
+                  <Image
+                    src="/images/gym-blog-1.svg"
                     alt="Recovery Tips"
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3">
                     <span className="bg-green-500 text-white px-2 py-1 rounded text-xs font-bold uppercase">
@@ -752,9 +774,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-40 overflow-hidden">
-                  <img
-                    src="images/gym-blog-2.svg"
+                  <Image
+                    src="/images/gym-blog-2.svg"
                     alt="Home Gym Setup"
+                    width={400}
+                    height={160}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3">
@@ -782,9 +806,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-40 overflow-hidden">
-                  <img
-                    src="images/gym-blog-3.svg"
+                  <Image
+                    src="/images/gym-blog-3.svg"
                     alt="Mental Health & Fitness"
+                    width={400}
+                    height={160}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3">
@@ -812,9 +838,11 @@ const Blogs: React.FC = () => {
             <Link href="/blogs-detail" className="block">
               <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                 <div className="relative h-40 overflow-hidden">
-                  <img
-                    src="images/gym-blog-1.svg"
+                  <Image
+                    src="/images/gym-blog-1.svg"
                     alt="Beginner Mistakes"
+                    width={400}
+                    height={160}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3">

@@ -3,7 +3,7 @@
 import "@fortawesome/fontawesome-free/css/all.css";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
 type OrderStatus =
@@ -37,7 +37,7 @@ const demoAddress = {
   country: "Pakistan",
 };
 
-export default function OrderDetailPage() {
+function OrderDetailContent() {
   const params = useSearchParams();
 
   const orderId = params.get("id") || "CRC-2024-001";
@@ -248,5 +248,13 @@ export default function OrderDetailPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function OrderDetailPage() {
+  return (
+    <Suspense fallback={<div className="pt-24 px-4 py-12 text-center">Loading order details...</div>}>
+      <OrderDetailContent />
+    </Suspense>
   );
 }

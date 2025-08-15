@@ -1,6 +1,7 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 
 const TheBest: React.FC = () => {
@@ -16,7 +17,7 @@ const TheBest: React.FC = () => {
     { id: 6, image: "images/gym-3.svg", alt: "Black Hoodie" },
   ];
 
-  const handleWishlistClick = (productId: number, e: React.MouseEvent) => {
+  const handleWishlistClick = useCallback((productId: number, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -27,9 +28,9 @@ const TheBest: React.FC = () => {
 
     const isWishlisted = !wishlistStates[productId];
     console.log(isWishlisted ? "Added to wishlist" : "Removed from wishlist");
-  };
+  }, [wishlistStates]);
 
-  const handleAddToCart = (productName: string, e: React.MouseEvent) => {
+  const handleAddToCart = useCallback((productName: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -38,9 +39,9 @@ const TheBest: React.FC = () => {
     const target = e.currentTarget as HTMLElement;
     target.style.transform = "scale(1.2)";
     setTimeout(() => (target.style.transform = ""), 200);
-  };
+  }, []);
 
-  const scroll = (direction: "left" | "right") => {
+  const scroll = useCallback((direction: "left" | "right") => {
     if (cardsContainerRef.current) {
       const scrollAmount = 320; // Card width + gap
       const currentScroll = cardsContainerRef.current.scrollLeft;
@@ -52,7 +53,7 @@ const TheBest: React.FC = () => {
         behavior: "smooth",
       });
     }
-  };
+  }, []);
 
   return (
     <section
@@ -108,12 +109,16 @@ const TheBest: React.FC = () => {
                       aria-label={`${product.alt} - view details`}
                       className="block h-full"
                     >
-                      <img
-                        src={product.image}
-                        alt={product.alt}
-                        className="section4-product-image w-full h-full object-cover"
-                        loading="lazy"
-                      />
+                      <div className="relative w-full h-full">
+                        <Image
+                          src={`/${product.image}`}
+                          alt={product.alt}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          priority={product.id <= 3} // Load first 3 images with priority
+                        />
+                      </div>
                     </Link>
 
                     {/* Wishlist Button */}

@@ -1,41 +1,24 @@
 "use client";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 
 const TopPick: React.FC = () => {
   const carouselRef = useRef<HTMLDivElement>(null);
-  const [currentSlide, setCurrentSlide] = useState(0);
 
-  useEffect(() => {
-    initSection6Carousel();
-  }, []);
-
-  const initSection6Carousel = () => {
+  const initSection6Carousel = useCallback(() => {
     const carousel = carouselRef.current;
     const dots = document.querySelectorAll(".section6-dot");
 
     if (!carousel || !dots.length) return;
 
-    const scrollCarousel6 = (direction: number) => {
-      const cardWidth = carousel.children[0] ? (carousel.children[0] as HTMLElement).offsetWidth + 16 : 0;
-      carousel.scrollLeft += direction * cardWidth;
-      updateDots();
-    };
-
-    const scrollToSlide6 = (index: number) => {
-      const cardWidth = carousel.children[0] ? (carousel.children[0] as HTMLElement).offsetWidth + 16 : 0;
-      carousel.scrollLeft = index * cardWidth;
-      setCurrentSlide(index);
-      updateDots();
-    };
-
     const updateDots = () => {
       const scrollLeft = carousel.scrollLeft;
       const cardWidth = carousel.children[0] ? (carousel.children[0] as HTMLElement).offsetWidth + 16 : 0;
       const newCurrentSlide = Math.round(scrollLeft / cardWidth);
-      setCurrentSlide(newCurrentSlide);
-
+      
+      // Update active dot based on current slide
       dots.forEach((dot, index) => {
         dot.classList.toggle("active", index === newCurrentSlide);
       });
@@ -54,9 +37,14 @@ const TopPick: React.FC = () => {
 
     carousel.addEventListener("scroll", updateDots);
 
-    (window as any).scrollCarousel6 = scrollCarousel6;
-    (window as any).scrollToSlide6 = scrollToSlide6;
-  };
+    return () => {
+      carousel.removeEventListener("scroll", updateDots);
+    };
+  }, []);
+
+  useEffect(() => {
+    initSection6Carousel();
+  }, [initSection6Carousel]);
 
   return (
     <>
@@ -80,11 +68,15 @@ const TopPick: React.FC = () => {
                 <div className="section6-card min-w-full md:min-w-[calc(50%-8px)] lg:min-w-[calc(50%-8px)] snap-start flex-shrink-0 rounded-lg overflow-hidden shadow-lg">
                   <div className="relative">
                     <Link href="/main" aria-label="Open Shop Now collection" className="block">
-                      <img
-                        src="images/gym-2.svg"
-                        alt="Shop Now Collection"
-                        className="w-full h-64 object-cover"
-                      />
+                      <div className="relative w-full h-64">
+                        <Image
+                          src="/images/gym-2.svg"
+                          alt="Shop Now Collection"
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                        />
+                      </div>
                     </Link>
                     <button className="section6-heart-icon absolute top-3 right-3 bg-white/90 hover:bg-white rounded-lg p-2 transition-all duration-300">
                       <i className="far fa-heart text-black"></i>
@@ -121,11 +113,15 @@ const TopPick: React.FC = () => {
                       aria-label="Open Accessories collection"
                       className="block"
                     >
-                      <img
-                        src="images/gym-3.svg"
-                        alt="Accessories Collection"
-                        className="w-full h-64 object-cover"
-                      />
+                      <div className="relative w-full h-64">
+                        <Image
+                          src="/images/gym-3.svg"
+                          alt="Accessories Collection"
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                        />
+                      </div>
                     </Link>
                     <button className="section6-heart-icon absolute top-3 right-3 bg-white/90 hover:bg-white rounded-lg p-2 transition-all duration-300">
                       <i className="far fa-heart text-black"></i>
@@ -154,11 +150,15 @@ const TopPick: React.FC = () => {
                       aria-label="Open Premium collection"
                       className="block"
                     >
-                      <img
-                        src="images/gym-4.svg"
-                        alt="Premium Collection"
-                        className="w-full h-64 object-cover"
-                      />
+                      <div className="relative w-full h-64">
+                        <Image
+                          src="/images/gym-4.svg"
+                          alt="Premium Collection"
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                        />
+                      </div>
                     </Link>
                     <button className="section6-heart-icon absolute top-3 right-3 bg-white/90 hover:bg-white rounded-lg p-2 transition-all duration-300">
                       <i className="far fa-heart text-black"></i>
@@ -182,7 +182,10 @@ const TopPick: React.FC = () => {
 
               <nav className="flex items-center justify-center gap-4 mt-6">
                 <button
-                  onClick={() => (window as any).scrollCarousel6(-1)}
+                  onClick={() => {
+                    const cardWidth = carouselRef.current?.children[0] ? (carouselRef.current.children[0] as HTMLElement).offsetWidth + 16 : 0;
+                    carouselRef.current?.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+                  }}
                   className="bg-white/90 hover:bg-white rounded-lg p-2 text-gray-600 hover:text-black transition-all duration-300"
                   aria-label="Previous slide"
                 >
@@ -191,19 +194,28 @@ const TopPick: React.FC = () => {
 
                 <div className="flex gap-2">
                   <button
-                    onClick={() => (window as any).scrollToSlide6(0)}
+                    onClick={() => {
+                      const cardWidth = carouselRef.current?.children[0] ? (carouselRef.current.children[0] as HTMLElement).offsetWidth + 16 : 0;
+                      carouselRef.current?.scrollTo({ left: 0 * cardWidth, behavior: 'smooth' });
+                    }}
                     className="section6-dot w-3 h-3 rounded-full bg-gray-300 active"
                     data-slide="0"
                     aria-label="Go to slide 1"
                   ></button>
                   <button
-                    onClick={() => (window as any).scrollToSlide6(1)}
+                    onClick={() => {
+                      const cardWidth = carouselRef.current?.children[0] ? (carouselRef.current.children[0] as HTMLElement).offsetWidth + 16 : 0;
+                      carouselRef.current?.scrollTo({ left: 1 * cardWidth, behavior: 'smooth' });
+                    }}
                     className="section6-dot w-3 h-3 rounded-full bg-gray-300"
                     data-slide="1"
                     aria-label="Go to slide 2"
                   ></button>
                   <button
-                    onClick={() => (window as any).scrollToSlide6(2)}
+                    onClick={() => {
+                      const cardWidth = carouselRef.current?.children[0] ? (carouselRef.current.children[0] as HTMLElement).offsetWidth + 16 : 0;
+                      carouselRef.current?.scrollTo({ left: 2 * cardWidth, behavior: 'smooth' });
+                    }}
                     className="section6-dot w-3 h-3 rounded-full bg-gray-300"
                     data-slide="2"
                     aria-label="Go to slide 3"
@@ -211,7 +223,10 @@ const TopPick: React.FC = () => {
                 </div>
 
                 <button
-                  onClick={() => (window as any).scrollCarousel6(1)}
+                  onClick={() => {
+                    const cardWidth = carouselRef.current?.children[0] ? (carouselRef.current.children[0] as HTMLElement).offsetWidth + 16 : 0;
+                    carouselRef.current?.scrollBy({ left: cardWidth, behavior: 'smooth' });
+                  }}
                   className="bg-white/90 hover:bg-white rounded-lg p-2 text-gray-600 hover:text-black transition-all duration-300"
                   aria-label="Next slide"
                 >
@@ -223,11 +238,15 @@ const TopPick: React.FC = () => {
 
           <aside className="w-full lg:w-[550px] h-80 md:h-96 lg:h-[550px] flex-shrink-0">
             <Link href="/product-detail" aria-label="Open featured product">
-              <img
-                src="images/gym-large.svg"
-                alt="Featured Product"
-                className="w-full h-full object-cover rounded-xl shadow-lg"
-              />
+              <div className="relative w-full h-full">
+                <Image
+                  src="/images/gym-large.svg"
+                  alt="Featured Product"
+                  fill
+                  className="object-cover rounded-xl shadow-lg"
+                  sizes="(max-width: 1024px) 100vw, 550px"
+                />
+              </div>
             </Link>
           </aside>
         </div>

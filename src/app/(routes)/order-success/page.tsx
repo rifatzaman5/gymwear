@@ -2,9 +2,10 @@
 
 import "@fortawesome/fontawesome-free/css/all.css";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import OrderSuccessCard from "./components/OrderSuccessCard";
 
-export default function OrderSuccessPage() {
+function OrderSuccessContent() {
   const params = useSearchParams();
   const orderId = params.get("id") || "CRC-2024-001";
   const email = params.get("email") || "you@example.com";
@@ -18,10 +19,16 @@ export default function OrderSuccessPage() {
     { src: "/images/gym-4.svg", alt: "Item 3" },
   ];
 
+  return <OrderSuccessCard orderId={orderId} email={email} total={total} eta={eta} items={items} />;
+}
+
+export default function OrderSuccessPage() {
   return (
     <main className="pt-24 bg-white">
       <section className="px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
-        <OrderSuccessCard orderId={orderId} email={email} total={total} eta={eta} items={items} />
+        <Suspense fallback={<div className="text-center py-8">Loading order details...</div>}>
+          <OrderSuccessContent />
+        </Suspense>
       </section>
     </main>
   );

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface Address {
   id: string;
@@ -270,14 +271,12 @@ const UserProfilePage: React.FC = () => {
           <div className="flex items-start gap-5 w-full">
             <div className="relative shrink-0">
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-primary">
-                <img
+                <Image
                   src={userProfile.profileImage}
                   alt="Profile"
+                  width={96}
+                  height={96}
                   className="w-full h-full object-cover"
-                  onError={(e) => {
-                    const t = e.currentTarget as HTMLImageElement;
-                    t.src = "https://via.placeholder.com/96x96/bee304/000000?text=SA";
-                  }}
                 />
               </div>
             </div>
@@ -330,7 +329,7 @@ const UserProfilePage: React.FC = () => {
             ].map((tab) => (
               <button
                 key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
+                onClick={() => setActiveTab(tab.key as "profile" | "orders")}
                 className={`flex items-center gap-2 py-3 px-1 border-b-2 text-sm ${
                   activeTab === tab.key
                     ? "border-primary text-primary"
@@ -409,7 +408,7 @@ const UserProfilePage: React.FC = () => {
                   <select
                     value={userProfile.gender}
                     onChange={(e) =>
-                      setUserProfile({ ...userProfile, gender: e.target.value as any })
+                      setUserProfile({ ...userProfile, gender: e.target.value as "male" | "female" | "other" })
                     }
                     className="w-full border-2 border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-primary"
                   >
@@ -491,14 +490,12 @@ const UserProfilePage: React.FC = () => {
                   {order.items.map((item) => (
                     <div key={item.id} className="flex items-center gap-3">
                       <Link href="/product-detail" className="block">
-                        <img
+                        <Image
                           src={item.image}
                           alt={item.name}
+                          width={48}
+                          height={48}
                           className="w-12 h-12 rounded-lg object-cover"
-                          onError={(e) => {
-                            const t = e.currentTarget as HTMLImageElement;
-                            t.src = "images/gym-3.svg";
-                          }}
                         />
                       </Link>
                       <div className="flex-1 min-w-0">

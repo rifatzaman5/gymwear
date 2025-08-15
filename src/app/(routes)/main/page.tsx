@@ -1,26 +1,22 @@
-"use client";
+// app/(routes)/main/page.tsx
+import HeroCarousel from "./components/HeroCarousel";
+import PopularCatgories from "./components/PopularCatgories";
+import WhyChooseUs from "./components/WhyChooseUs";
+import TheBest from "./components/TheBest";
+import Collection from "./components/Collection";
+import TopPick from "./components/TopPick";
+import BlogsSection from "./components/BlogsSection";
 
-import React from "react";
-import HeroCarousel from "./main/HeroCarousel";
-import PopularCatgories from "./main/PopularCatgories";
-import WhyChooseUs from "./main/WhyChooseUs";
-import TheBest from "./main/TheBest";
-import BlogsSection from "./main/BlogsSection";
-import Collection from "@/app/(routes)/main/main/Collection";
-import TopPick from "@/app/(routes)/main/main/TopPick";
-
-const RoutesPage = () => {
+export default function MainPage() {
   return (
     <main className="pt-20">
       <HeroCarousel />
       <PopularCatgories />
-      <WhyChooseUs/>
+      <WhyChooseUs />
       <TheBest />
       <Collection />
-      <TopPick/>
+      <TopPick />
       <BlogsSection />
     </main>
   );
-};
-
-export default RoutesPage;
+}

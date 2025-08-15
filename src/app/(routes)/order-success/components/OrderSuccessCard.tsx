@@ -124,7 +124,7 @@ export default function OrderSuccessCard({
             <div className="relative">
               <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-gray-200" />
               <div className="relative z-10 grid grid-cols-4 gap-2">
-                {steps.map((s, idx) => (
+                {steps.map((s) => (
                   <div className="text-center" key={s.key}>
                     <div className="mx-auto w-8 h-8 rounded-full bg-green-500 text-white grid place-items-center shadow">
                       <i className={`${s.icon} text-[13px]`} />

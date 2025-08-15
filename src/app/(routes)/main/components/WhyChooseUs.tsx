@@ -1,6 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 
 const WhyChooseUs: React.FC = () => {
@@ -15,21 +16,21 @@ const WhyChooseUs: React.FC = () => {
     { id: 6, name: "Battle Box Leggings", image: "images/gym-2.svg", brand: "Battle Box", price: "12,00$" },
   ];
 
-  const toggleFavorite = (productId: number) => {
+  const toggleFavorite = useCallback((productId: number) => {
     setFavorites(prev =>
       prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]
     );
-  };
+  }, []);
 
-  const handleAddToCart = (productId: number) => {
+  const handleAddToCart = useCallback((productId: number) => {
     console.log(`Added product ${productId} to cart`);
     // Add your cart logic here
-  };
+  }, []);
 
-  const handleProductClick = (productId: number) => {
+  const handleProductClick = useCallback((productId: number) => {
     // Optional: analytics before navigating
     console.log(`Clicked on product ${productId}`);
-  };
+  }, []);
 
   return (
     <>
@@ -50,11 +51,16 @@ const WhyChooseUs: React.FC = () => {
           {/* Left Side - Sticky Image */}
           <div className="section3-image-container">
             <div className="section3-sticky-image">
-              <img
-                src="images/gym-large.svg"
-                alt="Fitness Equipment"
-                className="w-full h-96 lg:h-[500px] object-cover rounded-xl shadow-lg"
-              />
+              <div className="relative w-full h-96 lg:h-[500px] rounded-xl shadow-lg">
+                <Image
+                  src="/images/gym-large.svg"
+                  alt="Fitness Equipment"
+                  fill
+                  className="object-cover rounded-xl"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  priority
+                />
+              </div>
             </div>
           </div>
 
@@ -70,11 +76,15 @@ const WhyChooseUs: React.FC = () => {
                   aria-label={`${product.name} - view details`}
                 >
                   <div className="relative">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="section3-product-image"
-                    />
+                    <div className="relative aspect-square w-full">
+                      <Image
+                        src={`/${product.image}`}
+                        alt={product.name}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      />
+                    </div>
                     <button
                       className="absolute top-3 right-3 p-2"
                       onClick={(e) => {

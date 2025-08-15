@@ -134,10 +134,16 @@ const Footer = () => (
 
       {/* Background Logo */}
       <div className="footer-background-logo" aria-hidden="true">
-        <img
+        <Image
           src="/images/logo.png"
           alt="Background Logo"
           className="footer-bg-logo-image"
+          fill
+          sizes="(max-width: 768px) 100vw, 50vw"
+          style={{
+            objectFit: 'contain',
+            objectPosition: 'center'
+          }}
         />
       </div>
     </div>

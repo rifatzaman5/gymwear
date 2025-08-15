@@ -1,6 +1,7 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const slides = [
   {
@@ -31,29 +32,43 @@ const HeroCarousel: React.FC = () => {
   const [active, setActive] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
 
+  const updateSlide = useCallback((direction: 'next' | 'prev' | number) => {
+    if (typeof direction === 'number') {
+      setActive(direction);
+    } else if (direction === 'next') {
+      setActive(prev => (prev === slides.length - 1 ? 0 : prev + 1));
+    } else {
+      setActive(prev => (prev === 0 ? slides.length - 1 : prev - 1));
+    }
+  }, []);
+
+  // Auto-play effect
   React.useEffect(() => {
     if (!autoPlay) return;
     const timer = setInterval(() => {
-      setActive((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+      updateSlide('next');
     }, AUTO_INTERVAL);
     return () => clearInterval(timer);
-  }, [autoPlay, active]);
+  }, [autoPlay, updateSlide]);
 
-  const pauseAndMove = (moveFn: () => void) => {
+  const pauseAndMove = useCallback((moveFn: () => void) => {
     setAutoPlay(false);
     moveFn();
-    setTimeout(() => setAutoPlay(true), AUTO_INTERVAL);
-  };
+    const timer = setTimeout(() => setAutoPlay(true), 4000); // Using direct value instead of AUTO_INTERVAL
+    return () => clearTimeout(timer);
+  }, []);
 
-  const handlePrev = () =>
-    pauseAndMove(() =>
-      setActive((prev) => (prev === 0 ? slides.length - 1 : prev - 1))
-    );
-  const handleNext = () =>
-    pauseAndMove(() =>
-      setActive((prev) => (prev === slides.length - 1 ? 0 : prev + 1))
-    );
-  const goTo = (idx: number) => pauseAndMove(() => setActive(idx));
+  const handlePrev = useCallback(() => {
+    pauseAndMove(() => updateSlide('prev'));
+  }, [pauseAndMove, updateSlide]);
+
+  const handleNext = useCallback(() => {
+    pauseAndMove(() => updateSlide('next'));
+  }, [pauseAndMove, updateSlide]);
+
+  const goTo = useCallback((idx: number) => {
+    pauseAndMove(() => updateSlide(idx));
+  }, [pauseAndMove, updateSlide]);
 
   return (
     <section
@@ -73,11 +88,20 @@ const HeroCarousel: React.FC = () => {
             style={{ display: active === idx ? "block" : "none" }}
           >
             <div
-              className="hero-background-image"
-              style={{ backgroundImage: `url('${slide.bgImage}')` }}
+              className="hero-background-image relative w-full h-full"
               role="img"
               aria-label={slide.ariaLabel}
             >
+              <div className="absolute inset-0 w-full h-full">
+                <Image
+                  src={slide.bgImage}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  priority={idx === 0}
+                  sizes="100vw"
+                />
+              </div>
               <div className="hero-overlay" aria-hidden="true"></div>
               <div className="hero-content">
                 <div className="hero-text-content">

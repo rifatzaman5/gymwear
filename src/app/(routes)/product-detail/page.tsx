@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 
 const ProductDetail = () => {
@@ -12,13 +13,19 @@ const ProductDetail = () => {
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const colorOptions = [
+  type ColorOption = {
+    name: string;
+    image: string;
+    value: string;
+  };
+
+  const colorOptions: ColorOption[] = [
     { name: "PEARL WHITE", image: "images/gym-5.svg", value: "pearl-white" },
     { name: "CHARCOAL BLACK", image: "images/gym-3.svg", value: "charcoal-black" },
     { name: "NAVY BLUE", image: "images/gym-4.svg", value: "navy-blue" },
   ];
 
-  const handleColorChange = (color: any) => {
+  const handleColorChange = (color: ColorOption) => {
     setSelectedColor(color.name);
     setMainImage(color.image);
   };
@@ -50,11 +57,14 @@ const ProductDetail = () => {
           <div className="product-detail-wrapper flex flex-col lg:flex-row gap-16 items-center">
             {/* Left Side - Product Image */}
             <div className="product-image-container flex-1">
-              <img
+              <Image
                 id="mainProductImage"
-                src={mainImage}
+                src={`/${mainImage}`}
                 alt="Wordmark Crew Socks 3 Pack Pearl White"
+                width={600}
+                height={600}
                 className="product-main-image w-full h-auto object-cover rounded-lg transition-all duration-300 hover:scale-105"
+                priority
               />
             </div>
 
@@ -114,7 +124,13 @@ const ProductDetail = () => {
                       }`}
                       onClick={() => handleColorChange(color)}
                     >
-                      <img src={color.image} alt={color.name} className="w-full h-full object-cover" />
+                      <Image
+                        src={`/${color.image}`}
+                        alt={color.name}
+                        width={40}
+                        height={40}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   ))}
                 </div>
@@ -211,9 +227,11 @@ const ProductDetail = () => {
             {/* Product Content */}
             <div className="space-y-8">
               <figure className="w-full">
-                <img
-                  src="images/gym-2.svg"
+                <Image
+                  src="/images/gym-2.svg"
                   alt="Product highlight image"
+                  width={800}
+                  height={384}
                   className="product-highlight__image w-full h-96 object-cover rounded-lg"
                 />
               </figure>
@@ -342,11 +360,11 @@ const ProductDetail = () => {
                   >
                     <div className="pb-4 text-gray-700 space-y-4 px-2">
                       <div className="border-l-4 border-green-400 pl-4">
-                        <p className="font-medium">"Incredibly comfortable and durable"</p>
+                        <p className="font-medium">&quot;Incredibly comfortable and durable&quot;</p>
                         <p className="text-sm text-gray-600">- Sarah M. ⭐⭐⭐⭐⭐</p>
                       </div>
                       <div className="border-l-4 border-green-400 pl-4">
-                        <p className="font-medium">"Perfect fit and great quality materials"</p>
+                        <p className="font-medium">&quot;Perfect fit and great quality materials&quot;</p>
                         <p className="text-sm text-gray-600">- Mike R. ⭐⭐⭐⭐⭐</p>
                       </div>
                       <div className="text-center pt-2">
@@ -364,9 +382,11 @@ const ProductDetail = () => {
           {/* Right Image */}
           <div className="flex-1">
             <figure>
-              <img
-                src="images/gym-2.svg"
+              <Image
+                src="/images/gym-2.svg"
                 alt="Additional product showcase"
+                width={600}
+                height={600}
                 className="product-highlight__image w-full h-full object-cover rounded-lg"
               />
             </figure>
@@ -417,11 +437,12 @@ const ProductDetail = () => {
               className="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
             >
               <div className="flex-1 relative overflow-hidden">
-                <img
+                <Image
                   className="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
-                  src="images/gym-2.svg"
+                  src="/images/gym-2.svg"
                   alt="Compression Leggings - Charcoal"
-                  loading="lazy"
+                  width={300}
+                  height={400}
                 />
                 <button
                   className="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
@@ -457,11 +478,12 @@ const ProductDetail = () => {
               className="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
             >
               <div className="flex-1 relative overflow-hidden">
-                <img
+                <Image
                   className="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
-                  src="images/gym-3.svg"
+                  src="/images/gym-3.svg"
                   alt="Sports Bra - Ocean Blue"
-                  loading="lazy"
+                  width={300}
+                  height={400}
                 />
                 <button
                   className="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
@@ -497,11 +519,12 @@ const ProductDetail = () => {
               className="wordmark-card bg-transparent rounded-lg overflow-hidden flex flex-col relative group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
             >
               <div className="flex-1 relative overflow-hidden">
-                <img
+                <Image
                   className="wordmark-card-image w-full h-full transition-transform duration-500 group-hover:scale-105"
-                  src="images/gym-4.svg"
+                  src="/images/gym-4.svg"
                   alt="Zip Hoodie - Heather Grey"
-                  loading="lazy"
+                  width={300}
+                  height={400}
                 />
                 <button
                   className="wordmark-icon-button absolute top-3 right-3 p-2 rounded-lg hover:bg-white hover:bg-opacity-80 transition-all duration-200"
