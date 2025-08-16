@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LeftSide } from "./components/LeftSide";
 import { RightSide } from "./components/RightSide";
+import { signUp } from "./service/authService";
 
 const AuthPage: React.FC = () => {
   const router = useRouter();
@@ -25,6 +26,16 @@ const AuthPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [termsError, setTermsError] = useState<string | null>(null);
+  type Errors = Partial<Record<
+    | "firstName"
+    | "lastName"
+    | "email"
+    | "password"
+    | "confirmPassword",
+    string
+  >>;
+  const [errors, setErrors] = useState<Errors>({});
 
   // Sync mode with URL query (?mode=signin|signup|forgot)
   useEffect(() => {
@@ -46,31 +57,71 @@ const AuthPage: React.FC = () => {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+    // clear field-specific error when user edits
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+    // clear terms error if user toggles checkbox
+    if (name === "acceptTerms") setTermsError(null);
   };
 
   const handleSubmit = async () => {
-    // Shared checks for signup and forgot (password matches)
-    if (isSignUp || isForgot) {
-      if (formData.password !== formData.confirmPassword) {
-        alert("Passwords do not match!");
-        return;
+    // Build field-level validation
+    const newErrors: Errors = {};
+    // Required for all modes: email
+    if (!formData.email.trim()) newErrors.email = "Email is required";
+    // Password required except when mode is plain signin? Current UI requires password when not forgot
+    if (!isForgot && !formData.password.trim()) newErrors.password = "Password is required";
+    // Sign Up specific
+    if (isSignUp) {
+      if (!formData.firstName.trim()) newErrors.firstName = "First name is required";
+      if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
+      if (!formData.confirmPassword.trim()) newErrors.confirmPassword = "Confirm password is required";
+      if (
+        formData.password.trim() &&
+        formData.confirmPassword.trim() &&
+        formData.password !== formData.confirmPassword
+      ) {
+        newErrors.confirmPassword = "Passwords do not match";
+      }
+      if (!formData.acceptTerms) {
+        setTermsError("Please accept the terms and conditions");
       }
     }
-    if (isSignUp && !formData.acceptTerms) {
-      alert("Please accept the terms and conditions");
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0 || (isSignUp && !formData.acceptTerms)) {
       return;
     }
 
+    // clear any previous terms error on valid attempt
+    setTermsError(null);
     setIsLoading(true);
-    setTimeout(() => {
-      const action = isSignUp ? "Sign Up" : isForgot ? "Reset Password" : "Sign In";
+    try {
+      if (isSignUp) {
+        const payload = {
+          firstName: formData.firstName.trim(),
+          lastName: formData.lastName.trim(),
+          email: formData.email,
+          password: formData.password,
+        };
+        const res = await signUp(payload);
+        console.log("Sign Up Response:", res);
+        alert("Account created successfully. Please sign in.");
+        updateMode("signin");
+        return;
+      }
+
+      const action = isForgot ? "Reset Password" : "Sign In";
       console.log(`${action} Form Data:`, formData);
-      setIsLoading(false);
       if (isForgot) {
         alert("Password reset successful. Please sign in with your new password.");
         updateMode("signin");
       }
-    }, 1500);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Request failed";
+      alert(msg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const resetForm = (clearMode = true) => {
@@ -117,6 +168,8 @@ const AuthPage: React.FC = () => {
         setShowPassword={setShowPassword}
         showConfirmPassword={showConfirmPassword}
         setShowConfirmPassword={setShowConfirmPassword}
+        termsError={termsError}
+        errors={errors}
       />
 
       <RightSide />

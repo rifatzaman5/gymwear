@@ -24,6 +24,15 @@ type LeftSideProps = {
   setShowPassword: (show: boolean) => void;
   showConfirmPassword: boolean;
   setShowConfirmPassword: (show: boolean) => void;
+  termsError?: string | null;
+  errors?: Partial<Record<
+    | 'firstName'
+    | 'lastName'
+    | 'email'
+    | 'password'
+    | 'confirmPassword',
+    string
+  >>;
 };
 
 export const LeftSide: React.FC<LeftSideProps> = ({
@@ -39,6 +48,8 @@ export const LeftSide: React.FC<LeftSideProps> = ({
   setShowPassword,
   showConfirmPassword,
   setShowConfirmPassword,
+  termsError,
+  errors,
 }) => {
   return (
     <div className="flex-1 flex items-center justify-center px-8 py-6 relative">
@@ -91,6 +102,9 @@ export const LeftSide: React.FC<LeftSideProps> = ({
                 className="w-full px-4 py-4 border-2 border-gray-200 rounded-2xl focus:border-lime-400 focus:ring-4 focus:ring-lime-100 transition-all outline-none text-gray-900 font-medium placeholder-gray-400 bg-white/80 backdrop-blur-sm"
                 placeholder="John"
               />
+              {errors?.firstName && (
+                <p className="text-sm text-red-600 mt-1">{errors.firstName}</p>
+              )}
             </div>
             <div>
               <label className="block text-sm font-bold text-gray-900 mb-2">Last Name</label>
@@ -103,6 +117,9 @@ export const LeftSide: React.FC<LeftSideProps> = ({
                 className="w-full px-4 py-4 border-2 border-gray-200 rounded-2xl focus:border-lime-400 focus:ring-4 focus:ring-lime-100 transition-all outline-none text-gray-900 font-medium placeholder-gray-400 bg-white/80 backdrop-blur-sm"
                 placeholder="Doe"
               />
+              {errors?.lastName && (
+                <p className="text-sm text-red-600 mt-1">{errors.lastName}</p>
+              )}
             </div>
           </div>
         )}
@@ -119,6 +136,9 @@ export const LeftSide: React.FC<LeftSideProps> = ({
             className="w-full px-4 py-4 border-2 border-gray-200 rounded-2xl focus:border-lime-400 focus:ring-4 focus:ring-lime-100 transition-all outline-none text-gray-900 font-medium placeholder-gray-400 bg-white/80 backdrop-blur-sm"
             placeholder="john@example.com"
           />
+          {errors?.email && (
+            <p className="text-sm text-red-600 mt-1">{errors.email}</p>
+          )}
         </div>
 
         {/* Password */}
@@ -149,6 +169,9 @@ export const LeftSide: React.FC<LeftSideProps> = ({
                 </svg>
               </button>
             </div>
+            {errors?.password && (
+              <p className="text-sm text-red-600 mt-1">{errors.password}</p>
+            )}
           </div>
         )}
 
@@ -181,6 +204,9 @@ export const LeftSide: React.FC<LeftSideProps> = ({
                   </svg>
                 </button>
               </div>
+              {errors?.password && (
+                <p className="text-sm text-red-600 mt-1">{errors.password}</p>
+              )}
             </div>
             <div>
               <label className="block text-sm font-bold text-gray-900 mb-2">Confirm New Password</label>
@@ -203,11 +229,14 @@ export const LeftSide: React.FC<LeftSideProps> = ({
                     {showConfirmPassword ? (
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
                     ) : (
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268-2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                     )}
                   </svg>
                 </button>
               </div>
+              {errors?.confirmPassword && (
+                <p className="text-sm text-red-600 mt-1">{errors.confirmPassword}</p>
+              )}
             </div>
           </>
         )}
@@ -235,11 +264,14 @@ export const LeftSide: React.FC<LeftSideProps> = ({
                   {showConfirmPassword ? (
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
                   ) : (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268-2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   )}
                 </svg>
               </button>
             </div>
+            {errors?.confirmPassword && (
+              <p className="text-sm text-red-600 mt-1">{errors.confirmPassword}</p>
+            )}
           </div>
         )}
 
@@ -268,30 +300,35 @@ export const LeftSide: React.FC<LeftSideProps> = ({
 
         {/* Sign Up terms */}
         {isSignUp && (
-          <div className="flex items-start space-x-3 p-4 bg-gray-50 rounded-2xl border border-gray-200">
-            <input
-              name="acceptTerms"
-              type="checkbox"
-              checked={formData.acceptTerms}
-              onChange={handleInputChange}
-              className="h-5 w-5 text-lime-400 border-2 border-gray-300 rounded-lg focus:ring-lime-400 mt-0.5 bg-white"
-            />
-            <label className="text-sm text-gray-600 font-medium leading-relaxed">
-              I agree to the{" "}
-              <Link
-                href="/privacy-policy"
-                className="text-lime-600 hover:text-lime-700 font-bold underline decoration-lime-300 underline-offset-2"
-              >
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link
-                href="/privacy-policy"
-                className="text-lime-600 hover:text-lime-700 font-bold underline decoration-lime-300 underline-offset-2"
-              >
-                Privacy Policy
-              </Link>
-            </label>
+          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200">
+            <div className="flex items-start space-x-3">
+              <input
+                name="acceptTerms"
+                type="checkbox"
+                checked={formData.acceptTerms}
+                onChange={handleInputChange}
+                className="h-5 w-5 text-lime-400 border-2 border-gray-300 rounded-lg focus:ring-lime-400 mt-0.5 bg-white"
+              />
+              <label className="text-sm text-gray-600 font-medium leading-relaxed">
+                I agree to the{" "}
+                <Link
+                  href="/privacy-policy"
+                  className="text-lime-600 hover:text-lime-700 font-bold underline decoration-lime-300 underline-offset-2"
+                >
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/privacy-policy"
+                  className="text-lime-600 hover:text-lime-700 font-bold underline decoration-lime-300 underline-offset-2"
+                >
+                  Privacy Policy
+                </Link>
+              </label>
+            </div>
+            {termsError && (
+              <p className="text-sm text-red-600 mt-2">{termsError}</p>
+            )}
           </div>
         )}
 
