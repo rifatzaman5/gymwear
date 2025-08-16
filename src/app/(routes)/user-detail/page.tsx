@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import { Header } from "./components/Header";
+import { Tabs } from "./components/Tabs";
+import { ProfileSection } from "./components/ProfileSection";
+import { OrdersSection } from "./components/OrdersSection";
+import { StatsSection } from "./components/StatsSection";
 
 interface Address {
   id: string;
@@ -202,35 +205,7 @@ const UserProfilePage: React.FC = () => {
       ? orders
       : orders.filter((o) => o.status === (orderFilter as OrderStatus));
 
-  const Field = ({
-    label,
-    value,
-    onChange,
-    type = "text",
-    editing,
-  }: {
-    label: string;
-    value: string;
-    onChange?: (v: string) => void;
-    type?: string;
-    editing?: boolean;
-  }) => (
-    <div>
-      <label className="block text-sm font-semibold text-gray-900 mb-2">{label}</label>
-      {editing ? (
-        <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          className="w-full border-2 border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-primary"
-        />
-      ) : (
-        <div className="w-full border-2 border-gray-100 rounded-lg px-4 py-3 bg-gray-50 text-gray-900">
-          {value}
-        </div>
-      )}
-    </div>
-  );
+  // Field moved into ProfileSection component
 
   return (
     <main className="pt-20 bg-white">
@@ -267,371 +242,40 @@ const UserProfilePage: React.FC = () => {
 
       <section className="px-4 sm:px-6 lg:px-8 xl:px-20 py-8 sm:py-12">
         {/* Header */}
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-8">
-          <div className="flex items-start gap-5 w-full">
-            <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-primary">
-                <Image
-                  src={userProfile.profileImage}
-                  alt="Profile"
-                  width={96}
-                  height={96}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-            <div className="flex-1">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-black">
-                {userProfile.firstName} {userProfile.lastName}
-              </h1>
-              <div className="flex flex-wrap items-center gap-4 mt-2 text-gray-600">
-                <span className="flex items-center">
-                  <i className="fas fa-envelope mr-2" />
-                  {userProfile.email}
-                </span>
-                <span className="hidden sm:block w-1 h-1 bg-gray-300 rounded-full" />
-                <span className="flex items-center">
-                  <i className="fas fa-phone mr-2" />
-                  {userProfile.phone}
-                </span>
-              </div>
-
-              <div className="flex gap-6 mt-4">
-                <div className="text-center">
-                  <div className="text-xl sm:text-2xl font-bold text-black">
-                    {userProfile.totalOrders}
-                  </div>
-                  <div className="text-xs text-gray-500">Orders</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl sm:text-2xl font-bold text-black">
-                    Rs {userProfile.totalSpent.toLocaleString()}
-                  </div>
-                  <div className="text-xs text-gray-500">Total Spent</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl sm:text-2xl font-bold text-primary">
-                    {userProfile.loyaltyPoints}
-                  </div>
-                  <div className="text-xs text-gray-500">Points</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Header userProfile={userProfile} />
 
         {/* Tabs */}
-        <div className="border-b border-gray-200 mb-8 overflow-x-auto">
-          <nav className="flex gap-6 min-w-max">
-            {[
-              { key: "profile", label: "Profile", icon: "fas fa-user" },
-              { key: "orders", label: "Orders", icon: "fas fa-shopping-bag" },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key as "profile" | "orders")}
-                className={`flex items-center gap-2 py-3 px-1 border-b-2 text-sm ${
-                  activeTab === tab.key
-                    ? "border-primary text-primary"
-                    : "border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-300"
-                }`}
-              >
-                <i className={tab.icon} /> {tab.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <Tabs activeTab={activeTab} onChange={setActiveTab} />
 
         {/* Profile */}
         {activeTab === "profile" && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl sm:text-2xl font-bold text-black">Personal Info</h2>
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/user-detail"
-                  className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:border-gray-400"
-                >
-                  View full profile
-                </Link>
-                <button
-                  onClick={() => setIsEditing((s) => !s)}
-                  className="px-4 py-2 border-2 border-primary text-primary font-semibold rounded-lg hover:bg-primary hover:text-black"
-                >
-                  <i className={`fas ${isEditing ? "fa-times" : "fa-edit"} mr-2`} />
-                  {isEditing ? "Cancel" : "Edit"}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Field
-                label="First Name"
-                value={userProfile.firstName}
-                editing={isEditing}
-                onChange={(v) => setUserProfile({ ...userProfile, firstName: v })}
-              />
-              <Field
-                label="Last Name"
-                value={userProfile.lastName}
-                editing={isEditing}
-                onChange={(v) => setUserProfile({ ...userProfile, lastName: v })}
-              />
-              <Field
-                label="Email"
-                value={userProfile.email}
-                editing={isEditing}
-                onChange={(v) => setUserProfile({ ...userProfile, email: v })}
-                type="email"
-              />
-              <Field
-                label="Phone"
-                value={userProfile.phone}
-                editing={isEditing}
-                onChange={(v) => setUserProfile({ ...userProfile, phone: v })}
-                type="tel"
-              />
-              <Field
-                label="Date of Birth"
-                value={
-                  isEditing
-                    ? userProfile.dateOfBirth
-                    : new Date(userProfile.dateOfBirth).toLocaleDateString()
-                }
-                editing={isEditing}
-                onChange={(v) => setUserProfile({ ...userProfile, dateOfBirth: v })}
-                type={isEditing ? "date" : "text"}
-              />
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Gender</label>
-                {isEditing ? (
-                  <select
-                    value={userProfile.gender}
-                    onChange={(e) =>
-                      setUserProfile({ ...userProfile, gender: e.target.value as "male" | "female" | "other" })
-                    }
-                    className="w-full border-2 border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-primary"
-                  >
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                  </select>
-                ) : (
-                  <div className="w-full border-2 border-gray-100 rounded-lg px-4 py-3 bg-gray-50 text-gray-900 capitalize">
-                    {userProfile.gender}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {isEditing && (
-              <div className="flex justify-end gap-3">
-                <button
-                  onClick={() => setIsEditing(false)}
-                  className="px-5 py-3 border-2 border-gray-300 rounded-lg hover:border-gray-400"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => {
-                    setIsEditing(false);
-                    showToast("Profile updated successfully", "success");
-                  }}
-                  className="px-5 py-3 bg-primary text-black font-semibold rounded-lg hover:opacity-90"
-                >
-                  <i className="fas fa-save mr-2" />
-                  Save
-                </button>
-              </div>
-            )}
-          </div>
+          <ProfileSection<UserProfile>
+            userProfile={userProfile}
+            isEditing={isEditing}
+            setIsEditing={setIsEditing}
+            setUserProfile={setUserProfile}
+            showToast={showToast}
+          />
         )}
 
         {/* Orders */}
         {activeTab === "orders" && (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl sm:text-2xl font-bold text-black">Order History</h2>
-              <div className="relative">
-                <select
-                  value={orderFilter}
-                  onChange={(e) => setOrderFilter(e.target.value)}
-                  className="appearance-none bg-white border-2 border-gray-200 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:border-primary"
-                >
-                  {["all", "pending", "confirmed", "processing", "shipped", "delivered", "cancelled"].map((s) => (
-                    <option key={s} value={s}>
-                      {s[0].toUpperCase() + s.slice(1)}
-                    </option>
-                  ))}
-                </select>
-                <i className="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
-              </div>
-            </div>
-
-            {filteredOrders.map((order) => (
-              <div
-                key={order.id}
-                className="bg-white border-2 border-gray-200 rounded-xl p-4 hover:border-primary transition-colors"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-lg font-bold text-black">#{order.orderNumber}</h3>
-                    <span className={`px-3 py-1 rounded-full text-sm font-semibold border ${statusStyles[order.status]}`}>
-                      {order.status[0].toUpperCase() + order.status.slice(1)}
-                    </span>
-                  </div>
-                  <div className="text-sm text-gray-500">
-                    <i className="fas fa-calendar mr-2" />
-                    {new Date(order.date).toLocaleDateString()}
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-3">
-                  {order.items.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3">
-                      <Link href="/product-detail" className="block">
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          width={48}
-                          height={48}
-                          className="w-12 h-12 rounded-lg object-cover"
-                        />
-                      </Link>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <Link href="/product-detail" className="font-semibold text-gray-900 text-sm truncate hover:underline">
-                            {item.name}
-                          </Link>
-                          <span className="text-sm font-bold text-black">
-                            Rs {item.price.toLocaleString()}
-                          </span>
-                        </div>
-                        <p className="text-xs text-gray-500">
-                          {item.color} • {item.size} • Qty: {item.quantity}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-left">
-                    <div className="text-lg font-bold text-black">
-                      Total: Rs {order.total.toLocaleString()}
-                    </div>
-                    {!!order.discount && (
-                      <div className="text-sm text-primary">Saved Rs {order.discount.toLocaleString()}</div>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    <Link
-                      href={{ pathname: "/order-detail", query: { id: order.id } }}
-                      className="px-3 py-2 border-2 border-gray-300 rounded-lg hover:border-primary hover:text-primary text-sm"
-                    >
-                      <i className="fas fa-eye mr-2" />
-                      Details
-                    </Link>
-                    {order.status === "delivered" && (
-                      <Link href="/cart" className="px-3 py-2 bg-primary text-black rounded-lg text-sm hover:opacity-90">
-                        <i className="fas fa-redo mr-2" />
-                        Reorder
-                      </Link>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-2 text-sm text-gray-500">
-                  {order.estimatedDelivery && (
-                    <span className="mr-4">
-                      <i className="fas fa-clock mr-2" />
-                      Est: {new Date(order.estimatedDelivery).toLocaleDateString()}
-                    </span>
-                  )}
-                  {order.deliveredDate && (
-                    <span className="text-green-600">
-                      <i className="fas fa-check mr-2" />
-                      Delivered: {new Date(order.deliveredDate).toLocaleDateString()}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-
-            {filteredOrders.length === 0 && (
-              <div className="text-center py-14">
-                <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-                  <i className="fas fa-shopping-bag text-4xl text-gray-300" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">No orders found</h3>
-                <p className="text-gray-500 mb-6">
-                  {orderFilter === "all"
-                    ? "You haven't placed any orders yet"
-                    : "No orders match your current filter"}
-                </p>
-                <div className="flex justify-center gap-3">
-                  {orderFilter !== "all" && (
-                    <button
-                      onClick={() => setOrderFilter("all")}
-                      className="px-5 py-3 border-2 border-primary text-primary rounded-lg hover:bg-primary hover:text-black"
-                    >
-                      Clear Filters
-                    </button>
-                  )}
-                  <Link href="/main" className="px-5 py-3 bg-black text-white rounded-lg hover:opacity-90">
-                    <i className="fas fa-shopping-bag mr-2" />
-                    Start Shopping
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
+          <OrdersSection
+            filteredOrders={filteredOrders}
+            orderFilter={orderFilter}
+            setOrderFilter={setOrderFilter}
+            statusStyles={statusStyles}
+          />
         )}
       </section>
 
       {/* Stats */}
-      <section className="px-4 sm:px-6 lg:px-8 xl:px-20 py-12 bg-gray-50 border-t border-gray-200">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="text-center">
-            <div className="w-16 h-16 mx-auto mb-3 bg-primary rounded-full flex items-center justify-center">
-              <i className="fas fa-user text-black text-2xl" />
-            </div>
-            <h3 className="text-lg font-bold text-black">Member Since</h3>
-            <p className="text-gray-500">
-              {new Date(userProfile.joinedDate).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-              })}
-            </p>
-          </div>
-
-          <div className="text-center">
-            <div className="w-16 h-16 mx-auto mb-3 bg-blue-100 rounded-full flex items-center justify-center">
-              <i className="fas fa-shopping-bag text-blue-500 text-2xl" />
-            </div>
-            <h3 className="text-lg font-bold text-black">{userProfile.totalOrders} Orders</h3>
-            <p className="text-gray-500">Total orders placed</p>
-          </div>
-
-          <div className="text-center">
-            <div className="w-16 h-16 mx-auto mb-3 bg-green-100 rounded-full flex items-center justify-center">
-              <i className="fas fa-rupee-sign text-green-500 text-2xl" />
-            </div>
-            <h3 className="text-lg font-bold text-black">
-              Rs {userProfile.totalSpent.toLocaleString()}
-            </h3>
-            <p className="text-gray-500">Total amount spent</p>
-          </div>
-
-          <div className="text-center">
-            <div className="w-16 h-16 mx-auto mb-3 bg-yellow-100 rounded-full flex items-center justify-center">
-              <i className="fas fa-star text-yellow-500 text-2xl" />
-            </div>
-            <h3 className="text-lg font-bold text-black">{userProfile.loyaltyPoints} Points</h3>
-            <p className="text-gray-500">Loyalty points earned</p>
-          </div>
-        </div>
-      </section>
+      <StatsSection
+        joinedDate={userProfile.joinedDate}
+        totalOrders={userProfile.totalOrders}
+        totalSpent={userProfile.totalSpent}
+        loyaltyPoints={userProfile.loyaltyPoints}
+      />
     </main>
   );
 };
