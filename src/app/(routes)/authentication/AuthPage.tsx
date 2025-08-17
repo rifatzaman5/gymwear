@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LeftSide } from "./components/LeftSide";
 import { RightSide } from "./components/RightSide";
-import { signUp } from "./service/authService";
+import { signUp, login } from "./service/authService";
+import { setToken } from "@/helper/helper";
 
 const AuthPage: React.FC = () => {
   const router = useRouter();
@@ -115,6 +116,12 @@ const AuthPage: React.FC = () => {
       if (isForgot) {
         alert("Password reset successful. Please sign in with your new password.");
         updateMode("signin");
+      } else {
+        // Sign In flow
+        const res = await login({ email: formData.email, password: formData.password });
+        setToken(res.token);
+        alert("Signed in successfully");
+        router.replace("/");
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Request failed";

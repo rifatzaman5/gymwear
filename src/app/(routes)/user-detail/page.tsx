@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Header } from "./components/Header";
 import { Tabs } from "./components/Tabs";
 import { ProfileSection } from "./components/ProfileSection";
 import { OrdersSection } from "./components/OrdersSection";
 import { StatsSection } from "./components/StatsSection";
+import { getCurrentUser, UserPayload } from "@/helper/helper";
 
 interface Address {
   id: string;
@@ -83,6 +85,7 @@ const statusStyles: Record<OrderStatus, string> = {
 };
 
 const UserProfilePage: React.FC = () => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<"profile" | "orders">("profile");
   const [isEditing, setIsEditing] = useState(false);
   const [orderFilter, setOrderFilter] = useState("all");
@@ -92,20 +95,30 @@ const UserProfilePage: React.FC = () => {
     type: "success",
   });
 
-  const [userProfile, setUserProfile] = useState<UserProfile>({
-    id: "user123",
-    firstName: "Sarah",
-    lastName: "Ahmed",
-    email: "sarah.ahmed@email.com",
-    phone: "+92 300 1234567",
-    dateOfBirth: "1992-05-15",
-    gender: "female",
-    profileImage: "/images/gym1.svg",
-    joinedDate: "2023-01-15",
-    totalOrders: 24,
-    totalSpent: 185600,
-    loyaltyPoints: 2340,
-  });
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    const u = getCurrentUser() as UserPayload | null;
+    if (!u) {
+      router.replace("/authentication");
+      return;
+    }
+    // Populate user profile from token and sensible defaults for demo fields
+    setUserProfile({
+      id: u.id,
+      firstName: u.firstName,
+      lastName: u.lastName,
+      email: u.email,
+      phone: "",
+      dateOfBirth: "",
+      gender: "other",
+      profileImage: "/images/gym1.svg",
+      joinedDate: new Date().toISOString().slice(0, 10),
+      totalOrders: 0,
+      totalSpent: 0,
+      loyaltyPoints: 0,
+    });
+  }, [router]);
 
   const [orders] = useState<Order[]>([
     {
@@ -207,6 +220,8 @@ const UserProfilePage: React.FC = () => {
 
   // Field moved into ProfileSection component
 
+  if (!userProfile) return null;
+
   return (
     <main className="pt-20 bg-white">
       <style jsx global>{`
@@ -253,7 +268,7 @@ const UserProfilePage: React.FC = () => {
             userProfile={userProfile}
             isEditing={isEditing}
             setIsEditing={setIsEditing}
-            setUserProfile={setUserProfile}
+            setUserProfile={setUserProfile as React.Dispatch<React.SetStateAction<UserProfile>>}
             showToast={showToast}
           />
         )}

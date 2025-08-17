@@ -1,5 +1,5 @@
 import React, { Dispatch, SetStateAction } from "react";
-import Link from "next/link";
+
 
 export interface UserProfileShape {
   firstName: string;
@@ -60,12 +60,7 @@ export function ProfileSection<T extends UserProfileShape>({
       <div className="flex items-center justify-between">
         <h2 className="text-xl sm:text-2xl font-bold text-black">Personal Info</h2>
         <div className="flex items-center gap-3">
-          <Link
-            href="/user-detail"
-            className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:border-gray-400"
-          >
-            View full profile
-          </Link>
+
           <button
             onClick={() => setIsEditing((prev) => !prev)}
             className="px-4 py-2 border-2 border-primary text-primary font-semibold rounded-lg hover:bg-primary hover:text-black"

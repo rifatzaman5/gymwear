@@ -3,16 +3,27 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { FaShoppingCart, FaHeart, FaArrowRight, FaBars, FaTimes } from "react-icons/fa";
 import "@fortawesome/fontawesome-free/css/all.css";
+import { getCurrentUser, removeToken } from "@/helper/helper";
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
   const toggleMobileMenu = () => setIsMobileMenuOpen((s) => !s);
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+  const handleLogout = () => {
+    try {
+      removeToken();
+    } finally {
+      closeMobileMenu();
+      router.replace("/");
+    }
+  };
 
   // Only routes that exist
   const routes = {
@@ -26,6 +37,7 @@ const Header = () => {
     cart: "/cart",
     auth: "/authentication",
     home: "/",
+    userDetails: "/user-detail",
   };
 
   const navItems = [
@@ -99,15 +111,38 @@ const Header = () => {
             </span>
           </Link>
 
-          <Link
-            href={routes.auth}
-            className="cta-button for-mobile hidden md:flex"
-            aria-label="Sign In or Sign Up"
-            onClick={closeMobileMenu}
-          >
-            <span className="cta-text">Sign In / Sign Up</span>
-            <FaArrowRight size={15} aria-hidden="true" className="text-black" />
-          </Link>
+          {getCurrentUser() ? (
+            <>
+              <Link
+                href={routes.userDetails}
+                className="cta-button for-mobile hidden md:flex"
+                aria-label="View your account"
+                onClick={closeMobileMenu}
+              >
+                <span className="cta-text">My Account</span>
+                <FaArrowRight size={15} aria-hidden="true" className="text-black" />
+              </Link>
+              <button
+                type="button"
+                className="cta-button for-mobile hidden md:flex ml-2"
+                aria-label="Logout"
+                onClick={handleLogout}
+              >
+                <span className="cta-text">Logout</span>
+                <i className="fas fa-sign-out-alt ml-2" aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <Link
+              href={routes.auth}
+              className="cta-button for-mobile hidden md:flex"
+              aria-label="Sign In or Sign Up"
+              onClick={closeMobileMenu}
+            >
+              <span className="cta-text">Sign In / Sign Up</span>
+              <FaArrowRight size={15} aria-hidden="true" className="text-black" />
+            </Link>
+          )}
 
           <button
             className="mobile-menu-button lg:hidden"
@@ -151,15 +186,38 @@ const Header = () => {
           </ul>
 
           <div className="mt-6 pt-6 border-t border-gray-700">
-            <Link
-              href={routes.auth}
-              className="cta-button w-full justify-center"
-              aria-label="Sign In or Sign Up"
-              onClick={closeMobileMenu}
-            >
-              <span className="cta-text">Sign In / Sign Up</span>
-              <FaArrowRight size={15} aria-hidden="true" className="text-black" />
-            </Link>
+            {getCurrentUser() ? (
+              <>
+                <Link
+                  href={routes.userDetails}
+                  className="cta-button w-full justify-center mb-3"
+                  aria-label="View your account"
+                  onClick={closeMobileMenu}
+                >
+                  <span className="cta-text">My Account</span>
+                  <FaArrowRight size={15} aria-hidden="true" className="text-black" />
+                </Link>
+                <button
+                  type="button"
+                  className="cta-button w-full justify-center"
+                  aria-label="Logout"
+                  onClick={handleLogout}
+                >
+                  <span className="cta-text">Logout</span>
+                  <i className="fas fa-sign-out-alt ml-2" aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <Link
+                href={routes.auth}
+                className="cta-button w-full justify-center"
+                aria-label="Sign In or Sign Up"
+                onClick={closeMobileMenu}
+              >
+                <span className="cta-text">Sign In / Sign Up</span>
+                <FaArrowRight size={15} aria-hidden="true" className="text-black" />
+              </Link>
+            )}
           </div>
         </div>
       </nav>
