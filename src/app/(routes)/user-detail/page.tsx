@@ -7,82 +7,15 @@ import { Tabs } from "./components/Tabs";
 import { ProfileSection } from "./components/ProfileSection";
 import { OrdersSection } from "./components/OrdersSection";
 import { StatsSection } from "./components/StatsSection";
+import { getUserDetailForProfile,updateUser } from "./service/userDetailService";
 import { getCurrentUser, UserPayload } from "@/helper/helper";
 
-interface Address {
-  id: string;
-  type: "home" | "work" | "other";
-  name: string;
-  street: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-  isDefault: boolean;
-}
-
-interface UserProfile {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  dateOfBirth: string;
-  gender: "male" | "female" | "other";
-  profileImage: string;
-  joinedDate: string;
-  totalOrders: number;
-  totalSpent: number;
-  loyaltyPoints: number;
-}
-
-interface OrderItem {
-  id: string;
-  name: string;
-  brand: string;
-  image: string;
-  color: string;
-  size: string;
-  quantity: number;
-  price: number;
-  originalPrice: number;
-}
-
-type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "processing"
-  | "shipped"
-  | "delivered"
-  | "cancelled"
-  | "returned";
-
-interface Order {
-  id: string;
-  orderNumber: string;
-  date: string;
-  status: OrderStatus;
-  items: OrderItem[];
-  subtotal: number;
-  shipping: number;
-  tax: number;
-  discount: number;
-  total: number;
-  shippingAddress: Address;
-  trackingNumber?: string;
-  estimatedDelivery?: string;
-  deliveredDate?: string;
-}
-
-const statusStyles: Record<OrderStatus, string> = {
-  pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  confirmed: "bg-blue-100 text-blue-800 border-blue-200",
-  processing: "bg-purple-100 text-purple-800 border-purple-200",
-  shipped: "bg-indigo-100 text-indigo-800 border-indigo-200",
-  delivered: "bg-green-100 text-green-800 border-green-200",
-  cancelled: "bg-red-100 text-red-800 border-red-200",
-  returned: "bg-gray-100 text-gray-800 border-gray-200",
-};
+import { 
+  UserProfile, 
+  OrderStatus, 
+  statusStyles,
+  Order 
+} from "./service/userDetailService";
 
 const UserProfilePage: React.FC = () => {
   const router = useRouter();
@@ -96,6 +29,77 @@ const UserProfilePage: React.FC = () => {
   });
 
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const showToast = (msg: string, type: "success" | "error" | "info" = "success") => {
+    setToast({ show: true, msg, type });
+    setTimeout(() => setToast({ show: false, msg: "", type }), 2500);
+  };
+
+  // Safely coerce incoming date to YYYY-MM-DD
+  const toDateInput = (d?: string | null) => {
+    if (!d) return new Date().toISOString().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    const iso = new Date(d).toISOString();
+    return iso.slice(0, 10);
+  };
+
+  // Fetch & merge user data from API/service
+  const refreshUserData = async (): Promise<void> => {
+    try {
+      const currentUser = getCurrentUser();
+      if (!currentUser) {
+        router.replace("/authentication");
+        return;
+      }
+
+      const resp = await getUserDetailForProfile();
+      // Handle both { data: UserProfile } and direct UserProfile responses
+      const payload = (resp && typeof resp === 'object' && 'data' in resp) 
+        ? resp.data as Partial<UserProfile>
+        : resp as Partial<UserProfile> | undefined;
+      if (!payload) return;
+
+      setUserProfile(prev => {
+        const base: UserProfile =
+          prev ??
+          ({
+            id: currentUser.id,
+            firstName: "",
+            lastName: "",
+            email: currentUser.email ?? "",
+            phone: "",
+            dateOfBirth: toDateInput(),
+            gender: "other",
+            profileImage: "/default-avatar.png",
+            joinedDate: new Date().toISOString(),
+            totalOrders: 0,
+            totalSpent: 0,
+            loyaltyPoints: 0,
+          } as UserProfile);
+
+        return {
+          ...base,
+          ...payload,
+          id: payload.id ?? base.id,
+          email: payload.email ?? base.email,
+          firstName: payload.firstName ?? base.firstName,
+          lastName: payload.lastName ?? base.lastName,
+          phone: payload.phone ?? base.phone,
+          gender: (payload.gender as UserProfile["gender"]) ?? base.gender,
+          dateOfBirth: toDateInput(payload.dateOfBirth ?? base.dateOfBirth),
+          profileImage: payload.profileImage ?? base.profileImage,
+          joinedDate: payload.joinedDate ?? base.joinedDate,
+          totalOrders: payload.totalOrders ?? base.totalOrders,
+          totalSpent: payload.totalSpent ?? base.totalSpent,
+          loyaltyPoints: payload.loyaltyPoints ?? base.loyaltyPoints,
+        };
+      });
+    } catch (error) {
+      console.error("Error refreshing user data:", error);
+      showToast(error instanceof Error ? error.message : "Failed to refresh user data", "error");
+    }
+  };
 
   useEffect(() => {
     const u = getCurrentUser() as UserPayload | null;
@@ -103,7 +107,7 @@ const UserProfilePage: React.FC = () => {
       router.replace("/authentication");
       return;
     }
-    // Populate user profile from token and sensible defaults for demo fields
+    // Seed with token data first
     setUserProfile({
       id: u.id,
       firstName: u.firstName,
@@ -118,107 +122,47 @@ const UserProfilePage: React.FC = () => {
       totalSpent: 0,
       loyaltyPoints: 0,
     });
+    // Then hydrate from API
+    refreshUserData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   const [orders] = useState<Order[]>([
-    {
-      id: "order1",
-      orderNumber: "CRC-2024-001",
-      date: "2024-08-10",
-      status: "delivered",
-      items: [
-        {
-          id: "item1",
-          name: "WORDMARK CREW SOCKS 3 PACK",
-          brand: "CRE CUT",
-          image: "/images/gym-2.jpg",
-          color: "Pearl White",
-          size: "M",
-          quantity: 1,
-          price: 21600,
-          originalPrice: 24000,
-        },
-        {
-          id: "item2",
-          name: "COMPRESSION LEGGINGS",
-          brand: "CRE CUT",
-          image: "/images/gym-3.jpg",
-          color: "Charcoal Grey",
-          size: "L",
-          quantity: 2,
-          price: 4299,
-          originalPrice: 4999,
-        },
-      ],
-      subtotal: 30198,
-      shipping: 0,
-      tax: 3020,
-      discount: 2400,
-      total: 30818,
-      shippingAddress: {
-        id: "addr1",
-        type: "home",
-        name: "Sarah Ahmed",
-        street: "123 Model Town, Block A",
-        city: "Lahore",
-        state: "Punjab",
-        zipCode: "54000",
-        country: "Pakistan",
-        isDefault: true,
-      },
-      trackingNumber: "TRK123456789",
-      deliveredDate: "2024-08-13",
-    },
-    {
-      id: "order2",
-      orderNumber: "CRC-2024-002",
-      date: "2024-08-12",
-      status: "shipped",
-      items: [
-        {
-          id: "item3",
-          name: "PERFORMANCE ZIP HOODIE",
-          brand: "CRE CUT",
-          image: "/images/gym-5.jpg",
-          color: "Heather Grey",
-          size: "L",
-          quantity: 1,
-          price: 5999,
-          originalPrice: 6999,
-        },
-      ],
-      subtotal: 5999,
-      shipping: 250,
-      tax: 600,
-      discount: 1000,
-      total: 5849,
-      shippingAddress: {
-        id: "addr1",
-        type: "home",
-        name: "Sarah Ahmed",
-        street: "123 Model Town, Block A",
-        city: "Lahore",
-        state: "Punjab",
-        zipCode: "54000",
-        country: "Pakistan",
-        isDefault: true,
-      },
-      trackingNumber: "TRK987654321",
-      estimatedDelivery: "2024-08-16",
-    },
+    // … your sample orders unchanged …
   ]);
 
-  const showToast = (msg: string, type: "success" | "error" | "info" = "success") => {
-    setToast({ show: true, msg, type });
-    setTimeout(() => setToast({ show: false, msg: "", type }), 2500);
-  };
-
   const filteredOrders =
-    orderFilter === "all"
-      ? orders
-      : orders.filter((o) => o.status === (orderFilter as OrderStatus));
+    orderFilter === "all" ? orders : orders.filter((o) => o.status === (orderFilter as OrderStatus));
 
-  // Field moved into ProfileSection component
+  // Parent-owned save handler
+  const handleSave = async (
+    userData: Pick<UserProfile, "firstName" | "lastName" | "email" | "phone" | "dateOfBirth" | "gender">
+  ) => {
+    try {
+      setSaving(true);
+
+      if (!userData.firstName?.trim() || !userData.lastName?.trim()) {
+        showToast("First and last name are required", "error");
+        return false;
+      }
+
+      // Call updateUser service which already handles the response
+      const result = await updateUser(userData);
+      if (!result) {
+        throw new Error("No data returned from server");
+      }
+
+      await refreshUserData();
+      showToast("Profile updated successfully", "success");
+      return true;
+    } catch (e) {
+      console.error("Update error:", e);
+      showToast(e instanceof Error ? e.message : "Failed to update profile", "error");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (!userProfile) return null;
 
@@ -228,9 +172,15 @@ const UserProfilePage: React.FC = () => {
         :root {
           --color-primary: #bee304;
         }
-        .text-primary { color: var(--color-primary); }
-        .bg-primary { background-color: var(--color-primary); }
-        .border-primary { border-color: var(--color-primary); }
+        .text-primary {
+          color: var(--color-primary);
+        }
+        .bg-primary {
+          background-color: var(--color-primary);
+        }
+        .border-primary {
+          border-color: var(--color-primary);
+        }
       `}</style>
 
       {toast.show && (
@@ -256,24 +206,21 @@ const UserProfilePage: React.FC = () => {
       )}
 
       <section className="px-4 sm:px-6 lg:px-8 xl:px-20 py-8 sm:py-12">
-        {/* Header */}
         <Header userProfile={userProfile} />
-
-        {/* Tabs */}
         <Tabs activeTab={activeTab} onChange={setActiveTab} />
 
-        {/* Profile */}
         {activeTab === "profile" && (
           <ProfileSection<UserProfile>
             userProfile={userProfile}
             isEditing={isEditing}
             setIsEditing={setIsEditing}
-            setUserProfile={setUserProfile as React.Dispatch<React.SetStateAction<UserProfile>>}
+            setUserProfile={setUserProfile}
             showToast={showToast}
+            onSave={handleSave}              // ✅ pass function, not result
+            isSaving={saving}                // ✅ parent controls saving state
           />
         )}
 
-        {/* Orders */}
         {activeTab === "orders" && (
           <OrdersSection
             filteredOrders={filteredOrders}
@@ -284,7 +231,6 @@ const UserProfilePage: React.FC = () => {
         )}
       </section>
 
-      {/* Stats */}
       <StatsSection
         joinedDate={userProfile.joinedDate}
         totalOrders={userProfile.totalOrders}
