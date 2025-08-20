@@ -1,221 +1,232 @@
-// src/app/(routes)/admin/users/page.tsx
-"use client";
+'use client';
 
-import { FiSearch, FiFilter, FiEdit2, FiTrash2, FiUserPlus, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { useEffect, useMemo, useState } from 'react';
+import { userService } from './service/userService';
+import type { User, UserRole, RawUser } from './types';
+import PageHeader from './components/PageHeader';
+import SearchFilters from './components/SearchFilters';
+import UsersTable from './components/UsersTable';
+import Pagination from './components/Pagination';
+import LoadingSpinner from './components/LoadingSpinner';
+import ErrorAlert from './components/ErrorAlert';
+
+const usersPerPage = 10;
 
 const UsersPage = () => {
-  // Sample user data
-  const users = [
-    {
-      id: 1,
-      name: 'John Doe',
-      email: 'john@example.com',
-      role: 'Customer',
-      status: 'Active',
-      lastLogin: '2 hours ago',
-      joinDate: 'Jun 15, 2023',
-    },
-    {
-      id: 2,
-      name: 'Jane Smith',
-      email: 'jane@example.com',
-      role: 'Admin',
-      status: 'Active',
-      lastLogin: '1 day ago',
-      joinDate: 'May 22, 2023',
-    },
-    {
-      id: 3,
-      name: 'Robert Johnson',
-      email: 'robert@example.com',
-      role: 'Customer',
-      status: 'Inactive',
-      lastLogin: '1 week ago',
-      joinDate: 'Apr 10, 2023',
-    },
-    {
-      id: 4,
-      name: 'Emily Davis',
-      email: 'emily@example.com',
-      role: 'Customer',
-      status: 'Active',
-      lastLogin: '3 hours ago',
-      joinDate: 'Jun 5, 2023',
-    },
-    {
-      id: 5,
-      name: 'Michael Wilson',
-      email: 'michael@example.com',
-      role: 'Moderator',
-      status: 'Active',
-      lastLogin: '5 hours ago',
-      joinDate: 'May 15, 2023',
-    },
-  ];
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  // Fetch users on mount
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const data = await userService.getUsers();
+
+        const typed: User[] = (Array.isArray(data) ? data : []).map((u: RawUser) => {
+          const first = typeof u.firstName === 'string' ? u.firstName : '';
+          const last = typeof u.lastName === 'string' ? u.lastName : '';
+          const derivedName = `${first} ${last}`.trim();
+          const name = String((u.name ?? derivedName) || '').trim();
+          let lastLogin: string | null = null;
+          if (u.lastLogin) {
+            const d = u.lastLogin instanceof Date ? u.lastLogin : new Date(u.lastLogin);
+            lastLogin = isNaN(d.getTime()) ? null : d.toISOString();
+          }
+          return {
+            _id: String(u._id),
+            name,
+            email: String(u.email ?? ''),
+            role: (u.role as UserRole) ?? 'user',
+            isActive: typeof u.isActive === 'boolean' ? u.isActive : true,
+            lastLogin,
+            createdAt: String(u.createdAt ?? new Date().toISOString()),
+            updatedAt: String(u.updatedAt ?? new Date().toISOString()),
+          };
+        });
+
+        setUsers(typed);
+      } catch (e) {
+        console.error(e);
+        setError('Failed to fetch users. Please try again later.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
+
+  // Helpers
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+
+  const formatLastLogin = (lastLogin?: string | null): string => {
+    if (!lastLogin) return 'Never';
+    try {
+      const now = new Date().getTime();
+      const last = new Date(lastLogin).getTime();
+      if (Number.isNaN(last)) return 'Invalid date';
+
+      const diffMs = now - last;
+      const mins = Math.floor(diffMs / (1000 * 60));
+      const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+      const days = Math.floor(hrs / 24);
+
+      if (hrs < 1) return `${mins} minute${mins === 1 ? '' : 's'} ago`;
+      if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+      if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+
+      return new Date(lastLogin).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      });
+    } catch (e) {
+      console.error('Error formatting last login:', e);
+      return 'Error';
+    }
+  };
+
+  // Server actions
+  const handleStatusUpdate = async (userId: string, isActive: boolean) => {
+    try {
+      // optimistic UI
+      setUsers(prev => prev.map(u => (u._id === userId ? { ...u, isActive } : u)));
+      await userService.updateUserStatus(userId, isActive);
+    } catch (err) {
+      console.error('Error updating user status:', err);
+      setError('Failed to update user status');
+      // rollback (flip back)
+      setUsers(prev => prev.map(u => (u._id === userId ? { ...u, isActive: !isActive } : u)));
+    }
+  };
+
+  const handleRoleUpdate = async (userId: string, role: UserRole) => {
+    let prevRole: UserRole | undefined;
+    try {
+      prevRole = users.find(u => u._id === userId)?.role as UserRole | undefined;
+      // optimistic UI
+      setUsers(prev => prev.map(u => (u._id === userId ? { ...u, role } : u)));
+      await userService.updateUserRole(userId, role);
+    } catch (err) {
+      console.error('Error updating user role:', err);
+      setError('Failed to update user role');
+      // rollback to previous role if known
+      if (prevRole) {
+        setUsers(prev => prev.map(u => (u._id === userId ? { ...u, role: prevRole! } : u)));
+      }
+    }
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    if (typeof window !== 'undefined' && window.confirm('Are you sure you want to delete this user?')) {
+      try {
+        const prev = users;
+        setUsers(prev.filter(u => u._id !== userId)); // optimistic
+        await userService.deleteUser(userId);
+      } catch (err) {
+        console.error('Error deleting user:', err);
+        setError('Failed to delete user');
+        // Could refetch here if needed
+      }
+    }
+  };
+
+  // removed Add New User helper
+
+  // Derived data
+  const filteredUsers = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+
+    return users.filter(u => {
+      const matchesSearch =
+        !term ||
+        u.name?.toLowerCase().includes(term) ||
+        u.email?.toLowerCase().includes(term);
+
+      const matchesRole = roleFilter === 'all' || u.role === roleFilter;
+
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'active' ? u.isActive : !u.isActive);
+
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  }, [users, searchTerm, roleFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / usersPerPage));
+  const clampedPage = Math.min(currentPage, totalPages);
+  const indexOfLastUser = clampedPage * usersPerPage;
+  const indexOfFirstUser = indexOfLastUser - usersPerPage;
+  const currentUsers = filteredUsers.slice(indexOfFirstUser, indexOfLastUser);
+
+  useEffect(() => {
+    // If filters/search shrink the list, keep page in range
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totalPages]);
+
+  if (loading) {
+    return <LoadingSpinner />;
+  }
+
+  if (error) {
+    return <ErrorAlert message={error} />;
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between space-y-4 md:flex-row md:items-center md:space-y-0">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Users</h1>
-          <p className="mt-1 text-sm text-gray-500">Manage your users and their permissions</p>
-        </div>
-        <div className="flex flex-col space-y-2 sm:flex-row sm:space-x-2 sm:space-y-0">
-          <button className="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-            <FiUserPlus className="w-4 h-4 mr-2" />
-            Add New User
-          </button>
-        </div>
-      </div>
+      <PageHeader title="Users" subtitle="Manage your users and their permissions" />
 
-      {/* Filters and Search */}
-      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-center sm:space-y-0">
-        <div className="relative flex-1 max-w-md">
-          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-            <FiSearch className="w-5 h-5 text-gray-400" />
-          </div>
-          <input
-            type="text"
-            className="block w-full py-2 pl-10 pr-3 text-sm text-gray-900 placeholder-gray-500 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            placeholder="Search users..."
-          />
-        </div>
-        <div className="flex items-center space-x-2">
-          <select className="px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-            <option>All Roles</option>
-            <option>Admin</option>
-            <option>Moderator</option>
-            <option>Customer</option>
-          </select>
-          <select className="px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-            <option>All Status</option>
-            <option>Active</option>
-            <option>Inactive</option>
-            <option>Suspended</option>
-          </select>
-          <button className="flex items-center px-3 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-            <FiFilter className="w-4 h-4 mr-1" />
-            Filter
-          </button>
-        </div>
-      </div>
+      <SearchFilters
+        searchTerm={searchTerm}
+        onSearchChange={(val) => {
+          setCurrentPage(1);
+          setSearchTerm(val);
+        }}
+        roleFilter={roleFilter}
+        onRoleFilterChange={(val) => {
+          setCurrentPage(1);
+          setRoleFilter(val);
+        }}
+        statusFilter={statusFilter}
+        onStatusFilterChange={(val) => {
+          setCurrentPage(1);
+          setStatusFilter(val);
+        }}
+      />
 
-      {/* Users Table */}
-      <div className="overflow-hidden bg-white rounded-lg shadow">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th scope="col" className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
-                  User
-                </th>
-                <th scope="col" className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
-                  Role
-                </th>
-                <th scope="col" className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
-                  Status
-                </th>
-                <th scope="col" className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
-                  Last Login
-                </th>
-                <th scope="col" className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
-                  Joined Date
-                </th>
-                <th scope="col" className="relative px-6 py-3">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {users.map((user) => (
-                <tr key={user.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="flex-shrink-0 w-10 h-10">
-                        <div className="flex items-center justify-center w-10 h-10 text-white bg-indigo-600 rounded-full">
-                          {user.name.charAt(0)}
-                        </div>
-                      </div>
-                      <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">{user.name}</div>
-                        <div className="text-sm text-gray-500">{user.email}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="inline-flex px-2 text-xs font-semibold leading-5 rounded-full bg-indigo-100 text-indigo-800">
-                      {user.role}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      user.status === 'Active' 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {user.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{user.lastLogin}</td>
-                  <td className="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{user.joinDate}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-right whitespace-nowrap">
-                    <button className="mr-3 text-indigo-600 hover:text-indigo-900">
-                      <FiEdit2 className="w-5 h-5" />
-                    </button>
-                    <button className="text-red-600 hover:text-red-900">
-                      <FiTrash2 className="w-5 h-5" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <UsersTable
+        users={currentUsers}
+        onRoleUpdate={handleRoleUpdate}
+        onStatusToggle={handleStatusUpdate}
+        onDelete={handleDeleteUser}
+        formatDate={formatDate}
+        formatLastLogin={formatLastLogin}
+      />
 
-        {/* Pagination */}
-        <div className="flex items-center justify-between px-6 py-3 bg-white border-t border-gray-200">
-          <div className="flex-1 flex justify-between sm:hidden">
-            <button className="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
-              Previous
-            </button>
-            <button className="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
-              Next
-            </button>
-          </div>
-          <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm text-gray-700">
-                Showing <span className="font-medium">1</span> to <span className="font-medium">5</span> of{' '}
-                <span className="font-medium">24</span> results
-              </p>
-            </div>
-            <div>
-              <nav className="relative z-0 inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-                <button className="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50">
-                  <span className="sr-only">Previous</span>
-                  <FiChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  aria-current="page"
-                  className="relative z-10 inline-flex items-center px-4 py-2 text-sm font-medium text-indigo-600 border border-indigo-500 bg-indigo-50"
-                >
-                  1
-                </button>
-                <button className="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50">
-                  2
-                </button>
-                <button className="relative items-center hidden px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 md:inline-flex">
-                  3
-                </button>
-                <button className="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50">
-                  <span className="sr-only">Next</span>
-                  <FiChevronRight className="w-5 h-5" />
-                </button>
-              </nav>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Pagination
+        currentPage={clampedPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        showingFrom={filteredUsers.length === 0 ? 0 : indexOfFirstUser + 1}
+        showingTo={Math.min(indexOfLastUser, filteredUsers.length)}
+        totalCount={filteredUsers.length}
+      />
     </div>
   );
 };
