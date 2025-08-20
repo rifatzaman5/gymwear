@@ -8,7 +8,7 @@ import Script from "next/script";
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  const hideLayout = ['/authentication'].includes(pathname);
+  const hideLayout = ['/authentication'].some(route => pathname.startsWith(route)) || pathname.startsWith('/admin');
 
   return (
     <>
