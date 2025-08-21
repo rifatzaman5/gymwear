@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import Tabs from '../products/components/Tabs';
-import CategoriesTab, { type Category, type CategoryWithCount } from '../products/components/CategoriesTab';
+import CategoriesTab, { type Category, type CategoryWithCount } from './components/CategoriesTab';
 import CategoryModal, { type CategoryInput } from '../products/components/CategoryModal';
 import AllBlogs, { type Blog } from './components/AllBlogs';
 import CreateBlogForm, { type NewBlog } from './components/CreateBlogForm';
@@ -155,7 +155,12 @@ const BlogsPage = () => {
         />
       )}
 
-      {activeTab === 'create' && <CreateBlogForm onCreate={handleCreate} />}
+      {activeTab === 'create' && (
+        <CreateBlogForm
+          onCreate={handleCreate}
+          categoryOptions={categories.filter((c) => c.active).map((c) => c.name)}
+        />
+      )}
 
       <CategoryModal
         open={categoryModalOpen}

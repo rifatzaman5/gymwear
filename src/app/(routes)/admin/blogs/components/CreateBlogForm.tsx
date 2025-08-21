@@ -10,9 +10,10 @@ export type NewBlog = {
 
 interface CreateBlogFormProps {
   onCreate: (blog: NewBlog) => void;
+  categoryOptions?: string[];
 }
 
-export default function CreateBlogForm({ onCreate }: CreateBlogFormProps) {
+export default function CreateBlogForm({ onCreate, categoryOptions }: CreateBlogFormProps) {
   const [form, setForm] = useState<NewBlog>({
     title: "",
     category: "",
@@ -62,13 +63,30 @@ export default function CreateBlogForm({ onCreate }: CreateBlogFormProps) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700">Category</label>
-            <input
-              type="text"
-              placeholder="e.g., Training"
-              className="mt-1 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-              value={form.category}
-              onChange={(e) => setField("category", e.target.value)}
-            />
+            {categoryOptions && categoryOptions.length > 0 ? (
+              <select
+                className="mt-1 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                value={form.category}
+                onChange={(e) => setField("category", e.target.value)}
+              >
+                <option value="" disabled>
+                  Select a category
+                </option>
+                {categoryOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="text"
+                placeholder="e.g., Training"
+                className="mt-1 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                value={form.category}
+                onChange={(e) => setField("category", e.target.value)}
+              />
+            )}
             {errors.category && <p className="mt-1 text-sm text-red-600">{errors.category}</p>}
           </div>
 
