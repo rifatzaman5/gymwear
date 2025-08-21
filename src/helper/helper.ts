@@ -15,6 +15,7 @@ export interface JwtBasePayload {
   }
   
   const TOKEN_KEY = 'auth_token';
+  const ROLE_KEY = 'auth_role';
   
   function base64UrlDecode(input: string): string {
     // base64url -> base64
@@ -87,8 +88,10 @@ export interface JwtBasePayload {
   export function removeToken() {
     if (typeof window === 'undefined') return;
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(ROLE_KEY);
     try {
       document.cookie = `${TOKEN_KEY}=; Max-Age=0; path=/; samesite=lax`;
+      document.cookie = `${ROLE_KEY}=; Max-Age=0; path=/; samesite=lax`;
     } catch {}
   }
 
@@ -98,4 +101,29 @@ export interface JwtBasePayload {
     const headers = new Headers(init.headers || {});
     if (token) headers.set('Authorization', `Bearer ${token}`);
     return fetch(input, { ...init, headers });
+  }
+
+  // Role helpers for admin gating in frontend and middleware
+  export type UserRole = 'user' | 'admin' | 'moderator';
+
+  export function getRole(): UserRole | null {
+    if (typeof window === 'undefined') return null;
+    const role = localStorage.getItem(ROLE_KEY) as UserRole | null;
+    return role ?? null;
+  }
+
+  export function setRole(role: UserRole) {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(ROLE_KEY, role);
+    try {
+      document.cookie = `${ROLE_KEY}=${encodeURIComponent(role)}; path=/; samesite=lax`;
+    } catch {}
+  }
+
+  export function removeRole() {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(ROLE_KEY);
+    try {
+      document.cookie = `${ROLE_KEY}=; Max-Age=0; path=/; samesite=lax`;
+    } catch {}
   }

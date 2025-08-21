@@ -1,9 +1,11 @@
 // src/app/(routes)/admin/layout.tsx
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import AdminHeader from '@/components/admin/AdminHeader';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import { getRole, isAuthenticated } from '@/helper/helper';
 
 export default function AdminLayout({
   children,
@@ -11,11 +13,31 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [ready, setReady] = useState(false);
+  const router = useRouter();
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
 
+  // Client-side guard: only allow authenticated admin
+  useEffect(() => {
+    const authed = isAuthenticated();
+    const role = getRole();
+    if (!authed) {
+      router.replace('/authentication');
+      return;
+    }
+    if (role !== 'admin') {
+      router.replace('/');
+      return;
+    }
+    setReady(true);
+  }, [router]);
+
+
+  // Avoid rendering admin UI until checks pass (prevents flicker on redirect)
+  if (!ready) return null;
 
   return (
     <div className="flex h-screen bg-gray-100">

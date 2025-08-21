@@ -43,6 +43,7 @@ export interface LoginResponse {
     firstName: string;
     lastName: string;
     email: string;
+    role: 'user' | 'admin' | 'moderator';
   };
 }
 

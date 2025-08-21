@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { LeftSide } from "./components/LeftSide";
 import { RightSide } from "./components/RightSide";
 import { signUp, login } from "./service/authService";
-import { setToken } from "@/helper/helper";
+import { setToken, setRole } from "@/helper/helper";
 
 const AuthPage: React.FC = () => {
   const router = useRouter();
@@ -120,6 +120,12 @@ const AuthPage: React.FC = () => {
         // Sign In flow
         const res = await login({ email: formData.email, password: formData.password });
         setToken(res.token);
+        try {
+          if (res?.data?.role) {
+            // Persist role for middleware and client guards
+            setRole(res.data.role);
+          }
+        } catch {}
         alert("Signed in successfully");
         router.replace("/");
       }
