@@ -1,25 +1,28 @@
 // src/app/(routes)/admin/products/page.tsx
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import Tabs from './components/Tabs';
 import AllProducts, { type Product } from './components/AllProducts';
 import CategoriesTab, { type Category, type CategoryWithCount } from './components/CategoriesTab';
-import CreateProductForm, { type NewProduct } from './components/CreateProductForm';
+import CreateProductForm from './components/CreateProductForm';
 import ColorsSizesTab from './components/ColorsSizesTab';
 import CategoryModal, { type CategoryInput } from './components/CategoryModal';
 import { categoryService } from './services/categoryService';
 import { loadCreateTabData } from './services/productOptionsService';
 import { slugify } from './services/productCreateService';
+import { productService } from './services/productService';
 
 // slugify now provided by productCreateService
 
 const ProductsPage = () => {
   const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'attributes' | 'create'>('all');
 
-  // Sample product data
+  // Products state
   const [products, setProducts] = useState<Product[]>([]);
+  const [prodLoading, setProdLoading] = useState(false);
+  const [prodError, setProdError] = useState<string | null>(null);
 
   // Categories state (dynamic from API)
   const [categories, setCategories] = useState<Category[]>([]);
@@ -59,6 +62,33 @@ const ProductsPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Loader to fetch products
+  const loadProducts = useCallback(async () => {
+    setProdLoading(true);
+    setProdError(null);
+    try {
+      const list = await productService.listProducts();
+      setProducts(list as unknown as Product[]);
+    } catch (e) {
+      console.error('Failed to load products', e);
+      setProdError('Could not fetch products from server.');
+    } finally {
+      setProdLoading(false);
+    }
+  }, []);
+
+  // Load products on mount
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  // Refetch whenever switching to the All Products tab
+  useEffect(() => {
+    if (activeTab === 'all') {
+      loadProducts();
+    }
+  }, [activeTab, loadProducts]);
+
   // Ensure categories are loaded when switching to the Create tab
   useEffect(() => {
     const loadForCreate = async () => {
@@ -87,11 +117,7 @@ const ProductsPage = () => {
     [categories, products]
   );
 
-  const handleCreate = (data: NewProduct) => {
-    const id = Date.now().toString();
-    setProducts((prev) => [...prev, { id, ...data }]);
-    setActiveTab('all');
-  };
+  
 
   // Category modal state and handlers
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
@@ -209,10 +235,21 @@ const ProductsPage = () => {
       )}
 
       {activeTab === 'all' && (
-        <AllProducts
-          products={products}
-          onDelete={(id) => setProducts((prev) => prev.filter((p) => p.id !== id))}
-        />
+        prodLoading ? (
+          <div className="bg-white shadow sm:rounded-lg px-4 py-5 sm:p-6 text-sm text-gray-500">Loading products…</div>
+        ) : (
+          <>
+            {prodError && (
+              <div className="rounded-md bg-yellow-50 p-4 border border-yellow-200 mb-4">
+                <p className="text-sm text-yellow-800">{prodError}</p>
+              </div>
+            )}
+            <AllProducts
+              products={products}
+              onDelete={(id) => setProducts((prev) => prev.filter((p) => p.id !== id))}
+            />
+          </>
+        )
       )}
       {activeTab === 'categories' && (
         catLoading ? (
@@ -231,7 +268,6 @@ const ProductsPage = () => {
       )}
       {activeTab === 'create' && (
         <CreateProductForm
-          onCreate={handleCreate}
           categories={categories.filter((c) => c.active)}
           colorOptions={colorOptions}
           sizeOptions={sizeOptions}

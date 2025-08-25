@@ -1,0 +1,104 @@
+import axios from 'axios';
+import { getAuthHeader } from '@/helper/helper';
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+export interface ProductVariantDTO {
+  color: string;
+  size: string;
+  price: number;
+  stock: number;
+  sku?: string;
+  discountedPrice?: number;
+}
+
+export interface ProductDTO {
+  _id: string;
+  name: string;
+  slug?: string;
+  category: string;
+  price: number;
+  discountedPrice?: number;
+  stock: number;
+  status: 'published' | 'draft' | 'out_of_stock';
+  thumbnailUrl?: string;
+  bannerUrls?: string[];
+  productType?: 'single' | 'variant';
+  variants?: ProductVariantDTO[];
+}
+
+export interface ProductUI {
+  id: string;
+  name: string;
+  slug?: string;
+  category: string;
+  price: number;
+  discountedPrice?: number;
+  stock: number;
+  status: 'published' | 'draft' | 'out_of_stock';
+  thumbnailUrl?: string;
+  bannerUrls?: string[];
+  productType?: 'single' | 'variant';
+  variants?: ProductVariantDTO[];
+}
+
+function mapToUI(dto: ProductDTO): ProductUI {
+  const absolutize = (u?: string) => {
+    if (!u) return u;
+    if (/^https?:\/\//i.test(u)) return u;
+    // ensure API_BASE_URL present and single slash join
+    const base = (API_BASE_URL || '').replace(/\/$/, '');
+    const path = u.startsWith('/') ? u : `/${u}`;
+    return `${base}${path}`;
+  };
+  const absBanners = (dto.bannerUrls ?? []).map((u) => absolutize(u)!) as string[];
+  return {
+    id: dto._id,
+    name: dto.name,
+    slug: dto.slug,
+    category: dto.category,
+    price: dto.price,
+    discountedPrice: dto.discountedPrice,
+    stock: dto.stock,
+    status: dto.status,
+    thumbnailUrl: absolutize(dto.thumbnailUrl),
+    bannerUrls: absBanners,
+    productType: dto.productType,
+    variants: dto.variants ?? [],
+  };
+}
+
+export const productService = {
+  async listProducts(): Promise<ProductUI[]> {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/products`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      const data = res.data?.data ?? res.data ?? [];
+      if (Array.isArray(data)) {
+        return (data as ProductDTO[]).map(mapToUI);
+      }
+      return [];
+    } catch (err) {
+      console.error('Error fetching products:', err);
+      throw err;
+    }
+  },
+  async createProduct(formData: FormData): Promise<ProductUI> {
+    console.log("formData", formData);
+    
+    const res = await axios.post(`${API_BASE_URL}/products`, formData, {
+      headers: {
+        ...getAuthHeader(),
+        // Let axios set the correct multipart boundary automatically
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    const data = res.data?.data ?? res.data;
+    if (!data || typeof data !== 'object') throw new Error('Unexpected createProduct response');
+    return mapToUI(data as ProductDTO);
+  },
+};

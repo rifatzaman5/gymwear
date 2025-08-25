@@ -4,18 +4,18 @@ import Image from "next/image";
 import type { Product } from "./AllProducts";
 import type { Category } from "./CategoriesTab";
 import { slugify, buildVariantCombos, syncVariants, validateProduct, type Variant, type ProductFormLike } from "../services/productCreateService";
+import { productService } from "../services/productService";
 
 export type NewProduct = Omit<Product, "id">;
 
 interface CreateProductFormProps {
-  onCreate: (product: NewProduct) => void;
   categories: Category[];
   colorOptions: string[];
   sizeOptions: string[];
   onManageAttributes?: () => void;
 }
 
-export default function CreateProductForm({ onCreate, categories, colorOptions, sizeOptions, onManageAttributes }: CreateProductFormProps) {
+export default function CreateProductForm({ categories, colorOptions, sizeOptions, onManageAttributes }: CreateProductFormProps) {
 
   const [form, setForm] = useState<NewProduct>({
     name: "",
@@ -30,6 +30,8 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [thumbName, setThumbName] = useState<string>("");
+  const [thumbFile, setThumbFile] = useState<File | null>(null);
+  const [bannerFiles, setBannerFiles] = useState<File[]>([]);
 
   // Variant builder UI state
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
@@ -40,6 +42,16 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const dropZoneThumbRef = useRef<HTMLDivElement>(null);
   const dropZoneBannersRef = useRef<HTMLDivElement>(null);
+
+  // Per-color media state for variant products
+  interface ColorMediaData {
+    thumbnailUrl?: string;
+    bannerUrls: string[];
+    thumbName?: string;
+  }
+  const [colorMedia, setColorMedia] = useState<Record<string, ColorMediaData>>({});
+  const colorThumbRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const colorBannerRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const slug = useMemo(() => slugify(form.name), [form.name]);
 
@@ -71,7 +83,21 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
   const statusId = useId();
 
   const validate = () => {
-    const e = validateProduct(form as unknown as ProductFormLike, isVariant, selectedColors, selectedSizes);
+    // Patch in a representative thumbnail/banners for validation in variant mode
+    let patched = form as unknown as ProductFormLike;
+    if (isVariant) {
+      const firstColorWithThumb = selectedColors.find((c) => colorMedia[c]?.thumbnailUrl);
+      const repThumb = firstColorWithThumb ? colorMedia[firstColorWithThumb!].thumbnailUrl : undefined;
+      const firstColorWithBanners = selectedColors.find((c) => (colorMedia[c]?.bannerUrls?.length || 0) > 0);
+      const repBanners = firstColorWithBanners ? colorMedia[firstColorWithBanners!].bannerUrls : undefined;
+      patched = {
+        ...form,
+        // In variant mode, validate using per-color media only
+        thumbnailUrl: repThumb,
+        bannerUrls: repBanners,
+      } as unknown as ProductFormLike;
+    }
+    const e = validateProduct(patched as unknown as ProductFormLike, isVariant, selectedColors, selectedSizes);
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -82,7 +108,7 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
     const payload = isVariant && form.variants
@@ -94,20 +120,79 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
           price: form.variants[0]?.price ?? 0,
         }
       : { ...form, slug };
-    onCreate(payload);
 
-    // Revoke blob URLs to avoid memory leaks
-    safeRevoke(form.thumbnailUrl as string);
-    (form.bannerUrls || []).forEach((u) => safeRevoke(u as string));
+    if (!isVariant) {
+      try {
+        const fd = new FormData();
+        fd.append("name", payload.name);
+        fd.append("slug", payload.slug || "");
+        fd.append("category", payload.category);
+        fd.append("price", String(payload.price ?? 0));
+        if (payload.discountedPrice !== undefined && payload.discountedPrice !== null) {
+          fd.append("discountedPrice", String(payload.discountedPrice));
+        }
+        fd.append("stock", String(payload.stock ?? 0));
+        fd.append("status", payload.status);
+        fd.append("productType", payload.productType || "single");
+        // Files
+        if (thumbFile) fd.append("thumbnail", thumbFile);
+        bannerFiles.forEach((f) => fd.append("banners", f));
 
-    // Reset form
-    setForm({ name: "", category: "", price: 0, stock: 0, status: "draft", thumbnailUrl: "", bannerUrls: [], productType: "single", variants: [] });
-    setThumbName("");
-    setErrors({});
-    setSelectedColors([]);
-    setSelectedSizes([]);
-    if (thumbInputRef.current) thumbInputRef.current.value = "";
-    if (bannerInputRef.current) bannerInputRef.current.value = "";
+        await productService.createProduct(fd);
+      } catch (err) {
+        console.error("Failed to create product", err);
+        alert("Failed to create product. Please try again.");
+        return;
+      }
+    } else {
+      // For variant products, submit to backend
+      try {
+        const fd = new FormData();
+        fd.append("name", payload.name);
+        fd.append("slug", payload.slug || "");
+        fd.append("category", payload.category);
+        fd.append("price", String(payload.price ?? 0));
+        if (payload.discountedPrice !== undefined && payload.discountedPrice !== null) {
+          fd.append("discountedPrice", String(payload.discountedPrice));
+        }
+        fd.append("stock", String(payload.stock ?? 0));
+        fd.append("status", payload.status);
+        fd.append("productType", "variant");
+        
+        // Send variants as JSON string
+        fd.append("variants", JSON.stringify(payload.variants || []));
+        
+        // Add colorMedia if available
+        if (Object.keys(colorMedia).length > 0) {
+          fd.append("colorMedia", JSON.stringify(colorMedia));
+        }
+
+        await productService.createProduct(fd);
+      } catch (err) {
+        console.error("Failed to create variant product", err);
+        alert("Failed to create variant product. Please try again.");
+        return;
+      }
+      
+      // After successful creation, reset form
+      safeRevoke(form.thumbnailUrl as string);
+      (form.bannerUrls || []).forEach((u) => safeRevoke(u as string));
+      Object.keys(colorMedia).forEach((c) => {
+        const m = colorMedia[c];
+        if (m?.thumbnailUrl) safeRevoke(m.thumbnailUrl);
+        (m?.bannerUrls || []).forEach((u) => safeRevoke(u));
+      });
+      setForm({ name: "", category: "", price: 0, stock: 0, status: "draft", thumbnailUrl: "", bannerUrls: [], productType: "single", variants: [] });
+      setThumbName("");
+      setErrors({});
+      setSelectedColors([]);
+      setSelectedSizes([]);
+      setColorMedia({});
+      if (thumbInputRef.current) thumbInputRef.current.value = "";
+      if (bannerInputRef.current) bannerInputRef.current.value = "";
+      setThumbFile(null);
+      setBannerFiles([]);
+    }
   };
 
   const setField = <K extends keyof NewProduct>(key: K, value: NewProduct[K]) => {
@@ -126,6 +211,7 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
     setThumbName(file.name);
     setField("thumbnailUrl", url as unknown as NewProduct["thumbnailUrl"]);
     setErrors((p) => ({ ...p, thumbnail: "" }));
+    setThumbFile(file);
   };
 
   const handleBannerFiles = (files: FileList | File[]) => {
@@ -137,10 +223,78 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
     const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
     const urls = toAdd.map((f) => URL.createObjectURL(f));
     setField("bannerUrls", [...existing, ...urls] as unknown as NewProduct["bannerUrls"]);
+    setBannerFiles((prev) => [...prev, ...toAdd]);
     if (existing.length + incoming.length > 5) {
       setErrors((prev) => ({ ...prev, banners: "You can upload up to 5 banner images" }));
     }
   };
+
+  // Helpers for per-color media
+  const handleColorThumbFiles = (color: string, files: FileList | File[]) => {
+    const file = Array.from(files)[0];
+    if (!file) return;
+    setColorMedia((prev) => {
+      const prevUrl = prev[color]?.thumbnailUrl;
+      if (prevUrl && prevUrl.startsWith("blob:")) {
+        try { URL.revokeObjectURL(prevUrl); } catch {}
+      }
+      const url = URL.createObjectURL(file);
+      return {
+        ...prev,
+        [color]: {
+          thumbnailUrl: url,
+          bannerUrls: prev[color]?.bannerUrls || [],
+          thumbName: file.name,
+        },
+      };
+    });
+  };
+
+  const handleColorBannerFiles = (color: string, files: FileList | File[]) => {
+    const incoming = Array.from(files);
+    if (!incoming.length) return;
+    setColorMedia((prev) => {
+      const curr = prev[color] || { bannerUrls: [] } as ColorMediaData;
+      const existing = curr.bannerUrls || [];
+      const spaceLeft = 5 - existing.length;
+      const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
+      const urls = toAdd.map((f) => URL.createObjectURL(f));
+      const nextBanners = [...existing, ...urls];
+      return { ...prev, [color]: { ...curr, bannerUrls: nextBanners } };
+    });
+  };
+
+  const clearColorMedia = (color: string) => {
+    setColorMedia((prev) => {
+      const curr = prev[color];
+      if (curr?.thumbnailUrl) safeRevoke(curr.thumbnailUrl);
+      (curr?.bannerUrls || []).forEach((u) => safeRevoke(u));
+      const next = { ...prev };
+      next[color] = { bannerUrls: [] };
+      return next;
+    });
+    if (colorThumbRefs.current[color]) colorThumbRefs.current[color]!.value = "";
+    if (colorBannerRefs.current[color]) colorBannerRefs.current[color]!.value = "";
+  };
+
+  // Cleanup color media when colors are deselected
+  useEffect(() => {
+    setColorMedia((prev) => {
+      const next: Record<string, ColorMediaData> = {};
+      selectedColors.forEach((c) => {
+        next[c] = prev[c] || { bannerUrls: [] };
+      });
+      // revoke for removed colors
+      Object.keys(prev).forEach((c) => {
+        if (!selectedColors.includes(c)) {
+          const m = prev[c];
+          if (m?.thumbnailUrl) safeRevoke(m.thumbnailUrl);
+          (m?.bannerUrls || []).forEach((u) => safeRevoke(u));
+        }
+      });
+      return next;
+    });
+  }, [selectedColors]);
 
   return (
     <div className="bg-white shadow-sm ring-1 ring-gray-200/60 rounded-2xl overflow-hidden">
@@ -453,159 +607,324 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
               )}
             </div>
 
-            <div className="rounded-2xl border border-gray-200 p-5 bg-white">
-              <h4 className="text-sm font-medium text-gray-900">Media</h4>
+            {!isVariant ? (
+              <div className="rounded-2xl border border-gray-200 p-5 bg-white">
+                <h4 className="text-sm font-medium text-gray-900">Media</h4>
 
-              {/* Thumbnail */}
-              <div className="mt-4 grid grid-cols-1 md:grid-cols-[auto,1fr] gap-4 items-start">
-                <div className="flex flex-col items-center gap-2">
-                  {form.thumbnailUrl ? (
-                    <Image
-                      src={form.thumbnailUrl}
-                      alt="Thumbnail preview"
-                      className="h-24 w-24 rounded-xl object-cover border"
-                      width={96}
-                      height={96}
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="h-24 w-24 rounded-xl border bg-gray-50 flex items-center justify-center text-xs text-gray-400">No image</div>
-                  )}
-                  {form.thumbnailUrl && (
-                    <button
-                      type="button"
-                      className="inline-flex items-center rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
-                      onClick={() => {
-                        safeRevoke(form.thumbnailUrl as string);
-                        if (thumbInputRef.current) thumbInputRef.current.value = "";
-                        setThumbName("");
-                        setField("thumbnailUrl", "" as unknown as NewProduct["thumbnailUrl"]);
+                {/* Thumbnail */}
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-[auto,1fr] gap-4 items-start">
+                  <div className="flex flex-col items-center gap-2">
+                    {form.thumbnailUrl ? (
+                      <Image
+                        src={form.thumbnailUrl}
+                        alt="Thumbnail preview"
+                        className="h-24 w-24 rounded-xl object-cover border"
+                        width={96}
+                        height={96}
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="h-24 w-24 rounded-xl border bg-gray-50 flex items-center justify-center text-xs text-gray-400">No image</div>
+                    )}
+                    {form.thumbnailUrl && (
+                      <button
+                        type="button"
+                        className="inline-flex items-center rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
+                        onClick={() => {
+                          safeRevoke(form.thumbnailUrl as string);
+                          if (thumbInputRef.current) thumbInputRef.current.value = "";
+                          setThumbName("");
+                          setField("thumbnailUrl", "" as unknown as NewProduct["thumbnailUrl"]);
+                          setThumbFile(null);
+                        }}
+                      >Remove</button>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Thumbnail (1 image) <span className="text-red-500">*</span></label>
+                    <p className="text-xs text-gray-500 mt-1">Recommended square image, e.g., 600×600px. Drag & drop or click to upload.</p>
+
+                    {/* Drop zone */}
+                    <div
+                      ref={dropZoneThumbRef}
+                      onDragEnter={(e) => { preventDefaults(e); highlight(dropZoneThumbRef.current, true); }}
+                      onDragOver={preventDefaults}
+                      onDragLeave={(e) => { preventDefaults(e); highlight(dropZoneThumbRef.current, false); }}
+                      onDrop={(e) => {
+                        preventDefaults(e);
+                        highlight(dropZoneThumbRef.current, false);
+                        handleThumbFiles(e.dataTransfer.files);
                       }}
-                    >Remove</button>
-                  )}
+                      className={`mt-2 flex items-center justify-between gap-3 rounded-xl border ${errors.thumbnail ? "border-red-300" : "border-dashed border-gray-300"} bg-white p-3`}
+                    >
+                      <input
+                        ref={thumbInputRef}
+                        id="thumbInput"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleThumbFiles([file]);
+                        }}
+                      />
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+                          onClick={() => thumbInputRef.current?.click()}
+                        >{form.thumbnailUrl ? "Replace thumbnail" : "Upload thumbnail"}</button>
+                        <span className="text-xs text-gray-500">{thumbName || (!form.thumbnailUrl ? "No file selected" : "1 file selected")}</span>
+                      </div>
+                      <span className="text-[11px] text-gray-400">PNG, JPG up to ~5MB</span>
+                    </div>
+                    {errors.thumbnail && <p className="mt-1 text-xs text-red-600">{errors.thumbnail}</p>}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Thumbnail (1 image) <span className="text-red-500">*</span></label>
-                  <p className="text-xs text-gray-500 mt-1">Recommended square image, e.g., 600×600px. Drag & drop or click to upload.</p>
 
-                  {/* Drop zone */}
+                {/* Banners */}
+                <div className="mt-6">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-sm font-medium text-gray-700">Banner Images</label>
+                    <span className="text-xs text-gray-500">{(form.bannerUrls?.length || 0)}/5 selected</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Upload up to 5 images. Ideal aspect 16:9. Drag & drop or click to add.</p>
+
                   <div
-                    ref={dropZoneThumbRef}
-                    onDragEnter={(e) => { preventDefaults(e); highlight(dropZoneThumbRef.current, true); }}
+                    ref={dropZoneBannersRef}
+                    onDragEnter={(e) => { preventDefaults(e); highlight(dropZoneBannersRef.current, true); }}
                     onDragOver={preventDefaults}
-                    onDragLeave={(e) => { preventDefaults(e); highlight(dropZoneThumbRef.current, false); }}
+                    onDragLeave={(e) => { preventDefaults(e); highlight(dropZoneBannersRef.current, false); }}
                     onDrop={(e) => {
                       preventDefaults(e);
-                      highlight(dropZoneThumbRef.current, false);
-                      handleThumbFiles(e.dataTransfer.files);
+                      highlight(dropZoneBannersRef.current, false);
+                      handleBannerFiles(e.dataTransfer.files);
                     }}
-                    className={`mt-2 flex items-center justify-between gap-3 rounded-xl border ${errors.thumbnail ? "border-red-300" : "border-dashed border-gray-300"} bg-white p-3`}
+                    className={`mt-2 rounded-xl border ${errors.banners ? "border-red-300" : "border-dashed border-gray-300"} p-3`}
                   >
                     <input
-                      ref={thumbInputRef}
-                      id="thumbInput"
+                      ref={bannerInputRef}
+                      id="bannerInput"
                       type="file"
                       accept="image/*"
+                      multiple
                       className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleThumbFiles([file]);
-                      }}
+                      onChange={(e) => handleBannerFiles(e.target.files || [])}
                     />
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
-                        onClick={() => thumbInputRef.current?.click()}
-                      >{form.thumbnailUrl ? "Replace thumbnail" : "Upload thumbnail"}</button>
-                      <span className="text-xs text-gray-500">{thumbName || (!form.thumbnailUrl ? "No file selected" : "1 file selected")}</span>
+                        onClick={() => bannerInputRef.current?.click()}
+                      >Add images</button>
+                      {form.bannerUrls && form.bannerUrls.length > 0 && (
+                        <button
+                          type="button"
+                          className="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          onClick={() => {
+                            (form.bannerUrls || []).forEach((u) => safeRevoke(u as string));
+                            setField("bannerUrls", [] as unknown as NewProduct["bannerUrls"]);
+                            if (bannerInputRef.current) bannerInputRef.current.value = "";
+                            setBannerFiles([]);
+                          }}
+                        >Clear all</button>
+                      )}
                     </div>
-                    <span className="text-[11px] text-gray-400">PNG, JPG up to ~5MB</span>
                   </div>
-                  {errors.thumbnail && <p className="mt-1 text-xs text-red-600">{errors.thumbnail}</p>}
-                </div>
-              </div>
+                  {errors.banners && <p className="mt-1 text-xs text-red-600">{errors.banners}</p>}
 
-              {/* Banners */}
-              <div className="mt-6">
-                <div className="flex items-center justify-between">
-                  <label className="block text-sm font-medium text-gray-700">Banner Images</label>
-                  <span className="text-xs text-gray-500">{(form.bannerUrls?.length || 0)}/5 selected</span>
-                </div>
-                <p className="text-xs text-gray-500 mt-1">Upload up to 5 images. Ideal aspect 16:9. Drag & drop or click to add.</p>
-
-                <div
-                  ref={dropZoneBannersRef}
-                  onDragEnter={(e) => { preventDefaults(e); highlight(dropZoneBannersRef.current, true); }}
-                  onDragOver={preventDefaults}
-                  onDragLeave={(e) => { preventDefaults(e); highlight(dropZoneBannersRef.current, false); }}
-                  onDrop={(e) => {
-                    preventDefaults(e);
-                    highlight(dropZoneBannersRef.current, false);
-                    handleBannerFiles(e.dataTransfer.files);
-                  }}
-                  className={`mt-2 rounded-xl border ${errors.banners ? "border-red-300" : "border-dashed border-gray-300"} p-3`}
-                >
-                  <input
-                    ref={bannerInputRef}
-                    id="bannerInput"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => handleBannerFiles(e.target.files || [])}
-                  />
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
-                      onClick={() => bannerInputRef.current?.click()}
-                    >Add images</button>
-                    {form.bannerUrls && form.bannerUrls.length > 0 && (
-                      <button
-                        type="button"
-                        className="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200"
-                        onClick={() => {
-                          (form.bannerUrls || []).forEach((u) => safeRevoke(u as string));
-                          setField("bannerUrls", [] as unknown as NewProduct["bannerUrls"]);
-                          if (bannerInputRef.current) bannerInputRef.current.value = "";
-                        }}
-                      >Clear all</button>
-                    )}
-                  </div>
-                </div>
-                {errors.banners && <p className="mt-1 text-xs text-red-600">{errors.banners}</p>}
-
-                {form.bannerUrls && form.bannerUrls.length > 0 && (
-                  <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-                    {form.bannerUrls.map((url, idx) => (
-                      <div key={idx} className="group relative">
-                        <Image
-                          src={url}
-                          alt={`Banner ${idx + 1}`}
-                          className="h-24 w-full object-cover rounded-xl border"
-                          width={240}
-                          height={96}
-                          unoptimized
-                        />
-                        <div className="absolute inset-0 hidden group-hover:flex items-start justify-end p-1">
-                          <button
-                            type="button"
-                            className="bg-white/90 hover:bg-white text-xs px-2 py-1 rounded-lg border border-gray-200 shadow-sm"
-                            onClick={() => {
-                              const next = [...(form.bannerUrls || [])];
-                              const [removed] = next.splice(idx, 1);
-                              safeRevoke(removed as string);
-                              setField("bannerUrls", next as unknown as NewProduct["bannerUrls"]);
-                            }}
-                          >Remove</button>
+                  {form.bannerUrls && form.bannerUrls.length > 0 && (
+                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                      {form.bannerUrls.map((url, idx) => (
+                        <div key={idx} className="group relative">
+                          <Image
+                            src={url}
+                            alt={`Banner ${idx + 1}`}
+                            className="h-24 w-full object-cover rounded-xl border"
+                            width={240}
+                            height={96}
+                            unoptimized
+                          />
+                          <div className="absolute inset-0 hidden group-hover:flex items-start justify-end p-1">
+                            <button
+                              type="button"
+                              className="bg-white/90 hover:bg-white text-xs px-2 py-1 rounded-lg border border-gray-200 shadow-sm"
+                              onClick={() => {
+                                const next = [...(form.bannerUrls || [])];
+                                const [removed] = next.splice(idx, 1);
+                                safeRevoke(removed as string);
+                                setField("bannerUrls", next as unknown as NewProduct["bannerUrls"]);
+                                setBannerFiles((prev) => prev.filter((_, i) => i !== idx));
+                              }}
+                            >Remove</button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-2xl border border-gray-200 p-5 bg-white">
+                <h4 className="text-sm font-medium text-gray-900">Media by Color</h4>
+                <p className="text-xs text-gray-500 mt-1">Upload images for each selected color.</p>
+                {errors.thumbnail && (
+                  <p className="mt-2 text-xs text-red-600">{errors.thumbnail} — add a thumbnail to at least one color.</p>
+                )}
+                <div className="mt-4 space-y-6">
+                  {selectedColors.length === 0 ? (
+                    <p className="text-xs text-gray-500">Select at least one color above to add media.</p>
+                  ) : (
+                    selectedColors.map((color) => {
+                      const cm = colorMedia[color] || { bannerUrls: [] };
+                      const thumbUrl = cm.thumbnailUrl;
+                      const banners = cm.bannerUrls || [];
+                      return (
+                        <div key={color} className="rounded-xl border border-gray-200 p-4">
+                          <div className="flex items-center justify-between">
+                            <h5 className="text-sm font-medium text-gray-900">Media — {color}</h5>
+                            {(thumbUrl || banners.length > 0) && (
+                              <button
+                                type="button"
+                                className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                onClick={() => clearColorMedia(color)}
+                              >Clear all</button>
+                            )}
+                          </div>
+
+                          {/* Thumbnail */}
+                          <div className="mt-3 grid grid-cols-1 md:grid-cols-[auto,1fr] gap-4 items-start">
+                            <div className="flex flex-col items-center gap-2">
+                              {thumbUrl ? (
+                                <Image
+                                  src={thumbUrl}
+                                  alt={`${color} thumbnail`}
+                                  className="h-24 w-24 rounded-xl object-cover border"
+                                  width={96}
+                                  height={96}
+                                  unoptimized
+                                />
+                              ) : (
+                                <div className="h-24 w-24 rounded-xl border bg-gray-50 flex items-center justify-center text-xs text-gray-400">No image</div>
+                              )}
+                              {thumbUrl && (
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
+                                  onClick={() => {
+                                    if (thumbUrl) safeRevoke(thumbUrl);
+                                    setColorMedia((prev) => ({
+                                      ...prev,
+                                      [color]: { ...prev[color], thumbnailUrl: undefined, thumbName: undefined, bannerUrls: prev[color]?.bannerUrls || [] },
+                                    }));
+                                    if (colorThumbRefs.current[color]) colorThumbRefs.current[color]!.value = "";
+                                  }}
+                                >Remove</button>
+                              )}
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700">Thumbnail (1 image)</label>
+                              <p className="text-xs text-gray-500 mt-1">Recommended square image, e.g., 600×600px.</p>
+                              <div className={`mt-2 flex items-center justify-between gap-3 rounded-xl border border-dashed border-gray-300 bg-white p-3`}>
+                                <input
+                                  ref={(el) => { colorThumbRefs.current[color] = el; }}
+                                  id={`thumbInput-${color}`}
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) handleColorThumbFiles(color, [file]);
+                                  }}
+                                />
+                                <div className="flex items-center gap-3">
+                                  <button
+                                    type="button"
+                                    className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+                                    onClick={() => colorThumbRefs.current[color]?.click()}
+                                  >{thumbUrl ? "Replace thumbnail" : "Upload thumbnail"}</button>
+                                  <span className="text-xs text-gray-500">{cm.thumbName || (!thumbUrl ? "No file selected" : "1 file selected")}</span>
+                                </div>
+                                <span className="text-[11px] text-gray-400">PNG, JPG up to ~5MB</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Banners */}
+                          <div className="mt-5">
+                            <div className="flex items-center justify-between">
+                              <label className="block text-sm font-medium text-gray-700">Banner Images</label>
+                              <span className="text-xs text-gray-500">{banners.length}/5 selected</span>
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1">Upload up to 5 images. Ideal aspect 16:9.</p>
+                            <div className={`mt-2 rounded-xl border border-dashed border-gray-300 p-3`}>
+                              <input
+                                ref={(el) => { colorBannerRefs.current[color] = el; }}
+                                id={`bannerInput-${color}`}
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                className="hidden"
+                                onChange={(e) => handleColorBannerFiles(color, e.target.files || [])}
+                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+                                  onClick={() => colorBannerRefs.current[color]?.click()}
+                                >Add images</button>
+                                {banners.length > 0 && (
+                                  <button
+                                    type="button"
+                                    className="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                    onClick={() => {
+                                      banners.forEach((u) => safeRevoke(u));
+                                      setColorMedia((prev) => ({ ...prev, [color]: { ...prev[color], bannerUrls: [] } }));
+                                      if (colorBannerRefs.current[color]) colorBannerRefs.current[color]!.value = "";
+                                    }}
+                                  >Clear all</button>
+                                )}
+                              </div>
+                            </div>
+
+                            {banners.length > 0 && (
+                              <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                                {banners.map((url, idx) => (
+                                  <div key={idx} className="group relative">
+                                    <Image
+                                      src={url}
+                                      alt={`${color} banner ${idx + 1}`}
+                                      className="h-24 w-full object-cover rounded-xl border"
+                                      width={240}
+                                      height={96}
+                                      unoptimized
+                                    />
+                                    <div className="absolute inset-0 hidden group-hover:flex items-start justify-end p-1">
+                                      <button
+                                        type="button"
+                                        className="bg-white/90 hover:bg-white text-xs px-2 py-1 rounded-lg border border-gray-200 shadow-sm"
+                                        onClick={() => {
+                                          setColorMedia((prev) => {
+                                            const next = [...(prev[color]?.bannerUrls || [])];
+                                            const [removed] = next.splice(idx, 1);
+                                            if (removed) safeRevoke(removed);
+                                            return { ...prev, [color]: { ...prev[color], bannerUrls: next } };
+                                          });
+                                        }}
+                                      >Remove</button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
 
@@ -625,6 +944,7 @@ export default function CreateProductForm({ onCreate, categories, colorOptions, 
               setErrors({});
               setSelectedColors([]);
               setSelectedSizes([]);
+              setColorMedia({});
               setForm({ name: "", category: "", price: 0, stock: 0, status: form.status, thumbnailUrl: "", bannerUrls: [], productType: "single", variants: [] });
             }}
             className="inline-flex items-center rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-100"
