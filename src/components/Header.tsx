@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -10,6 +10,7 @@ import { getCurrentUser, removeToken } from "@/helper/helper";
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => !!getCurrentUser());
   const pathname = usePathname();
   const router = useRouter();
 
@@ -19,11 +20,25 @@ const Header = () => {
   const handleLogout = () => {
     try {
       removeToken();
+      setIsLoggedIn(false);
     } finally {
       closeMobileMenu();
       router.replace("/");
+      // Ensure components re-render to reflect auth change
+      router.refresh();
     }
   };
+
+  // Keep auth state in sync across tabs and navigations
+  useEffect(() => {
+    const update = () => setIsLoggedIn(!!getCurrentUser());
+    window.addEventListener("focus", update);
+    window.addEventListener("storage", update);
+    return () => {
+      window.removeEventListener("focus", update);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
 
   // Only routes that exist
   const routes = {
@@ -111,7 +126,7 @@ const Header = () => {
             </span>
           </Link>
 
-          {getCurrentUser() ? (
+          {isLoggedIn ? (
             <>
               <Link
                 href={routes.userDetails}
@@ -186,7 +201,7 @@ const Header = () => {
           </ul>
 
           <div className="mt-6 pt-6 border-t border-gray-700">
-            {getCurrentUser() ? (
+            {isLoggedIn ? (
               <>
                 <Link
                   href={routes.userDetails}

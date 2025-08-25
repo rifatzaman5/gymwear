@@ -17,6 +17,12 @@ import {
   Order 
 } from "./service/userDetailService";
 
+// Accept backend-specific fields when hydrating from API
+type BackendUserPayload = Partial<UserProfile> & {
+  _id?: string;
+  avatarUrl?: string | null;
+};
+
 const UserProfilePage: React.FC = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"profile" | "orders">("profile");
@@ -56,9 +62,10 @@ const UserProfilePage: React.FC = () => {
       const resp = await getUserDetailForProfile();
       // Handle both { data: UserProfile } and direct UserProfile responses
       const payload = (resp && typeof resp === 'object' && 'data' in resp) 
-        ? resp.data as Partial<UserProfile>
-        : resp as Partial<UserProfile> | undefined;
+        ? (resp as { data: Partial<UserProfile> }).data
+        : (resp as Partial<UserProfile> | undefined);
       if (!payload) return;
+      const pl: BackendUserPayload = payload as BackendUserPayload;
 
       setUserProfile(prev => {
         const base: UserProfile =
@@ -80,19 +87,19 @@ const UserProfilePage: React.FC = () => {
 
         return {
           ...base,
-          ...payload,
-          id: payload.id ?? base.id,
-          email: payload.email ?? base.email,
-          firstName: payload.firstName ?? base.firstName,
-          lastName: payload.lastName ?? base.lastName,
-          phone: payload.phone ?? base.phone,
-          gender: (payload.gender as UserProfile["gender"]) ?? base.gender,
-          dateOfBirth: toDateInput(payload.dateOfBirth ?? base.dateOfBirth),
-          profileImage: payload.profileImage ?? base.profileImage,
-          joinedDate: payload.joinedDate ?? base.joinedDate,
-          totalOrders: payload.totalOrders ?? base.totalOrders,
-          totalSpent: payload.totalSpent ?? base.totalSpent,
-          loyaltyPoints: payload.loyaltyPoints ?? base.loyaltyPoints,
+          ...pl,
+          id: pl._id ?? pl.id ?? base.id,
+          email: pl.email ?? base.email,
+          firstName: pl.firstName ?? base.firstName,
+          lastName: pl.lastName ?? base.lastName,
+          phone: pl.phone ?? base.phone,
+          gender: (pl.gender as UserProfile["gender"]) ?? base.gender,
+          dateOfBirth: toDateInput(pl.dateOfBirth ?? base.dateOfBirth),
+          profileImage: pl.avatarUrl ?? pl.profileImage ?? base.profileImage,
+          joinedDate: pl.joinedDate ?? base.joinedDate,
+          totalOrders: pl.totalOrders ?? base.totalOrders,
+          totalSpent: pl.totalSpent ?? base.totalSpent,
+          loyaltyPoints: pl.loyaltyPoints ?? base.loyaltyPoints,
         };
       });
     } catch (error) {
