@@ -3,14 +3,32 @@ import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 
+export interface ProductVariant {
+  color: string;
+  size: string;
+  price: number;
+  stock: number;
+  sku?: string;
+  discountedPrice?: number;
+}
+
 export interface Product {
   id: string;
   name: string;
+  slug?: string;
   category: string;
   price: number;
+  discountedPrice?: number;
   stock: number;
   status: "published" | "draft" | "out_of_stock";
-  image: string;
+  // Deprecated: kept for backward compatibility
+  image?: string;
+  // New fields
+  thumbnailUrl?: string;
+  bannerUrls?: string[];
+  // Variants (optional)
+  productType?: "single" | "variant";
+  variants?: ProductVariant[];
 }
 
 interface AllProductsProps {
@@ -129,12 +147,18 @@ export default function AllProducts({ products, onEdit, onDelete }: AllProductsP
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
                             <div className="flex-shrink-0 h-10 w-10">
-                              <Image className="h-10 w-10 rounded-md"
-                               src={product.image}
-                                alt={product.name}
-                                 width={40}
-                                  height={40}
-                                   />
+                              {(() => {
+                                const displayImage = product.thumbnailUrl || product.bannerUrls?.[0] || product.image || "/images/logo.png";
+                                return (
+                                  <Image
+                                    className="h-10 w-10 rounded-md object-cover"
+                                    src={displayImage}
+                                    alt={product.name}
+                                    width={40}
+                                    height={40}
+                                  />
+                                );
+                              })()}
                             </div>
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">{product.name}</div>

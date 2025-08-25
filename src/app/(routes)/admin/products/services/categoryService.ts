@@ -1,0 +1,125 @@
+import axios from 'axios';
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+import { getAuthHeader } from "@/helper/helper";
+
+export interface CategoryDTO {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  active: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CategoryInput {
+  name: string;
+  slug: string;
+  description?: string;
+  active: boolean;
+}
+
+// Map backend category to frontend shape used in UI
+function mapCategory(dto: CategoryDTO) {
+  return {
+    id: dto._id,
+    name: dto.name,
+    slug: dto.slug,
+    description: dto.description ?? '',
+    active: dto.active,
+    createdAt: dto.createdAt,
+    updatedAt: dto.updatedAt,
+  };
+}
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function isCategoryDTO(v: unknown): v is CategoryDTO {
+  if (!isObject(v)) return false;
+  return typeof v._id === 'string' && typeof v.name === 'string' && typeof v.slug === 'string' && typeof v.active === 'boolean';
+}
+
+export const categoryService = {
+  // Fetch all categories
+  async listCategories(): Promise<Array<ReturnType<typeof mapCategory>>> {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/categories`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      const data = res.data?.data ?? res.data ?? [];
+      // If backend returns array of DTOs
+      if (Array.isArray(data)) {
+        return (data as unknown[])
+          .filter((v) => isCategoryDTO(v))
+          .map((c) => mapCategory(c as CategoryDTO));
+      }
+      return [];
+    } catch (err) {
+      console.error('Error fetching categories:', err);
+      throw err;
+    }
+  },
+
+  // Create a new category
+  async createCategory(payload: CategoryInput): Promise<ReturnType<typeof mapCategory>> {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/categories`, payload, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      const created = res.data?.data ?? res.data;
+      if (isCategoryDTO(created)) return mapCategory(created);
+      throw new Error('Unexpected createCategory response shape');
+    } catch (err) {
+      console.error('Error creating category:', err);
+      throw err;
+    }
+  },
+
+  // Update an existing category
+  async updateCategory(id: string, payload: Partial<CategoryInput>): Promise<ReturnType<typeof mapCategory>> {
+    try {
+      const res = await axios.put(`${API_BASE_URL}/categories/${id}`, payload, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      const updated = res.data?.data ?? res.data;
+      if (isCategoryDTO(updated)) return mapCategory(updated);
+      throw new Error('Unexpected updateCategory response shape');
+    } catch (err) {
+      console.error('Error updating category:', err);
+      throw err;
+    }
+  },
+
+  // Delete a category
+  async deleteCategory(id: string): Promise<boolean> {
+    try {
+      await axios.delete(`${API_BASE_URL}/categories/${id}`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      return true;
+    } catch (err) {
+      console.error('Error deleting category:', err);
+      throw err;
+    }
+  },
+
+  // Set active flag (helper around update)
+  async setActive(id: string, active: boolean): Promise<ReturnType<typeof mapCategory>> {
+    return this.updateCategory(id, { active });
+  },
+};

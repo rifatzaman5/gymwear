@@ -1,130 +1,82 @@
 // src/app/(routes)/admin/products/page.tsx
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import Tabs from './components/Tabs';
 import AllProducts, { type Product } from './components/AllProducts';
 import CategoriesTab, { type Category, type CategoryWithCount } from './components/CategoriesTab';
 import CreateProductForm, { type NewProduct } from './components/CreateProductForm';
+import ColorsSizesTab from './components/ColorsSizesTab';
 import CategoryModal, { type CategoryInput } from './components/CategoryModal';
+import { categoryService } from './services/categoryService';
+import { loadCreateTabData } from './services/productOptionsService';
+import { slugify } from './services/productCreateService';
 
-const slugify = (str: string) =>
-  str
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
+// slugify now provided by productCreateService
 
 const ProductsPage = () => {
-  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'create'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'attributes' | 'create'>('all');
 
   // Sample product data
-  const [products, setProducts] = useState<Product[]>([
-    {
-      id: '1',
-      name: 'Performance Training Shorts',
-      category: 'Bottoms',
-      price: 49.99,
-      stock: 45,
-      status: 'published',
-      image: '/images/products/shorts.jpg',
-    },
-    {
-      id: '2',
-      name: 'Compression T-Shirt',
-      category: 'Tops',
-      price: 39.99,
-      stock: 0,
-      status: 'out_of_stock',
-      image: '/images/products/shirt.jpg',
-    },
-    {
-      id: '3',
-      name: 'Yoga Pants',
-      category: 'Bottoms',
-      price: 59.99,
-      stock: 15,
-      status: 'published',
-      image: '/images/products/yoga-pants.jpg',
-    },
-    {
-      id: '4',
-      name: 'Sports Bra',
-      category: 'Tops',
-      price: 34.99,
-      stock: 8,
-      status: 'published',
-      image: '/images/products/sports-bra.jpg',
-    },
-    {
-      id: '5',
-      name: 'Running Shoes',
-      category: 'Footwear',
-      price: 129.99,
-      stock: 0,
-      status: 'out_of_stock',
-      image: '/images/products/shoes.jpg',
-    },
-    {
-      id: '6',
-      name: 'Performance Training Shorts',
-      category: 'Bottoms',
-      price: 49.99,
-      stock: 45,
-      status: 'published',
-      image: '/images/products/shorts.jpg',
-    },
-    {
-      id: '10',
-      name: 'Compression T-Shirt',
-      category: 'Tops',
-      price: 39.99,
-      stock: 0,
-      status: 'out_of_stock',
-      image: '/images/products/shirt.jpg',
-    },
-    {
-      id: '7',
-      name: 'Yoga Pants',
-      category: 'Bottoms',
-      price: 59.99,
-      stock: 15,
-      status: 'published',
-      image: '/images/products/yoga-pants.jpg',
-    },
-    {
-      id: '8',
-      name: 'Sports Bra',
-      category: 'Tops',
-      price: 34.99,
-      stock: 8,
-      status: 'published',
-      image: '/images/products/sports-bra.jpg',
-    },
-    {
-      id: '9',
-      name: 'Running Shoes',
-      category: 'Footwear',
-      price: 129.99,
-      stock: 0,
-      status: 'out_of_stock',
-      image: '/images/products/shoes.jpg',
-    },
-  ]);
+  const [products, setProducts] = useState<Product[]>([]);
 
-  // Categories state (initialized from product categories once)
-  const [categories, setCategories] = useState<Category[]>(() => {
-    const unique = Array.from(new Set(products.map((p) => p.category)));
-    return unique.map((name, i) => ({
-      id: `c-${i + 1}`,
-      name,
-      slug: slugify(name),
-      description: '',
-      active: true,
-    }));
-  });
+  // Categories state (dynamic from API)
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [catLoading, setCatLoading] = useState(false);
+  const [catError, setCatError] = useState<string | null>(null);
+
+  // Attribute options for Create form
+  const [colorOptions, setColorOptions] = useState<string[]>([]);
+  const [sizeOptions, setSizeOptions] = useState<string[]>([]);
+
+  useEffect(() => {
+    const load = async () => {
+      setCatLoading(true);
+      setCatError(null);
+      try {
+        const list = await categoryService.listCategories();
+        setCategories(list as unknown as Category[]);
+      } catch (e) {
+        console.error('Failed to load categories', e);
+        // Fallback seed from product categories so UI still works
+        const unique = Array.from(new Set(products.map((p) => p.category)));
+        setCategories(
+          unique.map((name, i) => ({
+            id: `c-${i + 1}`,
+            name,
+            slug: slugify(name),
+            description: '',
+            active: true,
+          }))
+        );
+        setCatError('Could not fetch categories from server. Using local fallback.');
+      } finally {
+        setCatLoading(false);
+      }
+    };
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Ensure categories are loaded when switching to the Create tab
+  useEffect(() => {
+    const loadForCreate = async () => {
+      if (activeTab !== 'create') return;
+      try {
+        setCatLoading(true);
+        const { categories: cats, colorOptions: co, sizeOptions: so } = await loadCreateTabData();
+        setCategories(cats as unknown as Category[]);
+        setColorOptions(co);
+        setSizeOptions(so);
+      } catch (e) {
+        console.error('Failed to load Create tab data', e);
+      } finally {
+        setCatLoading(false);
+      }
+    };
+    loadForCreate();
+  }, [activeTab]);
 
   const categoriesWithCount: CategoryWithCount[] = useMemo(
     () =>
@@ -159,34 +111,58 @@ const ProductsPage = () => {
     setCategoryModalOpen(true);
   };
 
-  const handleSubmitCategory = (data: CategoryInput) => {
-    if (categoryModalMode === 'create') {
-      const newCat: Category = {
-        id: `c-${Date.now()}`,
-        name: data.name,
-        slug: data.slug || slugify(data.name),
-        description: data.description,
-        active: data.active,
-      };
-      setCategories((prev) => [newCat, ...prev]);
-    } else if (editingCategory) {
-      setCategories((prev) =>
-        prev.map((c) =>
-          c.id === editingCategory.id
-            ? { ...c, name: data.name, slug: data.slug || slugify(data.name), description: data.description, active: data.active }
-            : c
-        )
-      );
+  const handleSubmitCategory = async (data: CategoryInput) => {
+    try {
+      if (categoryModalMode === 'create') {
+        const created = await categoryService.createCategory({
+          name: data.name,
+          slug: data.slug || slugify(data.name),
+          description: data.description,
+          active: data.active,
+        });
+        setCategories((prev) => [(created as unknown as Category), ...prev]);
+      } else if (editingCategory) {
+        const updated = await categoryService.updateCategory(editingCategory.id, {
+          name: data.name,
+          slug: data.slug || slugify(data.name),
+          description: data.description,
+          active: data.active,
+        });
+        setCategories((prev) => prev.map((c) => (c.id === editingCategory.id ? ((updated as unknown as Category)) : c)));
+      }
+    } catch (e) {
+      console.error('Failed to save category', e);
+      alert('Failed to save category');
+    } finally {
+      setCategoryModalOpen(false);
     }
-    setCategoryModalOpen(false);
   };
 
-  const handleDeleteCategory = (id: string) => {
-    setCategories((prev) => prev.filter((c) => c.id !== id));
+  const handleDeleteCategory = async (id: string) => {
+    const prev = categories;
+    setCategories((p) => p.filter((c) => c.id !== id));
+    try {
+      await categoryService.deleteCategory(id);
+    } catch (e) {
+      console.error('Failed to delete category', e);
+      setCategories(prev);
+      alert('Failed to delete category');
+    }
   };
 
-  const handleToggleActiveCategory = (id: string) => {
-    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c)));
+  const handleToggleActiveCategory = async (id: string) => {
+    const target = categories.find((c) => c.id === id);
+    if (!target) return;
+    const nextActive = !target.active;
+    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, active: nextActive } : c)));
+    try {
+      await categoryService.setActive(id, nextActive);
+    } catch (e) {
+      console.error('Failed to update category status', e);
+      // revert on error
+      setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, active: !nextActive } : c)));
+      alert('Failed to update category');
+    }
   };
 
   return (
@@ -219,11 +195,18 @@ const ProductsPage = () => {
         tabs={[
           { key: 'all', label: 'All Products', count: products.length },
           { key: 'categories', label: 'Categories', count: categories.length },
+          { key: 'attributes', label: 'Colors & Sizes' },
           { key: 'create', label: 'Create Product' },
         ]}
         activeKey={activeTab}
-        onChange={(key) => setActiveTab(key as 'all' | 'categories' | 'create')}
+        onChange={(key) => setActiveTab(key as 'all' | 'categories' | 'attributes' | 'create')}
       />
+
+      {catError && (
+        <div className="rounded-md bg-yellow-50 p-4 border border-yellow-200">
+          <p className="text-sm text-yellow-800">{catError}</p>
+        </div>
+      )}
 
       {activeTab === 'all' && (
         <AllProducts
@@ -232,14 +215,29 @@ const ProductsPage = () => {
         />
       )}
       {activeTab === 'categories' && (
-        <CategoriesTab
-          categories={categoriesWithCount}
-          onEdit={openEditCategory}
-          onDelete={handleDeleteCategory}
-          onToggleActive={handleToggleActiveCategory}
+        catLoading ? (
+          <div className="bg-white shadow sm:rounded-lg px-4 py-5 sm:p-6 text-sm text-gray-500">Loading categories…</div>
+        ) : (
+          <CategoriesTab
+            categories={categoriesWithCount}
+            onEdit={openEditCategory}
+            onDelete={handleDeleteCategory}
+            onToggleActive={handleToggleActiveCategory}
+          />
+        )
+      )}
+      {activeTab === 'attributes' && (
+        <ColorsSizesTab />
+      )}
+      {activeTab === 'create' && (
+        <CreateProductForm
+          onCreate={handleCreate}
+          categories={categories.filter((c) => c.active)}
+          colorOptions={colorOptions}
+          sizeOptions={sizeOptions}
+          onManageAttributes={() => setActiveTab('attributes')}
         />
       )}
-      {activeTab === 'create' && <CreateProductForm onCreate={handleCreate} />}
 
       <CategoryModal
         open={categoryModalOpen}
