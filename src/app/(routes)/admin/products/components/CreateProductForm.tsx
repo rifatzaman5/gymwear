@@ -53,6 +53,17 @@ export default function CreateProductForm({ categories, colorOptions, sizeOption
   const colorThumbRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const colorBannerRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
+  // Toast state for success/error/info feedback
+  const [toast, setToast] = useState<{ show: boolean; msg: string; type: "success" | "error" | "info" }>({
+    show: false,
+    msg: "",
+    type: "success",
+  });
+  const showToast = (msg: string, type: "success" | "error" | "info" = "success") => {
+    setToast({ show: true, msg, type });
+    setTimeout(() => setToast({ show: false, msg: "", type }), 2500);
+  };
+
   const slug = useMemo(() => slugify(form.name), [form.name]);
 
   // Color/size options now provided by parent via props.
@@ -108,6 +119,27 @@ export default function CreateProductForm({ categories, colorOptions, sizeOption
     }
   };
 
+  // Helper to reset form and revoke blob URLs
+  const resetFormUI = () => {
+    safeRevoke(form.thumbnailUrl as string);
+    (form.bannerUrls || []).forEach((u) => safeRevoke(u as string));
+    Object.keys(colorMedia).forEach((c) => {
+      const m = colorMedia[c];
+      if (m?.thumbnailUrl) safeRevoke(m.thumbnailUrl);
+      (m?.bannerUrls || []).forEach((u) => safeRevoke(u));
+    });
+    setForm({ name: "", category: "", price: 0, stock: 0, status: "draft", thumbnailUrl: "", bannerUrls: [], productType: "single", variants: [] });
+    setThumbName("");
+    setErrors({});
+    setSelectedColors([]);
+    setSelectedSizes([]);
+    setColorMedia({});
+    if (thumbInputRef.current) thumbInputRef.current.value = "";
+    if (bannerInputRef.current) bannerInputRef.current.value = "";
+    setThumbFile(null);
+    setBannerFiles([]);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
@@ -139,8 +171,11 @@ export default function CreateProductForm({ categories, colorOptions, sizeOption
         bannerFiles.forEach((f) => fd.append("banners", f));
 
         await productService.createProduct(fd);
+        resetFormUI();
+        showToast("Product created successfully", "success");
       } catch (err) {
         console.error("Failed to create product", err);
+        showToast("Failed to create product", "error");
         alert("Failed to create product. Please try again.");
         return;
       }
@@ -170,28 +205,14 @@ export default function CreateProductForm({ categories, colorOptions, sizeOption
         await productService.createProduct(fd);
       } catch (err) {
         console.error("Failed to create variant product", err);
+        showToast("Failed to create product", "error");
         alert("Failed to create variant product. Please try again.");
         return;
       }
       
-      // After successful creation, reset form
-      safeRevoke(form.thumbnailUrl as string);
-      (form.bannerUrls || []).forEach((u) => safeRevoke(u as string));
-      Object.keys(colorMedia).forEach((c) => {
-        const m = colorMedia[c];
-        if (m?.thumbnailUrl) safeRevoke(m.thumbnailUrl);
-        (m?.bannerUrls || []).forEach((u) => safeRevoke(u));
-      });
-      setForm({ name: "", category: "", price: 0, stock: 0, status: "draft", thumbnailUrl: "", bannerUrls: [], productType: "single", variants: [] });
-      setThumbName("");
-      setErrors({});
-      setSelectedColors([]);
-      setSelectedSizes([]);
-      setColorMedia({});
-      if (thumbInputRef.current) thumbInputRef.current.value = "";
-      if (bannerInputRef.current) bannerInputRef.current.value = "";
-      setThumbFile(null);
-      setBannerFiles([]);
+      // After successful creation, reset form and show toast
+      resetFormUI();
+      showToast("Product created successfully", "success");
     }
   };
 
@@ -298,6 +319,24 @@ export default function CreateProductForm({ categories, colorOptions, sizeOption
 
   return (
     <div className="bg-white shadow-sm ring-1 ring-gray-200/60 rounded-2xl overflow-hidden">
+      {toast.show && (
+        <div
+          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow ${
+            toast.type === "success"
+              ? "bg-green-50 text-gray-800 border-l-4 border-green-400"
+              : toast.type === "error"
+              ? "bg-red-50 text-red-700 border-l-4 border-red-500"
+              : "bg-blue-50 text-blue-700 border-l-4 border-blue-500"
+          }`}
+        >
+          <div className="flex items-center">
+            <span className="font-medium">{toast.msg}</span>
+            <button onClick={() => setToast({ show: false, msg: "", type: toast.type })} className="ml-3 text-gray-400 hover:text-gray-600">
+              ×
+            </button>
+          </div>
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="divide-y divide-gray-100">
         {/* Header */}
         <div className="px-6 py-5 flex items-start justify-between gap-4">

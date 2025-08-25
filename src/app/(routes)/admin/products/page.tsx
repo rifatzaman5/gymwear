@@ -33,6 +33,17 @@ const ProductsPage = () => {
   const [colorOptions, setColorOptions] = useState<string[]>([]);
   const [sizeOptions, setSizeOptions] = useState<string[]>([]);
 
+  // Toast state
+  const [toast, setToast] = useState<{ show: boolean; msg: string; type: 'success' | 'error' | 'info' }>({
+    show: false,
+    msg: '',
+    type: 'success',
+  });
+  const showToast = (msg: string, type: 'success' | 'error' | 'info' = 'success') => {
+    setToast({ show: true, msg, type });
+    setTimeout(() => setToast({ show: false, msg: '', type }), 2500);
+  };
+
   useEffect(() => {
     const load = async () => {
       setCatLoading(true);
@@ -191,8 +202,43 @@ const ProductsPage = () => {
     }
   };
 
+  // Delete product with confirm, optimistic UI, and refetch
+  const handleDeleteProduct = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this product?')) return;
+    const prev = products;
+    setProducts((p) => p.filter((x) => x.id !== id));
+    try {
+      await productService.deleteProduct(id);
+      await loadProducts();
+      showToast('Product deleted successfully', 'success');
+    } catch (e) {
+      console.error('Failed to delete product', e);
+      setProducts(prev);
+      showToast('Failed to delete product', 'error');
+      alert('Failed to delete product');
+    }
+  };
+
   return (
     <div className="space-y-6 overflow-x-hidden">
+      {toast.show && (
+        <div
+          className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow ${
+            toast.type === 'success'
+              ? 'bg-green-50 text-gray-800 border-l-4 border-green-400'
+              : toast.type === 'error'
+              ? 'bg-red-50 text-red-700 border-l-4 border-red-500'
+              : 'bg-blue-50 text-blue-700 border-l-4 border-blue-500'
+          }`}
+        >
+          <div className="flex items-center">
+            <span className="font-medium">{toast.msg}</span>
+            <button onClick={() => setToast({ show: false, msg: '', type: toast.type })} className="ml-3 text-gray-400 hover:text-gray-600">
+              ×
+            </button>
+          </div>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Products</h1>
@@ -246,7 +292,7 @@ const ProductsPage = () => {
             )}
             <AllProducts
               products={products}
-              onDelete={(id) => setProducts((prev) => prev.filter((p) => p.id !== id))}
+              onDelete={handleDeleteProduct}
             />
           </>
         )

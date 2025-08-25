@@ -101,4 +101,11 @@ export const productService = {
     if (!data || typeof data !== 'object') throw new Error('Unexpected createProduct response');
     return mapToUI(data as ProductDTO);
   },
+  async deleteProduct(id: string): Promise<void> {
+    await axios.delete(`${API_BASE_URL}/products/${id}`, {
+      headers: {
+        ...getAuthHeader(),
+      },
+    });
+  },
 };
