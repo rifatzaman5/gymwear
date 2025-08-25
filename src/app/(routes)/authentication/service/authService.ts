@@ -30,6 +30,26 @@ export async function signUp(payload: SignUpPayload) {
   return res.json();
 }
 
+export async function googleLogin(idToken: string): Promise<LoginResponse> {
+  const res = await fetch(`${API_BASE_URL}/user/google-login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ idToken }),
+  });
+
+  if (!res.ok) {
+    let msg = 'Google login failed';
+    try {
+      const err = await res.json();
+      msg = err?.message || err?.error || msg;
+    } catch {}
+    throw new Error(msg);
+  }
+  return res.json();
+}
+
 export interface LoginPayload {
   email: string;
   password: string;
