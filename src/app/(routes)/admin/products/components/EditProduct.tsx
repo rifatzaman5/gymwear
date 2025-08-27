@@ -1,10 +1,13 @@
 "use client";
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import CreateProductFormContent from "./CreateProductFormContent";
 import type { Product } from "./AllProducts";
 import type { Category } from "./CategoriesTab";
 import { slugify, buildVariantCombos, syncVariants, validateProduct, type Variant, type ProductFormLike } from "../services/productCreateService";
 import { productService } from "../services/productService";
+
+// Get backend URL from environment variables
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
 
 interface EditProductFormProps {
   productId: string;
@@ -59,7 +62,9 @@ export default function EditProduct({
     bannerUrls: string[];
     thumbName?: string;
     bannerNames?: string[];
-    modified?: boolean; // Flag to track if this color media has been modified
+    modified?: boolean;
+    thumbFile?: File; // Track the actual file
+    bannerFiles?: File[]; // Track the actual banner files
   }
   const [colorMedia, setColorMedia] = useState<Record<string, ColorMediaData>>({});
   const colorThumbRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -78,13 +83,36 @@ export default function EditProduct({
 
   const slug = useMemo(() => slugify(form.name), [form.name]);
 
+  // Helper function to format image URLs with backend URL if needed
+  const formatImageUrl = (url: string): string => {
+    if (!url) return url;
+    // If URL doesn't start with http/https and doesn't include the backend URL, add it
+    if (!url.startsWith('http') && !url.includes(BACKEND_URL)) {
+      return `${BACKEND_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+    }
+    return url;
+  };
+
   // Load product data when component mounts
   useEffect(() => {
     const loadProduct = async () => {
       try {
         setLoading(true);
         const product = await productService.getProductById(productId);
-        setForm(product);
+        
+        // Process product data to ensure URLs are properly formatted
+        const processedProduct = {
+          ...product,
+          // Format thumbnailUrl if it exists and isn't a blob URL
+          thumbnailUrl: product.thumbnailUrl && !product.thumbnailUrl.startsWith('blob:') ? 
+            formatImageUrl(product.thumbnailUrl) : product.thumbnailUrl,
+          // Format banner URLs if they exist
+          bannerUrls: product.bannerUrls?.map(url => 
+            url && !url.startsWith('blob:') ? formatImageUrl(url) : url
+          ) || []
+        };
+        
+        setForm(processedProduct);
         
         // Set variant options if it's a variant product
         if (product.productType === "variant" && product.variants && product.variants.length > 0) {
@@ -95,7 +123,25 @@ export default function EditProduct({
           
           // Initialize colorMedia if it exists in the product data
           if (product.colorMedia) {
-            setColorMedia(product.colorMedia);
+            // Convert the colorMedia to include the modified flag and format URLs
+            const initialColorMedia = Object.entries(product.colorMedia).reduce((acc, [color, media]) => {
+              acc[color] = {
+                ...media,
+                // Format thumbnailUrl if it exists and isn't a blob URL
+                thumbnailUrl: media.thumbnailUrl && !media.thumbnailUrl.startsWith('blob:') ? 
+                  formatImageUrl(media.thumbnailUrl) : media.thumbnailUrl,
+                // Format banner URLs if they exist
+                bannerUrls: (media.bannerUrls || []).map(url => 
+                  url && !url.startsWith('blob:') ? formatImageUrl(url) : url
+                ),
+                modified: false, // Initialize as not modified
+                thumbFile: undefined,
+                bannerFiles: []
+              };
+              return acc;
+            }, {} as Record<string, ColorMediaData>);
+            
+            setColorMedia(initialColorMedia);
           }
         }
         
@@ -155,10 +201,162 @@ export default function EditProduct({
     return Object.keys(e).length === 0;
   };
 
-  const safeRevoke = (url?: string) => {
+  const safeRevoke = useCallback((url?: string) => {
     if (url && url.startsWith("blob:")) {
       try { URL.revokeObjectURL(url); } catch {}
     }
+  }, []);
+  
+  // Drag & drop helpers
+  const preventDefaults = (e: React.DragEvent) => { 
+    e.preventDefault(); 
+    e.stopPropagation(); 
+  };
+  
+  const highlight = (el: HTMLDivElement | null, on: boolean) => { 
+    if (!el) return; 
+    el.classList.toggle("ring-2", on); 
+    el.classList.toggle("ring-indigo-400", on); 
+    el.classList.toggle("bg-indigo-50", on); 
+  };
+
+  // Handle thumbnail file selection for single products
+  const handleThumbFiles = (files: FileList | File[]) => {
+    const file = Array.from(files)[0];
+    if (!file) return;
+    safeRevoke(form.thumbnailUrl as string);
+    const url = URL.createObjectURL(file);
+    setThumbName(file.name);
+    setField("thumbnailUrl", url as unknown as ProductFormLike["thumbnailUrl"]);
+    setErrors((p) => ({ ...p, thumbnail: "" }));
+    setThumbFile(file);
+  };
+
+  // Handle banner file selection for single products
+  const handleBannerFiles = (files: FileList | File[]) => {
+    const incoming = Array.from(files);
+    if (!incoming.length) return;
+    setErrors((prev) => ({ ...prev, banners: "" }));
+    const existing = form.bannerUrls || [];
+    const spaceLeft = 5 - existing.length;
+    const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
+    const urls = toAdd.map((f) => URL.createObjectURL(f));
+    setField("bannerUrls", [...existing, ...urls] as unknown as ProductFormLike["bannerUrls"]);
+    setBannerFiles((prev) => [...prev, ...toAdd]);
+    if (existing.length + incoming.length > 5) {
+      setErrors((prev) => ({ ...prev, banners: "You can upload up to 5 banner images" }));
+    }
+  };
+
+  // Clear all media for a specific color
+  const clearColorMedia = (color: string) => {
+    setColorMedia((prev) => {
+      const curr = prev[color];
+      if (curr?.thumbnailUrl) safeRevoke(curr.thumbnailUrl);
+      (curr?.bannerUrls || []).forEach((u) => safeRevoke(u));
+      const next = { ...prev };
+      next[color] = { bannerUrls: [], bannerNames: [], modified: true, thumbFile: undefined, bannerFiles: [] };
+      return next;
+    });
+    if (colorThumbRefs.current[color]) colorThumbRefs.current[color]!.value = "";
+    if (colorBannerRefs.current[color]) colorBannerRefs.current[color]!.value = "";
+  };
+
+  const setField = useCallback((key: keyof ProductFormLike, value: ProductFormLike[keyof ProductFormLike]) => {
+    setForm((prev) => {
+      if (key === 'productType' && prev.productType !== value) {
+        if (prev.thumbnailUrl && prev.thumbnailUrl.toString().startsWith('blob:')) {
+          safeRevoke(prev.thumbnailUrl.toString());
+        }
+        (prev.bannerUrls || []).forEach(url => {
+          if (url && url.toString().startsWith('blob:')) {
+            safeRevoke(url.toString());
+          }
+        });
+        if (value === 'variant') {
+          return { ...prev, [key]: value, thumbnailUrl: '', bannerUrls: [] };
+        }
+      }
+      return { ...prev, [key]: value };
+    });
+  }, [safeRevoke]);
+
+  const handleColorThumbFiles = (color: string, files: FileList | File[]) => {
+    const file = Array.from(files)[0];
+    if (!file) return;
+    setColorMedia((prev) => {
+      const prevUrl = prev[color]?.thumbnailUrl;
+      if (prevUrl && prevUrl.startsWith("blob:")) {
+        try { URL.revokeObjectURL(prevUrl); } catch {}
+      }
+      const url = URL.createObjectURL(file);
+      // Always use color-prefixed filename for thumbnails
+      const thumbName = `${color}-thumb.jpg`;
+      return {
+        ...prev,
+        [color]: {
+          ...prev[color],
+          thumbnailUrl: url,
+          thumbName: thumbName,
+          thumbFile: file, // Store the actual file
+          modified: true
+        },
+      };
+    });
+  };
+
+  const handleColorBannerFiles = (color: string, files: FileList | File[]) => {
+    const incoming = Array.from(files);
+    if (!incoming.length) return;
+    setColorMedia((prev) => {
+      const curr = prev[color] || { bannerUrls: [], bannerNames: [], bannerFiles: [] } as ColorMediaData;
+      const existing = curr.bannerUrls || [];
+      const existingFiles = curr.bannerFiles || [];
+      const spaceLeft = 5 - existing.length;
+      const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
+      const urls = toAdd.map((f) => URL.createObjectURL(f));
+      const nextBanners = [...existing, ...urls];
+      // Store color-prefixed filenames for banners
+      const bannerNames = toAdd.map((_, i) => `${color}-banner-${existing.length + i}.jpg`);
+      return { 
+        ...prev, 
+        [color]: { 
+          ...curr, 
+          bannerUrls: nextBanners,
+          bannerNames: [...(curr.bannerNames || []), ...bannerNames],
+          bannerFiles: [...existingFiles, ...toAdd], // Store the actual files
+          modified: true
+        } 
+      };
+    });
+  };
+
+  // Remove a single banner image for a given color
+  const removeColorBannerAt = (color: string, index: number) => {
+    setColorMedia((prev) => {
+      const next = [...(prev[color]?.bannerUrls || [])];
+      const nextNames = [...(prev[color]?.bannerNames || [])];
+      const nextFiles = [...(prev[color]?.bannerFiles || [])];
+      const [removed] = next.splice(index, 1);
+      if (nextNames.length > index) {
+        nextNames.splice(index, 1);
+      }
+      if (nextFiles.length > index) {
+        nextFiles.splice(index, 1);
+      }
+      if (removed) safeRevoke(removed);
+      
+      return { 
+        ...prev, 
+        [color]: { 
+          ...prev[color], 
+          bannerUrls: next, 
+          bannerNames: nextNames,
+          bannerFiles: nextFiles,
+          modified: true
+        } 
+      };
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -187,19 +385,40 @@ export default function EditProduct({
       fd.append("status", payload.status);
       fd.append("productType", payload.productType || "single");
       
+      // Track all added files for console logging
+      const addedFiles: { type: string; name: string; color?: string }[] = [];
+      
       // Files - only append if new files were selected
-      if (thumbFile) fd.append("thumbnail", thumbFile);
-      bannerFiles.forEach((f) => fd.append("banners", f));
+      if (thumbFile) {
+        fd.append("thumbnail", thumbFile);
+        addedFiles.push({ type: "Main thumbnail", name: thumbFile.name });
+      }
+      
+      bannerFiles.forEach((f) => {
+        fd.append("banners", f);
+        addedFiles.push({ type: "Main banner", name: f.name });
+      });
       
       // Always include existing media data for both single and variant products
       if (form.thumbnailUrl && !form.thumbnailUrl.startsWith('blob:')) {
-        fd.append("existingThumbnail", form.thumbnailUrl);
+        let formattedThumbnailUrl = form.thumbnailUrl;
+        if (!formattedThumbnailUrl.startsWith('http') && !formattedThumbnailUrl.includes(BACKEND_URL)) {
+          formattedThumbnailUrl = `${BACKEND_URL}${formattedThumbnailUrl.startsWith('/') ? '' : '/'}${formattedThumbnailUrl}`;
+        }
+        fd.append("existingThumbnail", formattedThumbnailUrl);
       }
       
       if (form.bannerUrls && form.bannerUrls.length > 0) {
-        fd.append("existingBanners", JSON.stringify(
-          form.bannerUrls.filter(url => !url.startsWith('blob:'))
-        ));
+        const formattedBannerUrls = form.bannerUrls
+          .filter(url => !url.startsWith('blob:'))
+          .map(url => {
+            if (!url.startsWith('http') && !url.includes(BACKEND_URL)) {
+              return `${BACKEND_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+            }
+            return url;
+          });
+          
+        fd.append("existingBanners", JSON.stringify(formattedBannerUrls));
       }
 
       // For variant products
@@ -208,74 +427,91 @@ export default function EditProduct({
         
         // Add colorMedia if available
         if (Object.keys(colorMedia).length > 0) {
-          // Process all blob URLs to files first
-          const blobPromises: Promise<void>[] = [];
-          
-          // Process color thumbnails
+          // Process color thumbnails and banners
           for (const [color, media] of Object.entries(colorMedia)) {
-            if (media.thumbnailUrl && media.thumbnailUrl.startsWith('blob:')) {
-              const thumbPromise = async () => {
-                try {
-                  const response = await fetch(media.thumbnailUrl as string);
-                  const blob = await response.blob();
-                  const file = new File([blob], media.thumbName || `${color}-thumb.jpg`, { type: blob.type });
-                  fd.append('colorThumbnail', file); // Use 'colorThumbnail' field for color-specific thumbnails
-                  console.log(`Added thumbnail for color ${color}:`, file.name);
-                } catch (error) {
-                  console.error(`Failed to process thumbnail for ${color}:`, error);
-                }
-              };
-              blobPromises.push(thumbPromise());
+            // Add new thumbnail files with color metadata
+            if (media.thumbFile) {
+              // Use fixed field name and attach color as metadata
+              fd.append('colorThumbnail', media.thumbFile, `${color}_${media.thumbFile.name}`);
+              addedFiles.push({ type: "Color thumbnail", name: media.thumbFile.name, color });
             }
             
-            // Process color banners
-            for (let i = 0; i < media.bannerUrls.length; i++) {
-              const url = media.bannerUrls[i];
-              if (url && url.startsWith('blob:')) {
-                const bannerPromise = async () => {
-                  try {
-                    const response = await fetch(url as string);
-                    const blob = await response.blob();
-                    const file = new File([blob], `${color}-banner-${i}.jpg`, { type: blob.type });
-                    fd.append('colorBanner', file); // Use 'colorBanner' field for color-specific banners
-                    console.log(`Added banner for color ${color}, index ${i}:`, file.name);
-                  } catch (error) {
-                    console.error(`Failed to process banner for ${color} at index ${i}:`, error);
-                  }
-                };
-                blobPromises.push(bannerPromise());
+            // Add new banner files with color metadata
+            if (media.bannerFiles && media.bannerFiles.length > 0) {
+              media.bannerFiles.forEach((file) => {
+                // Use fixed field name and attach color as metadata in filename
+                fd.append('colorBanner', file, `${color}_${file.name}`);
+                addedFiles.push({ type: "Color banner", name: file.name, color });
+              });
+            }
+            
+            // Add existing URLs
+            if (media.thumbnailUrl && !media.thumbnailUrl.startsWith('blob:')) {
+              let formattedThumbnailUrl = media.thumbnailUrl;
+              if (!formattedThumbnailUrl.startsWith('http') && !formattedThumbnailUrl.includes(BACKEND_URL)) {
+                formattedThumbnailUrl = `${BACKEND_URL}${formattedThumbnailUrl.startsWith('/') ? '' : '/'}${formattedThumbnailUrl}`;
               }
+              
+              fd.append('existingColorThumbnails', JSON.stringify({
+                color,
+                url: formattedThumbnailUrl
+              }));
+            }
+            
+            const existingBannerUrls = media.bannerUrls.filter(url => url && !url.startsWith('blob:'));
+            if (existingBannerUrls.length > 0) {
+              const formattedUrls = existingBannerUrls.map(url => {
+                if (!url.startsWith('http') && !url.includes(BACKEND_URL)) {
+                  return `${BACKEND_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+                }
+                return url;
+              });
+              
+              fd.append('existingColorBanners', JSON.stringify({
+                color,
+                urls: formattedUrls
+              }));
             }
           }
           
-          // Wait for all blob processing to complete
-          console.log('Waiting for all blob promises to resolve...');
-          await Promise.all(blobPromises);
-          console.log('All blob promises resolved.');
+          // Create a proper Map-compatible object for MongoDB
+          const cleanedColorMedia: Record<string, { thumbnailUrl?: string, bannerUrls: string[] }> = {};
           
-          // Add colorMedia data - clean up before sending
-          const cleanedColorMedia = Object.entries(colorMedia).reduce((acc, [color, media]) => {
-            // Remove blob URLs and internal flags before sending to backend
-            const cleanMedia = {
-              ...media,
-              // Keep only non-blob URLs
-              bannerUrls: media.bannerUrls.filter(url => !url.startsWith('blob:')),
-              thumbnailUrl: media.thumbnailUrl?.startsWith('blob:') ? undefined : media.thumbnailUrl
-            };
-            // Remove the modified flag as it's only for frontend tracking
-            delete cleanMedia.modified;
-            
-            // Only include this color if it has content or was modified
-            if (media.modified || cleanMedia.thumbnailUrl || cleanMedia.bannerUrls.length > 0) {
-              acc[color] = cleanMedia;
+          Object.entries(colorMedia).forEach(([color, media]) => {
+            if (!media.modified && !media.thumbnailUrl && (!media.bannerUrls || media.bannerUrls.length === 0)) {
+              return;
             }
-            return acc;
-          }, {} as Record<string, Omit<ColorMediaData, 'modified'>>);
+            
+            cleanedColorMedia[color] = {
+              thumbnailUrl: media.thumbnailUrl && !media.thumbnailUrl.startsWith('blob:') ? media.thumbnailUrl : undefined,
+              bannerUrls: media.bannerUrls.filter(url => url && !url.startsWith('blob:'))
+            };
+            
+            if (!cleanedColorMedia[color].thumbnailUrl && cleanedColorMedia[color].bannerUrls.length === 0) {
+              delete cleanedColorMedia[color];
+            }
+          });
           
           fd.append("colorMedia", JSON.stringify(cleanedColorMedia));
         }
       }
-
+      
+      // Display the added files in console
+      console.log('%c=== ADDED FILES ===', 'background: #2ecc71; color: white; font-size: 14px; font-weight: bold; padding: 4px 8px;');
+      
+      if (addedFiles.length > 0) {
+        addedFiles.forEach((file, index) => {
+          const colorInfo = file.color ? ` (${file.color})` : '';
+          console.log(`${index + 1}. ${file.type}${colorInfo}: ${file.name}`);
+        });
+        console.log(`%cTotal files added: ${addedFiles.length}`, 'color: #2ecc71; font-weight: bold;');
+      } else {
+        console.log('No new files added - only updating existing data');
+      }
+      
+      console.log('%c==================', 'background: #2ecc71; color: white; font-size: 14px; font-weight: bold; padding: 4px 8px;');
+     
+      // Ready to submit the form data
       await productService.updateProduct(productId, fd);
       showToast("Product updated successfully", "success");
       onSuccess();
@@ -285,125 +521,51 @@ export default function EditProduct({
     }
   };
 
-  const setField = <K extends keyof ProductFormLike>(key: K, value: ProductFormLike[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  };
-
-  // Drag & drop helpers
-  const preventDefaults = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); };
-  const highlight = (el: HTMLDivElement | null, on: boolean) => { if (!el) return; el.classList.toggle("ring-2", on); el.classList.toggle("ring-indigo-400", on); el.classList.toggle("bg-indigo-50", on); };
-
-  const handleThumbFiles = (files: FileList | File[]) => {
-    const file = Array.from(files)[0];
-    if (!file) return;
-    safeRevoke(form.thumbnailUrl as string);
-    const url = URL.createObjectURL(file);
-    setThumbName(file.name);
-    setField("thumbnailUrl", url as unknown as ProductFormLike["thumbnailUrl"]);
-    setErrors((p) => ({ ...p, thumbnail: "" }));
-    setThumbFile(file);
-  };
-
-  const handleBannerFiles = (files: FileList | File[]) => {
-    const incoming = Array.from(files);
-    if (!incoming.length) return;
-    setErrors((prev) => ({ ...prev, banners: "" }));
-    const existing = form.bannerUrls || [];
-    const spaceLeft = 5 - existing.length;
-    const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
-    const urls = toAdd.map((f) => URL.createObjectURL(f));
-    setField("bannerUrls", [...existing, ...urls] as unknown as ProductFormLike["bannerUrls"]);
-    setBannerFiles((prev) => [...prev, ...toAdd]);
-    if (existing.length + incoming.length > 5) {
-      setErrors((prev) => ({ ...prev, banners: "You can upload up to 5 banner images" }));
-    }
-  };
-
-  // Helpers for per-color media
-  const handleColorThumbFiles = (color: string, files: FileList | File[]) => {
-    const file = Array.from(files)[0];
-    if (!file) return;
+  // Cleanup color media when colors are deselected
+  useEffect(() => {
     setColorMedia((prev) => {
-      const prevUrl = prev[color]?.thumbnailUrl;
-      if (prevUrl && prevUrl.startsWith("blob:")) {
-        try { URL.revokeObjectURL(prevUrl); } catch {}
-      }
-      const url = URL.createObjectURL(file);
-      // Always use color-prefixed filename for thumbnails
-      const thumbName = `${color}-thumb.jpg`;
-      return {
-        ...prev,
-        [color]: {
-          thumbnailUrl: url,
-          bannerUrls: prev[color]?.bannerUrls || [],
-          bannerNames: prev[color]?.bannerNames || [],
-          thumbName: thumbName,
-          modified: true // Mark as modified
-        },
-      };
-    });
-  };
-
-  const handleColorBannerFiles = (color: string, files: FileList | File[]) => {
-    const incoming = Array.from(files);
-    if (!incoming.length) return;
-    setColorMedia((prev) => {
-      const curr = prev[color] || { bannerUrls: [] } as ColorMediaData;
-      const existing = curr.bannerUrls || [];
-      const spaceLeft = 5 - existing.length;
-      const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
-      const urls = toAdd.map((f) => URL.createObjectURL(f));
-      const nextBanners = [...existing, ...urls];
-      // Store color-prefixed filenames for banners
-      const bannerNames = toAdd.map((_, i) => `${color}-banner-${existing.length + i}.jpg`);
-      return { 
-        ...prev, 
-        [color]: { 
-          ...curr, 
-          bannerUrls: nextBanners,
-          bannerNames: [...(curr.bannerNames || []), ...bannerNames],
-          modified: true // Mark as modified
-        } 
-      };
-    });
-  };
-
-  const clearColorMedia = (color: string) => {
-    setColorMedia((prev) => {
-      const curr = prev[color];
-      if (curr?.thumbnailUrl) safeRevoke(curr.thumbnailUrl);
-      (curr?.bannerUrls || []).forEach((u) => safeRevoke(u));
-      const next = { ...prev };
-      next[color] = { bannerUrls: [], bannerNames: [], modified: true };
+      const next: Record<string, ColorMediaData> = {};
+      selectedColors.forEach((c) => {
+        next[c] = prev[c] || { bannerUrls: [], bannerNames: [], bannerFiles: [], modified: false };
+      });
+      // revoke for removed colors
+      Object.keys(prev).forEach((c) => {
+        if (!selectedColors.includes(c)) {
+          const m = prev[c];
+          if (m?.thumbnailUrl) safeRevoke(m.thumbnailUrl);
+          (m?.bannerUrls || []).forEach((u) => safeRevoke(u));
+        }
+      });
       return next;
     });
-    if (colorThumbRefs.current[color]) colorThumbRefs.current[color]!.value = "";
-    if (colorBannerRefs.current[color]) colorBannerRefs.current[color]!.value = "";
-  };
-
-  // Remove a single banner image for a given color
-  const removeColorBannerAt = (color: string, index: number) => {
-    setColorMedia((prev) => {
-      const next = [...(prev[color]?.bannerUrls || [])];
-      const nextNames = [...(prev[color]?.bannerNames || [])];
-      const [removed] = next.splice(index, 1);
-      if (nextNames.length > index) {
-        nextNames.splice(index, 1);
+  }, [selectedColors, safeRevoke]);
+  
+  // Cleanup all blob URLs when component unmounts
+  useEffect(() => {
+    return () => {
+      // Clean up single product media
+      if (form.thumbnailUrl && form.thumbnailUrl.toString().startsWith('blob:')) {
+        safeRevoke(form.thumbnailUrl.toString());
       }
-      if (removed) safeRevoke(removed);
+      (form.bannerUrls || []).forEach(url => {
+        if (url && url.toString().startsWith('blob:')) {
+          safeRevoke(url.toString());
+        }
+      });
       
-      // Mark this color media as modified to ensure it's sent to the backend
-      return { 
-        ...prev, 
-        [color]: { 
-          ...prev[color], 
-          bannerUrls: next, 
-          bannerNames: nextNames,
-          modified: true // Add a flag to track modifications
-        } 
-      };
-    });
-  };
+      // Clean up variant product media
+      Object.values(colorMedia).forEach(media => {
+        if (media.thumbnailUrl && media.thumbnailUrl.startsWith('blob:')) {
+          safeRevoke(media.thumbnailUrl);
+        }
+        (media.bannerUrls || []).forEach(url => {
+          if (url && url.startsWith('blob:')) {
+            safeRevoke(url);
+          }
+        });
+      });
+    };
+  }, [form.thumbnailUrl, form.bannerUrls, colorMedia, safeRevoke]);
 
   if (loading) {
     return (

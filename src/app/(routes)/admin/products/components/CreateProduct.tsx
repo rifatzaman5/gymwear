@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import CreateProductFormContent from "./CreateProductFormContent";
 import type { Product } from "./AllProducts";
 import type { Category } from "./CategoriesTab";
@@ -16,6 +16,12 @@ interface CreateProductFormProps {
 }
 
 export default function CreateProduct({ categories, colorOptions, sizeOptions, onManageAttributes }: CreateProductFormProps) {
+
+  // Create refs for file inputs to reset them when needed
+  const thumbInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
+  const dropZoneThumbRef = useRef<HTMLDivElement>(null);
+  const dropZoneBannersRef = useRef<HTMLDivElement>(null);
 
   const [form, setForm] = useState<NewProduct>({
     name: "",
@@ -38,16 +44,13 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const isVariant = form.productType === "variant";
 
-  const thumbInputRef = useRef<HTMLInputElement>(null);
-  const bannerInputRef = useRef<HTMLInputElement>(null);
-  const dropZoneThumbRef = useRef<HTMLDivElement>(null);
-  const dropZoneBannersRef = useRef<HTMLDivElement>(null);
-
   // Per-color media state for variant products
   interface ColorMediaData {
     thumbnailUrl?: string;
     bannerUrls: string[];
     thumbName?: string;
+    bannerNames?: string[];
+    modified?: boolean; // Flag to track if this color media has been modified
   }
   const [colorMedia, setColorMedia] = useState<Record<string, ColorMediaData>>({});
   const colorThumbRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -113,11 +116,11 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
     return Object.keys(e).length === 0;
   };
 
-  const safeRevoke = (url?: string) => {
+  const safeRevoke = useCallback((url?: string) => {
     if (url && url.startsWith("blob:")) {
       try { URL.revokeObjectURL(url); } catch {}
     }
-  };
+  }, []);
 
   // Helper to reset form and revoke blob URLs
   const resetFormUI = () => {
@@ -202,22 +205,35 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
           // Process all blob URLs to files first
           const blobPromises: Promise<void>[] = [];
           
+          // Create a clean version of colorMedia without blob URLs for sending to server
+          const cleanColorMedia: Record<string, ColorMediaData> = {};
+          
           // Process color thumbnails
           for (const [color, media] of Object.entries(colorMedia)) {
-            if (media.thumbnailUrl && media.thumbnailUrl.startsWith('blob:')) {
-              const thumbPromise = async () => {
-                try {
-                  const response = await fetch(media.thumbnailUrl as string);
-                  const blob = await response.blob();
-                  // Always use color-prefixed filename for thumbnails
-                  const file = new File([blob], `${color}-thumb.jpg`, { type: blob.type });
-                  fd.append('colorThumbnail', file); // Use 'colorThumbnail' field for color-specific thumbnails
-                  console.log(`Added thumbnail for color ${color}:`, file.name);
-                } catch (error) {
-                  console.error(`Failed to process thumbnail for ${color}:`, error);
-                }
-              };
-              blobPromises.push(thumbPromise());
+            // Initialize clean media entry
+            cleanColorMedia[color] = {
+              bannerUrls: [],
+            };
+            
+            if (media.thumbnailUrl) {
+              if (media.thumbnailUrl.startsWith('blob:')) {
+                const thumbPromise = async () => {
+                  try {
+                    const response = await fetch(media.thumbnailUrl as string);
+                    const blob = await response.blob();
+                    // Always use color-prefixed filename for thumbnails
+                    const file = new File([blob], `${color}-thumb.jpg`, { type: blob.type });
+                    fd.append('colorThumbnail', file); // Use 'colorThumbnail' field for color-specific thumbnails
+                    console.log(`Added thumbnail for color ${color}:`, file.name);
+                  } catch (error) {
+                    console.error(`Failed to process thumbnail for ${color}:`, error);
+                  }
+                };
+                blobPromises.push(thumbPromise());
+              } else {
+                // Non-blob URL, keep it in the clean data
+                cleanColorMedia[color].thumbnailUrl = media.thumbnailUrl;
+              }
             }
             
             // Process color banners
@@ -236,6 +252,9 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
                   }
                 };
                 blobPromises.push(bannerPromise());
+              } else if (url) {
+                // Non-blob URL, keep it in the clean data
+                cleanColorMedia[color].bannerUrls.push(url);
               }
             }
           }
@@ -245,8 +264,8 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
           await Promise.all(blobPromises);
           console.log('All blob promises resolved.');
           
-          // Add colorMedia data
-          fd.append("colorMedia", JSON.stringify(colorMedia));
+          // Add clean colorMedia data (without blob URLs)
+          fd.append("colorMedia", JSON.stringify(cleanColorMedia));
         }
 
         await productService.createProduct(fd);
@@ -263,9 +282,28 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
     }
   };
 
-  const setField = <K extends keyof ProductFormLike>(key: K, value: ProductFormLike[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  };
+  const setField = useCallback(<K extends keyof ProductFormLike>(key: K, value: ProductFormLike[K]) => {
+    setForm((prev) => {
+      // If changing product type, clean up blob URLs
+      if (key === 'productType' && prev.productType !== value) {
+        // When switching product types, revoke all blob URLs
+        if (prev.thumbnailUrl && prev.thumbnailUrl.toString().startsWith('blob:')) {
+          safeRevoke(prev.thumbnailUrl.toString());
+        }
+        (prev.bannerUrls || []).forEach(url => {
+          if (url && url.toString().startsWith('blob:')) {
+            safeRevoke(url.toString());
+          }
+        });
+        
+        // Reset media fields when switching product types
+        if (value === 'variant') {
+          return { ...prev, [key]: value, thumbnailUrl: '', bannerUrls: [] };
+        }
+      }
+      return { ...prev, [key]: value };
+    });
+  }, [safeRevoke]);
 
   // Drag & drop helpers
   const preventDefaults = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); };
@@ -312,7 +350,9 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
         [color]: {
           thumbnailUrl: url,
           bannerUrls: prev[color]?.bannerUrls || [],
+          bannerNames: prev[color]?.bannerNames || [],
           thumbName: `${color}-thumb.jpg`, // Always use color-prefixed filename
+          modified: true // Mark as modified
         },
       };
     });
@@ -322,13 +362,27 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
     const incoming = Array.from(files);
     if (!incoming.length) return;
     setColorMedia((prev) => {
-      const curr = prev[color] || { bannerUrls: [] } as ColorMediaData;
+      const curr = prev[color] || { bannerUrls: [], bannerNames: [] } as ColorMediaData;
       const existing = curr.bannerUrls || [];
       const spaceLeft = 5 - existing.length;
       const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
       const urls = toAdd.map((f) => URL.createObjectURL(f));
+      
+      // Update banner names array
+      const existingNames = curr.bannerNames || [];
+      const newNames = toAdd.map((f, i) => `${color}-banner-${existing.length + i}.jpg`);
+      const nextBannerNames = [...existingNames, ...newNames];
+      
       const nextBanners = [...existing, ...urls];
-      return { ...prev, [color]: { ...curr, bannerUrls: nextBanners } };
+      return { 
+        ...prev, 
+        [color]: { 
+          ...curr, 
+          bannerUrls: nextBanners, 
+          bannerNames: nextBannerNames,
+          modified: true // Mark as modified
+        } 
+      };
     });
   };
 
@@ -338,7 +392,7 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
       if (curr?.thumbnailUrl) safeRevoke(curr.thumbnailUrl);
       (curr?.bannerUrls || []).forEach((u) => safeRevoke(u));
       const next = { ...prev };
-      next[color] = { bannerUrls: [] };
+      next[color] = { bannerUrls: [], bannerNames: [], modified: true };
       return next;
     });
     if (colorThumbRefs.current[color]) colorThumbRefs.current[color]!.value = "";
@@ -349,9 +403,19 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
   const removeColorBannerAt = (color: string, index: number) => {
     setColorMedia((prev) => {
       const next = [...(prev[color]?.bannerUrls || [])];
+      const nextNames = [...(prev[color]?.bannerNames || [])];
       const [removed] = next.splice(index, 1);
+      nextNames.splice(index, 1);
       if (removed) safeRevoke(removed);
-      return { ...prev, [color]: { ...prev[color], bannerUrls: next } };
+      return { 
+        ...prev, 
+        [color]: { 
+          ...prev[color], 
+          bannerUrls: next, 
+          bannerNames: nextNames,
+          modified: true 
+        } 
+      };
     });
   };
 
@@ -378,7 +442,7 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
     setColorMedia((prev) => {
       const next: Record<string, ColorMediaData> = {};
       selectedColors.forEach((c) => {
-        next[c] = prev[c] || { bannerUrls: [] };
+        next[c] = prev[c] || { bannerUrls: [], bannerNames: [], modified: false };
       });
       // revoke for removed colors
       Object.keys(prev).forEach((c) => {
@@ -390,7 +454,29 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
       });
       return next;
     });
-  }, [selectedColors]);
+  }, [selectedColors, safeRevoke]);
+  
+  // Handle product type change to clean up media when switching between single/variant
+  useEffect(() => {
+    // When switching to variant mode, clear single product media
+    if (form.productType === 'variant') {
+      if (form.thumbnailUrl) {
+        safeRevoke(form.thumbnailUrl as string);
+      }
+      (form.bannerUrls || []).forEach((url) => {
+        if (url && url.toString().startsWith('blob:')) {
+          safeRevoke(url.toString());
+        }
+      });
+      // Reset single product media fields
+      setField('thumbnailUrl', '' as unknown as NewProduct['thumbnailUrl']);
+      setField('bannerUrls', [] as unknown as NewProduct['bannerUrls']);
+      setThumbFile(null);
+      setBannerFiles([]);
+      if (thumbInputRef.current) thumbInputRef.current.value = "";
+      if (bannerInputRef.current) bannerInputRef.current.value = "";
+    }
+  }, [form.productType, form.thumbnailUrl, form.bannerUrls, safeRevoke, setField, setThumbFile, setBannerFiles]);
 
   return (
     <div className="bg-white shadow-sm ring-1 ring-gray-200/60 rounded-2xl overflow-hidden">
