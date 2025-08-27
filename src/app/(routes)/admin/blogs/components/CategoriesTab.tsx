@@ -57,24 +57,12 @@ export default function CategoriesTab() {
   const fetchCategories = async () => {
     try {
       setIsLoading(true);
-      const response = await blogCategoryService.getCategoriesWithCount();
+      // The service now returns properly typed data
+      const categories = await blogCategoryService.getCategoriesWithCount();
+      console.log('Fetched categories:', categories);
       
-      // Type assertion to handle the backend response
-      const backendCategories = response as unknown as BackendBlogCategory[];
-      console.log('Fetched categories:', backendCategories);
-      
-      // Map the backend categories to our frontend interface
-      const formattedCategories: CategoryWithCount[] = backendCategories.map(cat => ({
-        id: cat._id, // Map _id to id
-        name: cat.name,
-        slug: cat.slug,
-        description: cat.description || '',
-        active: cat.active !== false, // default to true if not specified
-        count: cat.count || 0
-      }));
-      
-      console.log('Formatted categories:', formattedCategories);
-      setCategories(formattedCategories);
+      // The categories are already in the correct format from the service
+      setCategories(categories);
       setError(null);
     } catch (err) {
       console.error('Failed to fetch categories:', err);
