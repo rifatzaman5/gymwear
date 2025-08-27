@@ -2,7 +2,19 @@
 import axios from 'axios';
 import { getAuthHeader } from '@/helper/helper';
 
-// Types
+// Types for the backend response
+interface BackendBlogCategory {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  active: boolean;
+  count?: number; // Added count property
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// Frontend types
 export interface BlogCategory {
   id: string;
   name: string;
@@ -20,6 +32,13 @@ export interface BlogCategoryInput {
 
 export interface BlogCategoryWithCount extends BlogCategory {
   count: number;
+}
+
+// API Response type
+interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
@@ -50,10 +69,25 @@ const blogCategoryService = {
    */
   getCategoriesWithCount: async (): Promise<BlogCategoryWithCount[]> => {
     try {
-      const response = await axios.get(`${API_URL}/blog-categories/with-count`);
-      return response.data.data;
+      const response = await axios.get<ApiResponse<BackendBlogCategory[]>>(
+        `${API_URL}/blog-categories/with-count`
+      );
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to fetch categories');
+      }
+      
+      // Transform backend data to frontend format
+      return response.data.data.map(category => ({
+        id: category._id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        active: category.active,
+        count: category.count || 0 // Count is now properly typed
+      }));
     } catch (error) {
-      console.error('Error fetching blog categories with count:', error);
+      console.error('Error fetching blog categories with counts:', error);
       throw error;
     }
   },
