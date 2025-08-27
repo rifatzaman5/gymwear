@@ -6,7 +6,7 @@ import { FiPlus } from 'react-icons/fi';
 import Tabs from './components/Tabs';
 import AllProducts, { type Product } from './components/AllProducts';
 import CategoriesTab, { type Category, type CategoryWithCount } from './components/CategoriesTab';
-import CreateProductForm from './components/CreateProductForm';
+import CreateProductForm from './components/CreateProduct';
 import ColorsSizesTab from './components/ColorsSizesTab';
 import CategoryModal, { type CategoryInput } from './components/CategoryModal';
 import { categoryService } from './services/categoryService';
