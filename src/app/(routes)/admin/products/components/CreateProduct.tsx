@@ -199,6 +199,53 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
         
         // Add colorMedia if available
         if (Object.keys(colorMedia).length > 0) {
+          // Process all blob URLs to files first
+          const blobPromises: Promise<void>[] = [];
+          
+          // Process color thumbnails
+          for (const [color, media] of Object.entries(colorMedia)) {
+            if (media.thumbnailUrl && media.thumbnailUrl.startsWith('blob:')) {
+              const thumbPromise = async () => {
+                try {
+                  const response = await fetch(media.thumbnailUrl as string);
+                  const blob = await response.blob();
+                  // Always use color-prefixed filename for thumbnails
+                  const file = new File([blob], `${color}-thumb.jpg`, { type: blob.type });
+                  fd.append('colorThumbnail', file); // Use 'colorThumbnail' field for color-specific thumbnails
+                  console.log(`Added thumbnail for color ${color}:`, file.name);
+                } catch (error) {
+                  console.error(`Failed to process thumbnail for ${color}:`, error);
+                }
+              };
+              blobPromises.push(thumbPromise());
+            }
+            
+            // Process color banners
+            for (let i = 0; i < media.bannerUrls.length; i++) {
+              const url = media.bannerUrls[i];
+              if (url && url.startsWith('blob:')) {
+                const bannerPromise = async () => {
+                  try {
+                    const response = await fetch(url as string);
+                    const blob = await response.blob();
+                    const file = new File([blob], `${color}-banner-${i}.jpg`, { type: blob.type });
+                    fd.append('colorBanner', file); // Use 'colorBanner' field for color-specific banners
+                    console.log(`Added banner for color ${color}, index ${i}:`, file.name);
+                  } catch (error) {
+                    console.error(`Failed to process banner for ${color} at index ${i}:`, error);
+                  }
+                };
+                blobPromises.push(bannerPromise());
+              }
+            }
+          }
+          
+          // Wait for all blob processing to complete
+          console.log('Waiting for all blob promises to resolve...');
+          await Promise.all(blobPromises);
+          console.log('All blob promises resolved.');
+          
+          // Add colorMedia data
           fd.append("colorMedia", JSON.stringify(colorMedia));
         }
 
@@ -216,7 +263,7 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
     }
   };
 
-  const setField = <K extends keyof NewProduct>(key: K, value: NewProduct[K]) => {
+  const setField = <K extends keyof ProductFormLike>(key: K, value: ProductFormLike[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -265,7 +312,7 @@ export default function CreateProduct({ categories, colorOptions, sizeOptions, o
         [color]: {
           thumbnailUrl: url,
           bannerUrls: prev[color]?.bannerUrls || [],
-          thumbName: file.name,
+          thumbName: `${color}-thumb.jpg`, // Always use color-prefixed filename
         },
       };
     });

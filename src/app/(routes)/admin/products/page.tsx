@@ -7,6 +7,7 @@ import Tabs from './components/Tabs';
 import AllProducts, { type Product } from './components/AllProducts';
 import CategoriesTab, { type Category, type CategoryWithCount } from './components/CategoriesTab';
 import CreateProductForm from './components/CreateProduct';
+import EditProduct from './components/EditProduct';
 import ColorsSizesTab from './components/ColorsSizesTab';
 import CategoryModal, { type CategoryInput } from './components/CategoryModal';
 import { categoryService } from './services/categoryService';
@@ -17,7 +18,8 @@ import { productService } from './services/productService';
 // slugify now provided by productCreateService
 
 const ProductsPage = () => {
-  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'attributes' | 'create'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'attributes' | 'create' | 'edit'>('all');
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
 
   // Products state
   const [products, setProducts] = useState<Product[]>([]);
@@ -202,6 +204,12 @@ const ProductsPage = () => {
     }
   };
 
+  // Edit product handler
+  const handleEditProduct = (id: string) => {
+    setEditingProductId(id);
+    setActiveTab('edit');
+  };
+
   // Delete product with confirm, optimistic UI, and refetch
   const handleDeleteProduct = async (id: string) => {
     if (!confirm('Are you sure you want to delete this product?')) return;
@@ -292,6 +300,7 @@ const ProductsPage = () => {
             )}
             <AllProducts
               products={products}
+              onEdit={handleEditProduct}
               onDelete={handleDeleteProduct}
             />
           </>
@@ -318,6 +327,26 @@ const ProductsPage = () => {
           colorOptions={colorOptions}
           sizeOptions={sizeOptions}
           onManageAttributes={() => setActiveTab('attributes')}
+        />
+      )}
+      
+      {activeTab === 'edit' && editingProductId && (
+        <EditProduct
+          productId={editingProductId}
+          categories={categories.filter((c) => c.active)}
+          colorOptions={colorOptions}
+          sizeOptions={sizeOptions}
+          onManageAttributes={() => setActiveTab('attributes')}
+          onCancel={() => {
+            setActiveTab('all');
+            setEditingProductId(null);
+          }}
+          onSuccess={() => {
+            setActiveTab('all');
+            setEditingProductId(null);
+            loadProducts();
+            showToast('Product updated successfully', 'success');
+          }}
         />
       )}
 

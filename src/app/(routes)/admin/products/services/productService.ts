@@ -12,6 +12,12 @@ export interface ProductVariantDTO {
   discountedPrice?: number;
 }
 
+export interface ColorMediaData {
+  thumbnailUrl?: string;
+  bannerUrls: string[];
+  thumbName?: string;
+}
+
 export interface ProductDTO {
   _id: string;
   name: string;
@@ -25,6 +31,7 @@ export interface ProductDTO {
   bannerUrls?: string[];
   productType?: 'single' | 'variant';
   variants?: ProductVariantDTO[];
+  colorMedia?: Record<string, ColorMediaData>;
 }
 
 export interface ProductUI {
@@ -40,6 +47,7 @@ export interface ProductUI {
   bannerUrls?: string[];
   productType?: 'single' | 'variant';
   variants?: ProductVariantDTO[];
+  colorMedia?: Record<string, ColorMediaData>;
 }
 
 function mapToUI(dto: ProductDTO): ProductUI {
@@ -65,6 +73,7 @@ function mapToUI(dto: ProductDTO): ProductUI {
     bannerUrls: absBanners,
     productType: dto.productType,
     variants: dto.variants ?? [],
+    colorMedia: dto.colorMedia,
   };
 }
 
@@ -87,6 +96,22 @@ export const productService = {
       throw err;
     }
   },
+  async getProductById(id: string): Promise<ProductUI> {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/products/${id}`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      });
+      const data = res.data?.data ?? res.data;
+      if (!data || typeof data !== 'object') throw new Error('Unexpected getProductById response');
+      return mapToUI(data as ProductDTO);
+    } catch (err) {
+      console.error(`Error fetching product ${id}:`, err);
+      throw err;
+    }
+  },
   async createProduct(formData: FormData): Promise<ProductUI> {
     console.log("formData", formData);
     
@@ -99,6 +124,17 @@ export const productService = {
     });
     const data = res.data?.data ?? res.data;
     if (!data || typeof data !== 'object') throw new Error('Unexpected createProduct response');
+    return mapToUI(data as ProductDTO);
+  },
+  async updateProduct(id: string, formData: FormData): Promise<ProductUI> {
+    const res = await axios.put(`${API_BASE_URL}/products/${id}`, formData, {
+      headers: {
+        ...getAuthHeader(),
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    const data = res.data?.data ?? res.data;
+    if (!data || typeof data !== 'object') throw new Error('Unexpected updateProduct response');
     return mapToUI(data as ProductDTO);
   },
   async deleteProduct(id: string): Promise<void> {

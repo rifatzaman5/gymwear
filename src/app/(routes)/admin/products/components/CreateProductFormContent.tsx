@@ -2,10 +2,11 @@
 import React from "react";
 import Image from "next/image";
 import type { NewProduct } from "./CreateProduct";
+import type { Product } from "./AllProducts";
 import type { Category } from "./CategoriesTab";
 
 interface CreateProductFormContentProps {
-  form: NewProduct;
+  form: NewProduct | Product;
   errors: Record<string, string>;
   isVariant: boolean;
   slug: string;
@@ -31,7 +32,7 @@ interface CreateProductFormContentProps {
   variantCombos: { color: string; size: string }[];
 
   // handlers
-  setField: <K extends keyof NewProduct>(key: K, value: NewProduct[K]) => void;
+  setField: <K extends keyof (NewProduct | Product)>(key: K, value: (NewProduct | Product)[K]) => void;
   handleSubmit: (e: React.FormEvent) => void;
   onManageAttributes?: () => void;
   onReset: () => void;
@@ -64,7 +65,11 @@ interface CreateProductFormContentProps {
   removeColorBannerAt: (color: string, index: number) => void;
 }
 
-export default function CreateProductFormContent(props: CreateProductFormContentProps) {
+interface ExtendedProps extends CreateProductFormContentProps {
+  isEdit?: boolean;
+}
+
+export default function CreateProductFormContent(props: ExtendedProps) {
   const {
     form,
     errors,
@@ -115,7 +120,7 @@ export default function CreateProductFormContent(props: CreateProductFormContent
       {/* Header */}
       <div className="px-6 py-5 flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-xl font-semibold text-gray-900 tracking-tight">Create Product</h3>
+          <h3 className="text-xl font-semibold text-gray-900 tracking-tight">{props.isEdit ? 'Edit Product' : 'Create Product'}</h3>
           <p className="mt-1 text-sm text-gray-500">Add a new item to your catalogue. Fields marked with <span className="font-medium text-gray-700">*</span> are required.</p>
         </div>
         {/* Status quick-set */}

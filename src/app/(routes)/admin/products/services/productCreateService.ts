@@ -1,5 +1,18 @@
 // src/app/(routes)/admin/products/services/productCreateService.ts
 
+import type { NewProduct } from "../components/CreateProduct";
+import type { Product } from "../components/AllProducts";
+
+// Common type that can be used for both NewProduct and Product
+export type ProductBase = {
+  name: string;
+  category: string;
+  thumbnailUrl?: string;
+  bannerUrls?: string[];
+  status: 'published' | 'draft' | 'out_of_stock';
+  productType: 'single' | 'variant';
+};
+
 export type ProductStatus = 'published' | 'draft' | 'out_of_stock';
 export type ProductType = 'single' | 'variant';
 
@@ -12,18 +25,8 @@ export interface Variant {
   discountedPrice?: number;
 }
 
-export interface ProductFormLike {
-  name: string;
-  category: string;
-  price: number;
-  stock: number;
-  status: ProductStatus;
-  thumbnailUrl?: string;
-  bannerUrls?: string[];
-  productType: ProductType;
-  discountedPrice?: number;
-  variants?: Variant[];
-}
+// Common type that can be used for both NewProduct and Product
+export type ProductFormLike = NewProduct | Product;
 
 export function slugify(str: string): string {
   return str
