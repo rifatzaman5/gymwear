@@ -1,7 +1,23 @@
-"use client";
-import React from "react";
-import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle } from "react-icons/fi";
+// src/app/(routes)/admin/blogs/components/CategoriesTab.tsx
+'use client';
 
+import React, { useState, useEffect } from 'react';
+import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import CategoryModal, { type CategoryInput } from '../../products/components/CategoryModal';
+import blogCategoryService from '../services/blogCategoryService';
+import { toast } from 'react-hot-toast';
+
+// Interface for the raw category data from the backend
+type BackendBlogCategory = {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  active?: boolean;
+  count?: number;
+};
+
+// Frontend category interface with normalized ID
 export interface Category {
   id: string;
   name: string;
@@ -10,60 +26,286 @@ export interface Category {
   active: boolean;
 }
 
+// Extended interface that includes the count
 export interface CategoryWithCount extends Category {
   count: number;
 }
 
-interface CategoriesTabProps {
-  categories: CategoryWithCount[];
-  onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
-  onToggleActive: (id: string) => void;
-}
+export default function CategoriesTab() {
+  const [categories, setCategories] = useState<CategoryWithCount[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Modal state
+  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+  const [categoryModalMode, setCategoryModalMode] = useState<'create' | 'edit'>('create');
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
-export default function CategoriesTab({ categories, onEdit, onDelete, onToggleActive }: CategoriesTabProps) {
-  return (
-    <div className="bg-white shadow sm:rounded-lg">
-      <div className="px-4 py-5 sm:p-6">
-        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Categories</h3>
-        {categories.length === 0 ? (
-          <p className="text-sm text-gray-500">No categories found.</p>
-        ) : (
-          <ul role="list" className="divide-y divide-gray-200">
-            {categories.map((cat) => (
-              <li key={cat.id} className="py-4 flex items-center justify-between">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-sm font-semibold">
-                    {cat.name.charAt(0).toUpperCase()}
-                  </span>
-                  <div className="truncate">
-                    <p className="text-sm font-medium text-gray-900 truncate">{cat.name}</p>
-                    <p className="text-xs text-gray-500 truncate">/{cat.slug}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                    {cat.count} {cat.count === 1 ? "blog" : "blogs"}
-                  </span>
-                  <button
-                    title={cat.active ? "Set inactive" : "Set active"}
-                    onClick={() => onToggleActive(cat.id)}
-                    className={"text-sm " + (cat.active ? "text-green-600 hover:text-green-700" : "text-gray-400 hover:text-gray-500")}
-                  >
-                    {cat.active ? <FiCheckCircle className="h-5 w-5" /> : <FiXCircle className="h-5 w-5" />}
-                  </button>
-                  <button title="Edit" onClick={() => onEdit(cat.id)} className="text-indigo-600 hover:text-indigo-800">
-                    <FiEdit2 className="h-5 w-5" />
-                  </button>
-                  <button title="Delete" onClick={() => onDelete(cat.id)} className="text-red-600 hover:text-red-800">
-                    <FiTrash2 className="h-5 w-5" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+  // Fetch categories when component mounts
+  useEffect(() => {
+    fetchCategories();
+
+    // Listen for the custom event to open create modal
+    const handleOpenCreate = () => openCreateCategory();
+    window.addEventListener('openCreateCategory', handleOpenCreate);
+    
+    return () => {
+      window.removeEventListener('openCreateCategory', handleOpenCreate);
+    };
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      setIsLoading(true);
+      const response = await blogCategoryService.getCategoriesWithCount();
+      
+      // Type assertion to handle the backend response
+      const backendCategories = response as unknown as BackendBlogCategory[];
+      console.log('Fetched categories:', backendCategories);
+      
+      // Map the backend categories to our frontend interface
+      const formattedCategories: CategoryWithCount[] = backendCategories.map(cat => ({
+        id: cat._id, // Map _id to id
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description || '',
+        active: cat.active !== false, // default to true if not specified
+        count: cat.count || 0
+      }));
+      
+      console.log('Formatted categories:', formattedCategories);
+      setCategories(formattedCategories);
+      setError(null);
+    } catch (err) {
+      console.error('Failed to fetch categories:', err);
+      setError('Failed to load categories. Please try again.');
+      setCategories([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const openCreateCategory = () => {
+    setEditingCategory(null);
+    setCategoryModalMode('create');
+    setCategoryModalOpen(true);
+  };
+
+  const openEditCategory = (id: string) => {
+    const cat = categories.find((c) => c.id === id) || null;
+    setEditingCategory(cat);
+    setCategoryModalMode('edit');
+    setCategoryModalOpen(true);
+  };
+
+  const handleSubmitCategory = async (data: CategoryInput) => {
+    try {
+      if (categoryModalMode === 'create') {
+        await blogCategoryService.createCategory({
+          name: data.name,
+          slug: data.slug || blogCategoryService.slugify(data.name),
+          description: data.description,
+          active: data.active,
+        });
+        toast.success('Category created successfully');
+      } else if (editingCategory) {
+        await blogCategoryService.updateCategory(editingCategory.id, {
+          name: data.name,
+          slug: data.slug || blogCategoryService.slugify(data.name),
+          description: data.description,
+          active: data.active,
+        });
+        toast.success('Category updated successfully');
+      }
+      
+      setCategoryModalOpen(false);
+      fetchCategories(); // Refresh the list
+    } catch (error) {
+      console.error('Error submitting category:', error);
+      toast.error('Failed to save category. Please try again.');
+    }
+  };
+
+  const handleDeleteCategory = async (id: string) => {
+    // Optional: Add confirmation dialog
+    const confirmDelete = window.confirm('Are you sure you want to delete this category? This action cannot be undone.');
+    if (!confirmDelete) return;
+
+    try {
+      await blogCategoryService.deleteCategory(id);
+      toast.success('Category deleted successfully');
+      fetchCategories(); // Refresh the list
+    } catch (error) {
+      console.error('Error deleting category:', error);
+      
+      // More specific error handling
+      let errorMessage = 'Failed to delete category';
+      
+      if (error && typeof error === 'object') {
+        const axiosError = error as { response?: { data?: { message?: string }, status?: number } };
+        
+        // Check if it's a 409 Conflict (category in use)
+        if (axiosError.response?.status === 409) {
+          errorMessage = 'Cannot delete category: It is currently being used by one or more blog posts. Please reassign or delete those blogs first.';
+        } else if (axiosError.response?.data?.message) {
+          errorMessage = axiosError.response.data.message;
+        } else if (error instanceof Error) {
+          errorMessage = error.message;
+        }
+      }
+      
+      toast.error(errorMessage);
+    }
+  };
+
+  const handleToggleActiveCategory = async (id: string) => {
+    console.log('Toggle active called with ID:', id);
+    
+    if (!id || id === undefined || id === 'undefined') {
+      console.error('No category ID provided or ID is undefined');
+      toast.error('Error: No category selected');
+      return;
+    }
+    
+    // Optimistically update the UI
+    setCategories(prevCategories => 
+      prevCategories.map(cat => 
+        cat.id === id ? { ...cat, active: !cat.active } : cat
+      )
+    );
+    
+    try {
+      const updatedCategory = await blogCategoryService.toggleCategoryActive(id);
+      
+      if (!updatedCategory) {
+        throw new Error('No response from server');
+      }
+      
+      // Verify the server's response matches our optimistic update
+      if (updatedCategory.active !== !categories.find(c => c.id === id)?.active) {
+        // If not, refetch to ensure consistency
+        fetchCategories();
+      }
+      
+      toast.success(`Category ${updatedCategory.active ? 'activated' : 'deactivated'} successfully`);
+    } catch (error: unknown) {
+      // Revert optimistic update on error
+      fetchCategories();
+      
+      console.error('Error toggling category active status:', error);
+      let errorMessage = 'Failed to update category status';
+      
+      if (error && typeof error === 'object') {
+        const axiosError = error as { response?: { data?: { message?: string } } };
+        if (axiosError.response?.data?.message) {
+          errorMessage = axiosError.response.data.message;
+        } else if (error instanceof Error) {
+          errorMessage = error.message;
+        }
+      }
+      
+      toast.error(`Error: ${errorMessage}`);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
       </div>
-    </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+        {error}
+        <button 
+          onClick={() => fetchCategories()} 
+          className="ml-2 underline"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="bg-white shadow sm:rounded-lg">
+        <div className="px-4 py-5 sm:p-6">
+          <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Categories</h3>
+          {categories.length === 0 ? (
+            <p className="text-sm text-gray-500">No categories found.</p>
+          ) : (
+            <ul role="list" className="divide-y divide-gray-200">
+              {categories.map((cat) => (
+                <li key={cat.id} className="py-4 flex items-center justify-between">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-sm font-semibold">
+                      {cat.name.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="truncate">
+                      <p className="text-sm font-medium text-gray-900 truncate">{cat.name}</p>
+                      <p className="text-xs text-gray-500 truncate">/{cat.slug}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                      {cat.count} {cat.count === 1 ? "blog" : "blogs"}
+                    </span>
+                    <button
+                      title={cat.active ? "Set inactive" : "Set active"}
+                      onClick={() => {
+                        console.log('Button clicked for category:', cat); // Debug log
+                        if (cat.id) {
+                          handleToggleActiveCategory(cat.id);
+                        } else {
+                          console.error('Category has no ID:', cat);
+                          toast.error('Error: Category ID is missing');
+                        }
+                      }}
+                      className={"text-sm " + (cat.active ? "text-green-600 hover:text-green-700" : "text-gray-400 hover:text-gray-500")}
+                    >
+                      {cat.active ? <FiCheckCircle className="h-5 w-5" /> : <FiXCircle className="h-5 w-5" />}
+                    </button>
+                    <button 
+                      title="Edit" 
+                      onClick={() => openEditCategory(cat.id)} 
+                      className="text-indigo-600 hover:text-indigo-800"
+                    >
+                      <FiEdit2 className="h-5 w-5" />
+                    </button>
+                    <button 
+                      title="Delete" 
+                      onClick={() => handleDeleteCategory(cat.id)} 
+                      className="text-red-600 hover:text-red-800"
+                    >
+                      <FiTrash2 className="h-5 w-5" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <CategoryModal
+        open={categoryModalOpen}
+        mode={categoryModalMode}
+        initial={
+          editingCategory
+            ? { 
+                name: editingCategory.name, 
+                description: editingCategory.description, 
+                active: editingCategory.active 
+              }
+            : undefined
+        }
+        onClose={() => setCategoryModalOpen(false)}
+        onSubmit={handleSubmitCategory}
+      />
+    </>
   );
 }

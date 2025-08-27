@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import ClientLayout from "@/components/ClientLayout";
+import { Toaster } from 'react-hot-toast';
 import "./globals.css";
 import '@fortawesome/fontawesome-free/css/all.css';
 
@@ -28,6 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900 min-h-screen`}>
+        <Toaster position="top-center" />
         <ClientLayout>
           {children}
         </ClientLayout>

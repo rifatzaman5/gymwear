@@ -1,0 +1,196 @@
+// blogCategoryService.ts
+import axios from 'axios';
+import { getAuthHeader } from '@/helper/helper';
+
+// Types
+export interface BlogCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  active: boolean;
+}
+
+export interface BlogCategoryInput {
+  name: string;
+  slug?: string;
+  description: string;
+  active: boolean;
+}
+
+export interface BlogCategoryWithCount extends BlogCategory {
+  count: number;
+}
+
+const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+
+// Helper function to get auth headers
+
+/**
+ * Service for managing blog categories
+ */
+const blogCategoryService = {
+  /**
+   * Get all blog categories
+   * @returns Promise with array of blog categories
+   */
+  getAllCategories: async (): Promise<BlogCategory[]> => {
+    try {
+      const response = await axios.get(`${API_URL}/blog-categories`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching blog categories:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Get blog categories with post counts
+   * @returns Promise with array of blog categories with counts
+   */
+  getCategoriesWithCount: async (): Promise<BlogCategoryWithCount[]> => {
+    try {
+      const response = await axios.get(`${API_URL}/blog-categories/with-count`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching blog categories with count:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Get a single blog category by ID
+   * @param id Category ID
+   * @returns Promise with blog category
+   */
+  getCategoryById: async (id: string): Promise<BlogCategory> => {
+    try {
+      const response = await axios.get(`${API_URL}/blog-categories/${id}`);
+      return response.data.data;
+    } catch (error) {
+      console.error(`Error fetching blog category ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Create a new blog category
+   * @param category Blog category data
+   * @returns Promise with created blog category
+   */
+  createCategory: async (category: BlogCategoryInput): Promise<BlogCategory> => {
+    try {
+      const response = await axios.post(`${API_URL}/blog-categories`, category, {
+        headers: getAuthHeader()
+      });
+      return response.data.data;
+    } catch (error) {
+      console.error('Error creating blog category:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Update an existing blog category
+   * @param id Category ID
+   * @param category Updated blog category data
+   * @returns Promise with updated blog category
+   */
+  updateCategory: async (id: string, category: BlogCategoryInput): Promise<BlogCategory> => {
+    try {
+      const response = await axios.put(`${API_URL}/blog-categories/${id}`, category, {
+        headers: getAuthHeader()
+      });
+      return response.data.data;
+    } catch (error) {
+      console.error(`Error updating blog category ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Delete a blog category
+   * @param id Category ID
+   * @returns Promise with success message
+   */
+  deleteCategory: async (id: string): Promise<{ success: boolean; message: string }> => {
+    try {
+      const response = await axios.delete(`${API_URL}/blog-categories/${id}`, {
+        headers: getAuthHeader()
+      });
+      return { success: true, message: response.data.message };
+    } catch (error) {
+      console.error(`Error deleting blog category ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Toggle the active status of a blog category
+   * @param id Category ID
+   * @returns Promise with updated blog category
+   */
+  toggleCategoryActive: async (id: string): Promise<BlogCategory> => {
+    if (!id) {
+      console.error('No category ID provided for toggle');
+      throw new Error('Category ID is required');
+    }
+    
+    try {
+      console.log(`Making PATCH request to: ${API_URL}/blog-categories/${id}/toggle-active`);
+      const response = await axios.patch(
+        `${API_URL}/blog-categories/${id}/toggle-active`, 
+        {},
+        {
+          headers: {
+            ...getAuthHeader(),
+            'Content-Type': 'application/json'
+          },
+          withCredentials: true
+        }
+      );
+      
+      if (!response.data || !response.data.data) {
+        throw new Error('Invalid response from server');
+      }
+      
+      return response.data.data;
+    } catch (error) {
+      console.error(`Error toggling blog category ${id} active status:`, error);
+      
+      // Provide more detailed error information
+      if (axios.isAxiosError(error)) {
+        const errorMessage = error.response?.data?.message || error.message;
+        console.error('Axios error details:', {
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          data: error.response?.data,
+          config: {
+            url: error.config?.url,
+            method: error.config?.method,
+            headers: error.config?.headers
+          }
+        });
+        throw new Error(errorMessage || 'Failed to toggle category status');
+      }
+      
+      throw error instanceof Error ? error : new Error('An unknown error occurred');
+    }
+  },
+
+  /**
+   * Helper function to slugify a string
+   * @param text Text to slugify
+   * @returns Slugified string
+   */
+  slugify: (text: string): string => {
+    return text
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
+};
+
+export default blogCategoryService;
