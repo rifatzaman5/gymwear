@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import Image from "next/image";
 import blogCategoryService from "../services/blogCategoryService";
 import blogService from "../services/blogService";
+import authorService, { Author } from "../services/authorService";
 import { toast } from "react-hot-toast";
 import { Blog } from "./AllBlogs";
 
@@ -19,6 +20,8 @@ export type BlogFormData = {
   content?: string;
   categoryId: string;
   category?: string;
+  authorId?: string;
+  author?: string;
   status: "published" | "draft";
   image: string;
   thumbnail?: string;
@@ -49,6 +52,8 @@ export default function BlogForm({
     content: initialData?.content || "",
     categoryId: initialData?.categoryId || "",
     category: initialData?.category || "",
+    authorId: (initialData as any)?.authorId || "",
+    author: (initialData as any)?.author || "",
     status: initialData?.status || "draft",
     image: initialData?.image || "",
     thumbnail: initialData?.thumbnail,
@@ -64,6 +69,7 @@ export default function BlogForm({
   const [thumbnailImage, setThumbnailImage] = useState<FileWithPreview | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [authors, setAuthors] = useState<Author[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"content" | "seo">("content");
 
@@ -84,14 +90,20 @@ export default function BlogForm({
   useEffect(() => {
     const loadData = async () => {
       try {
-        // Load categories
-        const categoriesData = await blogCategoryService.getAllCategories();
+        // Load categories and authors
+        const [categoriesData, authorsData] = await Promise.all([
+          blogCategoryService.getAllCategories(),
+          authorService.getAuthorsForDropdown()
+        ]);
+        
         setCategories(
           categoriesData.map((cat: any) => ({
             id: cat.id,
             name: cat.name,
           }))
         );
+        
+        setAuthors(authorsData);
 
         // If editing, load full blog details to get SEO fields
         if (mode === "edit" && initialData?.id) {
@@ -99,6 +111,8 @@ export default function BlogForm({
           const updatedForm = {
             ...form,
             content: fullBlog.content || "",
+            authorId: (fullBlog as any).authorId || "",
+            author: (fullBlog as any).author || "",
             metaTitle: (fullBlog as any).metaTitle || "",
             metaDescription: (fullBlog as any).metaDescription || "",
             metaKeywords: (fullBlog as any).metaKeywords || "",
@@ -136,6 +150,7 @@ export default function BlogForm({
     if (!form.slug?.trim()) e.slug = "Slug is required";
     if (!/^[a-z0-9-]+$/.test(form.slug)) e.slug = "Slug can only contain lowercase letters, numbers, and hyphens";
     if (!form.categoryId) e.categoryId = "Category is required";
+    if (!form.authorId) e.authorId = "Author is required";
     if (!form.content?.trim()) e.content = "Content is required";
 
     // For create mode, require cover image
@@ -203,6 +218,7 @@ export default function BlogForm({
       formData.append("slug", form.slug);
       formData.append("content", form.content || "");
       formData.append("categoryId", form.categoryId);
+      formData.append("authorId", form.authorId || "");
       formData.append("status", form.status);
       
       // Handle tags
@@ -231,6 +247,7 @@ export default function BlogForm({
       const submitData: BlogFormData = {
         ...form,
         category: categories.find((cat) => cat.id === form.categoryId)?.name || form.category,
+        author: authors.find((author) => author.id === form.authorId)?.name || form.author,
         image: result.image || form.image,
         thumbnail: result.thumbnail || form.thumbnail,
         metaTitle: fallbackMetaTitle,
@@ -246,6 +263,7 @@ export default function BlogForm({
           slug: "",
           content: "",
           categoryId: "",
+          authorId: "",
           status: "draft",
           image: "",
           thumbnail: undefined,
@@ -400,6 +418,31 @@ export default function BlogForm({
               {mode === "edit" && (
                 <div className="mt-1 text-xs text-gray-500">
                   Current category ID: {form.categoryId || "None selected"}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Author</label>
+              <select
+                className="mt-1 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                value={form.authorId}
+                onChange={(e) => setField("authorId", e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Select an author
+                </option>
+                {authors.map((author) => (
+                  <option key={author.id} value={author.id}>
+                    {author.name}
+                  </option>
+                ))}
+              </select>
+              {errors.authorId && <p className="mt-1 text-sm text-red-600">{errors.authorId}</p>}
+              {mode === "edit" && (
+                <div className="mt-1 text-xs text-gray-500">
+                  Current author ID: {form.authorId || "None selected"}
                 </div>
               )}
             </div>

@@ -6,13 +6,14 @@ import { FiPlus } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import Tabs from '../products/components/Tabs';
 import CategoriesTab from './components/CategoriesTab';
+import AuthorsTab from './components/AuthorsTab';
 import AllBlogs, { type Blog } from './components/AllBlogs';
 import CreateBlog from './components/CreateBlog';
 import EditBlog from './components/EditBlog';
 import blogService from './services/blogService';
 
 const BlogsPage = () => {
-  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'create' | 'edit'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'authors' | 'create' | 'edit'>('all');
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
@@ -107,6 +108,8 @@ const BlogsPage = () => {
             <FiPlus className="-ml-1 mr-2 h-5 w-5" />
             Add Category
           </button>
+        ) : activeTab === 'authors' ? (
+          null
         ) : (
           <button
             onClick={() => setActiveTab('create')}
@@ -123,10 +126,11 @@ const BlogsPage = () => {
           tabs={[
             { key: 'all', label: 'All Blogs', count: blogs.length },
             { key: 'categories', label: 'Blog Categories' },
+            { key: 'authors', label: 'Authors' },
             { key: 'create', label: 'Create Blog' },
           ]}
           activeKey={activeTab}
-          onChange={(key) => setActiveTab(key as 'all' | 'categories' | 'create')}
+          onChange={(key) => setActiveTab(key as 'all' | 'categories' | 'authors' | 'create')}
         />
       )}
 
@@ -145,6 +149,8 @@ const BlogsPage = () => {
       )}
 
       {activeTab === 'categories' && <CategoriesTab />}
+
+      {activeTab === 'authors' && <AuthorsTab />}
 
       {activeTab === 'create' && (
         <CreateBlog />
