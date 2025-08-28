@@ -4,18 +4,9 @@
 import React, { useState, useEffect } from 'react';
 import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import CategoryModal, { type CategoryInput } from '../../products/components/CategoryModal';
-import blogCategoryService from '../services/blogCategoryService';
+import blogCategoryService  from '../services/blogCategoryService';
 import { toast } from 'react-hot-toast';
 
-// Interface for the raw category data from the backend
-type BackendBlogCategory = {
-  _id: string;
-  name: string;
-  slug: string;
-  description?: string;
-  active?: boolean;
-  count?: number;
-};
 
 // Frontend category interface with normalized ID
 export interface Category {

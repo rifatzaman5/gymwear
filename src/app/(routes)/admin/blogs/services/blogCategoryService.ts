@@ -34,6 +34,18 @@ export interface BlogCategoryWithCount extends BlogCategory {
   count: number;
 }
 
+// Blog Category Service interface
+export interface BlogCategoryService {
+  getAllCategories(): Promise<BlogCategory[]>;
+  getCategoriesWithCount(): Promise<BlogCategoryWithCount[]>;
+  getCategoryById(id: string): Promise<BlogCategory>;
+  createCategory(category: BlogCategoryInput): Promise<BlogCategory>;
+  updateCategory(id: string, category: BlogCategoryInput): Promise<BlogCategory>;
+  deleteCategory(id: string): Promise<{ success: boolean; message: string }>;
+  toggleCategoryActive(id: string): Promise<BlogCategory>;
+  slugify(text: string): string;
+}
+
 // API Response type
 interface ApiResponse<T> {
   success: boolean;
@@ -48,7 +60,7 @@ const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
 /**
  * Service for managing blog categories
  */
-const blogCategoryService = {
+const blogCategoryService: BlogCategoryService = {
   /**
    * Get all blog categories
    * @returns Promise with array of blog categories
@@ -165,50 +177,58 @@ const blogCategoryService = {
    * @returns Promise with updated blog category
    */
   toggleCategoryActive: async (id: string): Promise<BlogCategory> => {
-    if (!id) {
-      console.error('No category ID provided for toggle');
-      throw new Error('Category ID is required');
-    }
-    
     try {
-      console.log(`Making PATCH request to: ${API_URL}/blog-categories/${id}/toggle-active`);
-      const response = await axios.patch(
-        `${API_URL}/blog-categories/${id}/toggle-active`, 
-        {},
+      console.log(`Toggling active status for category ${id}...`);
+      
+      // Get the current category to verify it exists and get its current active status
+      const currentCategory = await blogCategoryService.getCategoryById(id);
+      console.log('Current category:', currentCategory);
+      
+      // Toggle the active status
+      const newActiveStatus = !currentCategory.active;
+      console.log(`New active status will be: ${newActiveStatus}`);
+      
+      // Make the API call to update the category
+      const response = await axios.patch<ApiResponse<BackendBlogCategory>>(
+        `${API_URL}/blog-categories/${id}/toggle-active`,
+        { active: newActiveStatus },
         {
           headers: {
-            ...getAuthHeader(),
-            'Content-Type': 'application/json'
-          },
-          withCredentials: true
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+          }
         }
       );
       
-      if (!response.data || !response.data.data) {
-        throw new Error('Invalid response from server');
+      console.log('Toggle active response:', response.data);
+      
+      if (!response.data.success) {
+        console.error('Error in toggle active response:', response.data);
+        throw new Error(response.data.message || 'Failed to toggle category active status');
       }
       
-      return response.data.data;
+      // Transform the backend response to match our frontend type
+      const updatedCategory = response.data.data;
+      return {
+        id: updatedCategory._id,
+        name: updatedCategory.name,
+        slug: updatedCategory.slug,
+        description: updatedCategory.description,
+        active: updatedCategory.active
+      };
+      
     } catch (error) {
-      console.error(`Error toggling blog category ${id} active status:`, error);
+      console.error('Error in toggleCategoryActive:', error);
       
-      // Provide more detailed error information
-      if (axios.isAxiosError(error)) {
-        const errorMessage = error.response?.data?.message || error.message;
-        console.error('Axios error details:', {
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-          data: error.response?.data,
-          config: {
-            url: error.config?.url,
-            method: error.config?.method,
-            headers: error.config?.headers
-          }
-        });
-        throw new Error(errorMessage || 'Failed to toggle category status');
+      // If we have a response with an error message, use that
+      if (axios.isAxiosError(error) && error.response) {
+        const errorMessage = error.response.data?.message || 'Failed to toggle category active status';
+        console.error('Server error:', error.response.data);
+        throw new Error(errorMessage);
       }
       
-      throw error instanceof Error ? error : new Error('An unknown error occurred');
+      // For other types of errors, rethrow with a generic message
+      throw error instanceof Error ? error : new Error('An unexpected error occurred while toggling category status');
     }
   },
 
