@@ -67,8 +67,15 @@ const blogCategoryService: BlogCategoryService = {
    */
   getAllCategories: async (): Promise<BlogCategory[]> => {
     try {
-      const response = await axios.get(`${API_URL}/blog-categories`);
-      return response.data.data;
+      const response = await axios.get<{data: BackendBlogCategory[]}>(`${API_URL}/blog-categories`);
+      // Map backend _id to frontend id
+      return response.data.data.map(category => ({
+        id: category._id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        active: category.active
+      }));
     } catch (error) {
       console.error('Error fetching blog categories:', error);
       throw error;
@@ -81,22 +88,18 @@ const blogCategoryService: BlogCategoryService = {
    */
   getCategoriesWithCount: async (): Promise<BlogCategoryWithCount[]> => {
     try {
-      const response = await axios.get<ApiResponse<BackendBlogCategory[]>>(
+      const response = await axios.get<{data: BackendBlogCategory[]}>(
         `${API_URL}/blog-categories/with-count`
       );
       
-      if (!response.data.success) {
-        throw new Error(response.data.message || 'Failed to fetch categories');
-      }
-      
       // Transform backend data to frontend format
       return response.data.data.map(category => ({
-        id: category._id,
+        id: category._id, // Map _id to id
         name: category.name,
         slug: category.slug,
         description: category.description,
         active: category.active,
-        count: category.count || 0 // Count is now properly typed
+        count: category.count || 0 // Ensure count is always a number
       }));
     } catch (error) {
       console.error('Error fetching blog categories with counts:', error);
@@ -111,8 +114,15 @@ const blogCategoryService: BlogCategoryService = {
    */
   getCategoryById: async (id: string): Promise<BlogCategory> => {
     try {
-      const response = await axios.get(`${API_URL}/blog-categories/${id}`);
-      return response.data.data;
+      const response = await axios.get<{data: BackendBlogCategory}>(`${API_URL}/blog-categories/${id}`);
+      const category = response.data.data;
+      return {
+        id: category._id, // Map _id to id
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        active: category.active
+      };
     } catch (error) {
       console.error(`Error fetching blog category ${id}:`, error);
       throw error;

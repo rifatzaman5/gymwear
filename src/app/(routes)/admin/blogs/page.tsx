@@ -1,28 +1,57 @@
 // src/app/(routes)/admin/blogs/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FiPlus } from 'react-icons/fi';
+import { toast } from 'react-hot-toast';
 import Tabs from '../products/components/Tabs';
 import CategoriesTab from './components/CategoriesTab';
 import AllBlogs, { type Blog } from './components/AllBlogs';
 import CreateBlogForm, { type NewBlog } from './components/CreateBlogForm';
+import blogService from './services/blogService';
 
 const BlogsPage = () => {
   const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'create'>('all');
+  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Sample blog data
-  const [blogs, setBlogs] = useState<Blog[]>([
-    { id: 'b1', title: '10 Tips to Improve Your Workout', category: 'Training', status: 'published', image: '/images/gym-blog-1.svg' },
-    { id: 'b2', title: 'Nutrition Basics for Athletes', category: 'Nutrition', status: 'draft', image: '/images/gym-blog-2.svg' },
-    { id: 'b3', title: 'How to Choose Running Shoes', category: 'Gear', status: 'published', image: '/images/gym-blog-3.svg' },
-  ]);
+  // Fetch blogs on component mount
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        setIsLoading(true);
+        const data = await blogService.getAllBlogs();
+        setBlogs(data);
+      } catch (error) {
+        console.error('Error fetching blogs:', error);
+        toast.error('Failed to load blogs');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (activeTab === 'all') {
+      fetchBlogs();
+    }
+  }, [activeTab]);
 
   // Blog creation handler
   const handleCreate = (data: NewBlog) => {
-    const id = `b-${Date.now()}`;
-    setBlogs((prev) => [...prev, { id, ...data }]);
+    // Type assertion to ensure data is treated as Blog type
+    setBlogs((prev) => [data as unknown as Blog, ...prev]);
     setActiveTab('all');
+  };
+  
+  // Blog deletion handler
+  const handleDelete = async (id: string) => {
+    try {
+      await blogService.deleteBlog(id);
+      setBlogs((prev) => prev.filter((b) => b.id !== id));
+      toast.success('Blog deleted successfully');
+    } catch (error) {
+      console.error('Error deleting blog:', error);
+      toast.error('Failed to delete blog');
+    }
   };
 
   return (
@@ -65,10 +94,17 @@ const BlogsPage = () => {
       />
 
       {activeTab === 'all' && (
-        <AllBlogs
-          blogs={blogs}
-          onDelete={(id) => setBlogs((prev) => prev.filter((b) => b.id !== id))}
-        />
+        isLoading ? (
+          <div className="flex justify-center py-10">
+            <div className="animate-pulse text-gray-500">Loading blogs...</div>
+          </div>
+        ) : (
+          <AllBlogs
+            blogs={blogs}
+            onDelete={handleDelete}
+            onEdit={(id) => console.log('Edit blog:', id)} // To be implemented later
+          />
+        )
       )}
 
       {activeTab === 'categories' && <CategoriesTab />}

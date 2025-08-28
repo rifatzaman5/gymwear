@@ -1,0 +1,242 @@
+// blogService.ts
+import axios from 'axios';
+import { getAuthHeader } from '@/helper/helper';
+
+// Types for the backend response
+interface BackendBlog {
+  _id: string;
+  title: string;
+  content?: string;
+  categoryId: string | {
+    _id: string;
+    name: string;
+  };
+  categoryName?: string;
+  status: 'published' | 'draft';
+  image: string;
+  thumbnail?: string;
+  slug: string;
+  views?: number;
+  tags?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// Frontend types
+export interface Blog {
+  id: string;
+  title: string;
+  content?: string;
+  category: string;
+  categoryId: string;
+  status: 'published' | 'draft';
+  image: string;
+  thumbnail?: string;
+  slug: string;
+  views?: number;
+  tags?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface BlogInput {
+  title: string;
+  slug: string;
+  content?: string;
+  categoryId: string;
+  status: 'published' | 'draft';
+  image: string;
+}
+
+// Blog Service interface
+export interface BlogService {
+  getAllBlogs(): Promise<Blog[]>;
+  getBlogById(id: string): Promise<Blog>;
+  createBlog(formData: FormData): Promise<Blog>;
+  updateBlog(id: string, blog: BlogInput): Promise<Blog>;
+  deleteBlog(id: string): Promise<{ success: boolean; message: string }>;
+}
+
+// API Response type
+interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
+const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+
+/**
+ * Service for managing blogs
+ */
+const blogService: BlogService = {
+  /**
+   * Get all blogs
+   * @returns Promise with array of blogs
+   */
+  getAllBlogs: async (): Promise<Blog[]> => {
+    try {
+      const response = await axios.get<ApiResponse<BackendBlog[]>>(`${API_URL}/blogs`);
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to fetch blogs');
+      }
+      
+      // Transform backend data to frontend format
+      return response.data.data.map(blog => ({
+        id: blog._id,
+        title: blog.title,
+        content: blog.content,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
+        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        status: blog.status,
+        image: blog.image,
+        thumbnail: blog.thumbnail,
+        slug: blog.slug,
+        views: blog.views,
+        tags: blog.tags,
+        createdAt: blog.createdAt,
+        updatedAt: blog.updatedAt
+      }));
+    } catch (error) {
+      console.error('Error fetching blogs:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Get a single blog by ID
+   * @param id Blog ID
+   * @returns Promise with blog
+   */
+  getBlogById: async (id: string): Promise<Blog> => {
+    try {
+      const response = await axios.get<ApiResponse<BackendBlog>>(`${API_URL}/blogs/${id}`);
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to fetch blog');
+      }
+      
+      const blog = response.data.data;
+      return {
+        id: blog._id,
+        title: blog.title,
+        content: blog.content,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
+        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        status: blog.status,
+        image: blog.image,
+        thumbnail: blog.thumbnail,
+        slug: blog.slug,
+        views: blog.views,
+        tags: blog.tags,
+        createdAt: blog.createdAt,
+        updatedAt: blog.updatedAt
+      };
+    } catch (error) {
+      console.error(`Error fetching blog ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Create a new blog
+   * @param formData Blog data with file
+   * @returns Promise with created blog
+   */
+  createBlog: async (formData: FormData): Promise<Blog> => {
+    try {
+      const response = await axios.post<ApiResponse<BackendBlog>>(
+        `${API_URL}/blogs`,
+        formData,
+        { headers: { ...getAuthHeader(), 'Content-Type': 'multipart/form-data' } }
+      );
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to create blog');
+      }
+      
+      const blog = response.data.data;
+      return {
+        id: blog._id,
+        title: blog.title,
+        content: blog.content,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
+        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        status: blog.status,
+        image: blog.image,
+        thumbnail: blog.thumbnail,
+        slug: blog.slug,
+        views: blog.views,
+        tags: blog.tags,
+        createdAt: blog.createdAt,
+        updatedAt: blog.updatedAt
+      };
+    } catch (error) {
+      console.error('Error creating blog:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Update an existing blog
+   * @param id Blog ID
+   * @param blog Updated blog data
+   * @returns Promise with updated blog
+   */
+  updateBlog: async (id: string, blog: BlogInput): Promise<Blog> => {
+    try {
+      const response = await axios.put<ApiResponse<BackendBlog>>(`${API_URL}/blogs/${id}`, blog, {
+        headers: getAuthHeader()
+      });
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to update blog');
+      }
+      
+      const updatedBlog = response.data.data;
+      return {
+        id: updatedBlog._id,
+        title: updatedBlog.title,
+        content: updatedBlog.content,
+        category: updatedBlog.categoryName || (typeof updatedBlog.categoryId === 'object' ? updatedBlog.categoryId.name : ''),
+        categoryId: typeof updatedBlog.categoryId === 'object' ? updatedBlog.categoryId._id : updatedBlog.categoryId,
+        status: updatedBlog.status,
+        image: updatedBlog.image,
+        thumbnail: updatedBlog.thumbnail,
+        slug: updatedBlog.slug,
+        views: updatedBlog.views,
+        tags: updatedBlog.tags,
+        createdAt: updatedBlog.createdAt,
+        updatedAt: updatedBlog.updatedAt
+      };
+    } catch (error) {
+      console.error(`Error updating blog ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Delete a blog
+   * @param id Blog ID
+   * @returns Promise with success message
+   */
+  deleteBlog: async (id: string): Promise<{ success: boolean; message: string }> => {
+    try {
+      const response = await axios.delete<ApiResponse<null>>(`${API_URL}/blogs/${id}`, {
+        headers: getAuthHeader()
+      });
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to delete blog');
+      }
+      
+      return { success: true, message: response.data.message };
+    } catch (error) {
+      console.error(`Error deleting blog ${id}:`, error);
+      throw error;
+    }
+  }
+};
+
+export default blogService;

@@ -6,9 +6,17 @@ import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX } from 
 export interface Blog {
   id: string;
   title: string;
+  content?: string;
   category: string;
+  categoryId: string;
   status: "published" | "draft";
   image: string;
+  thumbnail?: string;
+  slug: string;
+  views?: number;
+  tags?: string[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 interface AllBlogsProps {
@@ -102,7 +110,13 @@ export default function AllBlogs({ blogs, onEdit, onDelete }: AllBlogsProps) {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
                             <div className="flex-shrink-0 h-10 w-10">
-                              <Image className="h-10 w-10 rounded-md" src={blog.image} alt={blog.title} width={40} height={40} />
+                              <Image 
+                                className="h-10 w-10 rounded-md object-cover" 
+                                src={ process.env.NEXT_PUBLIC_BACKEND_URL + (blog.thumbnail || blog.image)} 
+                                alt={blog.title} 
+                                width={40} 
+                                height={40} 
+                              />
                             </div>
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">{blog.title}</div>
