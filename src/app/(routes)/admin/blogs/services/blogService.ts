@@ -53,7 +53,7 @@ export interface BlogService {
   getAllBlogs(): Promise<Blog[]>;
   getBlogById(id: string): Promise<Blog>;
   createBlog(formData: FormData): Promise<Blog>;
-  updateBlog(id: string, blog: BlogInput): Promise<Blog>;
+  updateBlog(id: string, blogData: BlogInput | FormData): Promise<Blog>;
   deleteBlog(id: string): Promise<{ success: boolean; message: string }>;
 }
 
@@ -181,13 +181,18 @@ const blogService: BlogService = {
   /**
    * Update an existing blog
    * @param id Blog ID
-   * @param blog Updated blog data
+   * @param blogData Updated blog data (can be BlogInput or FormData)
    * @returns Promise with updated blog
    */
-  updateBlog: async (id: string, blog: BlogInput): Promise<Blog> => {
+  updateBlog: async (id: string, blogData: BlogInput | FormData): Promise<Blog> => {
     try {
-      const response = await axios.put<ApiResponse<BackendBlog>>(`${API_URL}/blogs/${id}`, blog, {
-        headers: getAuthHeader()
+      const isFormData = blogData instanceof FormData;
+      const headers = isFormData 
+        ? { ...getAuthHeader(), 'Content-Type': 'multipart/form-data' }
+        : getAuthHeader();
+      
+      const response = await axios.put<ApiResponse<BackendBlog>>(`${API_URL}/blogs/${id}`, blogData, {
+        headers
       });
       
       if (!response.data.success) {

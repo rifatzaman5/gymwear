@@ -7,13 +7,15 @@ import { toast } from 'react-hot-toast';
 import Tabs from '../products/components/Tabs';
 import CategoriesTab from './components/CategoriesTab';
 import AllBlogs, { type Blog } from './components/AllBlogs';
-import CreateBlogForm, { type NewBlog } from './components/CreateBlogForm';
+import CreateBlog from './components/CreateBlog';
+import EditBlog from './components/EditBlog';
 import blogService from './services/blogService';
 
 const BlogsPage = () => {
-  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'create'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'create' | 'edit'>('all');
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
 
   // Fetch blogs on component mount
   useEffect(() => {
@@ -35,10 +37,43 @@ const BlogsPage = () => {
     }
   }, [activeTab]);
 
-  // Blog creation handler
-  const handleCreate = (data: NewBlog) => {
-    // Type assertion to ensure data is treated as Blog type
-    setBlogs((prev) => [data as unknown as Blog, ...prev]);
+  // Blog creation handler - will be handled by CreateBlog component
+  const handleCreateSuccess = () => {
+    setActiveTab('all');
+    // Refresh the blogs list
+    fetchBlogs();
+  };
+
+  const fetchBlogs = async () => {
+    try {
+      setIsLoading(true);
+      const data = await blogService.getAllBlogs();
+      setBlogs(data);
+    } catch (error) {
+      console.error('Error fetching blogs:', error);
+      toast.error('Failed to load blogs');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Blog edit handlers
+  const handleEdit = (id: string) => {
+    const blog = blogs.find(b => b.id === id);
+    if (blog) {
+      setEditingBlog(blog);
+      setActiveTab('edit');
+    }
+  };
+
+  const handleUpdate = (updatedBlog: Blog) => {
+    setBlogs((prev) => prev.map(b => b.id === updatedBlog.id ? updatedBlog : b));
+    setEditingBlog(null);
+    setActiveTab('all');
+  };
+
+  const handleCancelEdit = () => {
+    setEditingBlog(null);
     setActiveTab('all');
   };
   
@@ -83,15 +118,17 @@ const BlogsPage = () => {
         )}
       </div>
 
-      <Tabs
-        tabs={[
-          { key: 'all', label: 'All Blogs', count: blogs.length },
-          { key: 'categories', label: 'Blog Categories' },
-          { key: 'create', label: 'Create Blog' },
-        ]}
-        activeKey={activeTab}
-        onChange={(key) => setActiveTab(key as 'all' | 'categories' | 'create')}
-      />
+      {activeTab !== 'edit' && (
+        <Tabs
+          tabs={[
+            { key: 'all', label: 'All Blogs', count: blogs.length },
+            { key: 'categories', label: 'Blog Categories' },
+            { key: 'create', label: 'Create Blog' },
+          ]}
+          activeKey={activeTab}
+          onChange={(key) => setActiveTab(key as 'all' | 'categories' | 'create')}
+        />
+      )}
 
       {activeTab === 'all' && (
         isLoading ? (
@@ -102,7 +139,7 @@ const BlogsPage = () => {
           <AllBlogs
             blogs={blogs}
             onDelete={handleDelete}
-            onEdit={(id) => console.log('Edit blog:', id)} // To be implemented later
+            onEdit={handleEdit}
           />
         )
       )}
@@ -110,8 +147,14 @@ const BlogsPage = () => {
       {activeTab === 'categories' && <CategoriesTab />}
 
       {activeTab === 'create' && (
-        <CreateBlogForm
-          onCreate={handleCreate}
+        <CreateBlog />
+      )}
+
+      {activeTab === 'edit' && editingBlog && (
+        <EditBlog
+          blog={editingBlog}
+          onUpdate={handleUpdate}
+          onCancel={handleCancelEdit}
         />
       )}
     </div>
