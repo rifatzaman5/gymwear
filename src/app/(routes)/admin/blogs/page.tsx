@@ -1,7 +1,7 @@
 // src/app/(routes)/admin/blogs/page.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import Tabs from '../products/components/Tabs';
@@ -18,34 +18,7 @@ const BlogsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
 
-  // Fetch blogs on component mount
-  useEffect(() => {
-    const fetchBlogs = async () => {
-      try {
-        setIsLoading(true);
-        const data = await blogService.getAllBlogs();
-        setBlogs(data);
-      } catch (error) {
-        console.error('Error fetching blogs:', error);
-        toast.error('Failed to load blogs');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (activeTab === 'all') {
-      fetchBlogs();
-    }
-  }, [activeTab]);
-
-  // Blog creation handler - will be handled by CreateBlog component
-  const handleCreateSuccess = () => {
-    setActiveTab('all');
-    // Refresh the blogs list
-    fetchBlogs();
-  };
-
-  const fetchBlogs = async () => {
+  const fetchBlogs = useCallback(async () => {
     try {
       setIsLoading(true);
       const data = await blogService.getAllBlogs();
@@ -56,7 +29,14 @@ const BlogsPage = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  // Fetch blogs on component mount
+  useEffect(() => {
+    if (activeTab === 'all') {
+      fetchBlogs();
+    }
+  }, [activeTab, fetchBlogs]);
 
   // Blog edit handlers
   const handleEdit = (id: string) => {

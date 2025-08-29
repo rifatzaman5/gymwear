@@ -8,6 +8,21 @@ import authorService, { Author } from "../services/authorService";
 import { toast } from "react-hot-toast";
 import { Blog } from "./AllBlogs";
 
+// Extended Blog type with all fields from backend
+interface ExtendedBlog extends Blog {
+  authorId?: string;
+  author?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  metaSchema?: string;
+}
+
+interface BlogCategory {
+  id: string;
+  name: string;
+}
+
 type FileWithPreview = {
   file: File;
   preview: string;
@@ -52,8 +67,8 @@ export default function BlogForm({
     content: initialData?.content || "",
     categoryId: initialData?.categoryId || "",
     category: initialData?.category || "",
-    authorId: (initialData as any)?.authorId || "",
-    author: (initialData as any)?.author || "",
+    authorId: (initialData as ExtendedBlog)?.authorId || "",
+    author: (initialData as ExtendedBlog)?.author || "",
     status: initialData?.status || "draft",
     image: initialData?.image || "",
     thumbnail: initialData?.thumbnail,
@@ -97,7 +112,7 @@ export default function BlogForm({
         ]);
         
         setCategories(
-          categoriesData.map((cat: any) => ({
+          categoriesData.map((cat: BlogCategory) => ({
             id: cat.id,
             name: cat.name,
           }))
@@ -111,12 +126,12 @@ export default function BlogForm({
           const updatedForm = {
             ...form,
             content: fullBlog.content || "",
-            authorId: (fullBlog as any).authorId || "",
-            author: (fullBlog as any).author || "",
-            metaTitle: (fullBlog as any).metaTitle || "",
-            metaDescription: (fullBlog as any).metaDescription || "",
-            metaKeywords: (fullBlog as any).metaKeywords || "",
-            metaSchema: (fullBlog as any).metaSchema || "",
+            authorId: (fullBlog as ExtendedBlog).authorId || "",
+            author: (fullBlog as ExtendedBlog).author || "",
+            metaTitle: (fullBlog as ExtendedBlog).metaTitle || "",
+            metaDescription: (fullBlog as ExtendedBlog).metaDescription || "",
+            metaKeywords: (fullBlog as ExtendedBlog).metaKeywords || "",
+            metaSchema: (fullBlog as ExtendedBlog).metaSchema || "",
             tags: fullBlog.tags || [],
           };
           
@@ -133,6 +148,7 @@ export default function BlogForm({
     };
     
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, initialData?.id]);
 
   // Check for changes
@@ -236,7 +252,7 @@ export default function BlogForm({
       if (coverImage) formData.append("image", coverImage.file);
       if (thumbnailImage) formData.append("thumbnail", thumbnailImage.file);
 
-      let result: any;
+      let result: ExtendedBlog;
       if (mode === "create") {
         result = await blogService.createBlog(formData);
       } else {

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { FiPlus, FiEdit2, FiTrash2, FiToggleLeft, FiToggleRight, FiX, FiUpload } from "react-icons/fi";
 import Image from "next/image";
-import authorService, { Author, AuthorInput } from "../services/authorService";
+import authorService, { Author } from "../services/authorService";
 
 interface AuthorFormData {
   name: string;
@@ -39,6 +39,7 @@ export default function AuthorsTab() {
 
   useEffect(() => {
     fetchAuthors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagination.page, searchQuery, activeFilter]);
 
   const fetchAuthors = async () => {

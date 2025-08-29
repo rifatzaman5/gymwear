@@ -32,6 +32,10 @@ export interface ProductDTO {
   productType?: 'single' | 'variant';
   variants?: ProductVariantDTO[];
   colorMedia?: Record<string, ColorMediaData>;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  metaSchema?: string;
 }
 
 export interface ProductUI {
@@ -48,6 +52,10 @@ export interface ProductUI {
   productType?: 'single' | 'variant';
   variants?: ProductVariantDTO[];
   colorMedia?: Record<string, ColorMediaData>;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  metaSchema?: string;
 }
 
 function mapToUI(dto: ProductDTO): ProductUI {
@@ -74,6 +82,10 @@ function mapToUI(dto: ProductDTO): ProductUI {
     productType: dto.productType,
     variants: dto.variants ?? [],
     colorMedia: dto.colorMedia,
+    metaTitle: dto.metaTitle,
+    metaDescription: dto.metaDescription,
+    metaKeywords: dto.metaKeywords,
+    metaSchema: dto.metaSchema,
   };
 }
 

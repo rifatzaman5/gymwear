@@ -1,9 +1,8 @@
 // src/app/(routes)/admin/products/services/productCreateService.ts
 
-import type { NewProduct } from "../components/CreateProduct";
 import type { Product } from "../components/AllProducts";
 
-// Common type that can be used for both NewProduct and Product
+// Common type that can be used for Product
 export type ProductBase = {
   name: string;
   category: string;
@@ -25,8 +24,8 @@ export interface Variant {
   discountedPrice?: number;
 }
 
-// Common type that can be used for both NewProduct and Product
-export type ProductFormLike = NewProduct | Product;
+// Common type that can be used for Product
+export type ProductFormLike = Product;
 
 export function slugify(str: string): string {
   return str

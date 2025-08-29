@@ -6,7 +6,7 @@ import { FiPlus } from 'react-icons/fi';
 import Tabs from './components/Tabs';
 import AllProducts, { type Product } from './components/AllProducts';
 import CategoriesTab, { type Category, type CategoryWithCount } from './components/CategoriesTab';
-import CreateProductForm from './components/CreateProduct';
+import CreateProduct from './components/CreateProduct';
 import EditProduct from './components/EditProduct';
 import ColorsSizesTab from './components/ColorsSizesTab';
 import CategoryModal, { type CategoryInput } from './components/CategoryModal';
@@ -322,11 +322,16 @@ const ProductsPage = () => {
         <ColorsSizesTab />
       )}
       {activeTab === 'create' && (
-        <CreateProductForm
+        <CreateProduct
           categories={categories.filter((c) => c.active)}
           colorOptions={colorOptions}
           sizeOptions={sizeOptions}
           onManageAttributes={() => setActiveTab('attributes')}
+          onSuccess={() => {
+            setActiveTab('all');
+            loadProducts();
+            showToast('Product created successfully', 'success');
+          }}
         />
       )}
       

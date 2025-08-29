@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { FiArrowLeft, FiSave, FiLoader } from "react-icons/fi";
 import BlogForm, { BlogFormData } from "./BlogForm";
 import { toast } from "react-hot-toast";
