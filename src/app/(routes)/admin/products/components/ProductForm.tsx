@@ -74,12 +74,17 @@ export default function ProductForm({
 }: ProductFormProps) {
   const [form, setForm] = useState<ProductFormData>(initialData ? {
     ...initialData,
-    // Add backend URL prefix to image URLs for display
+    // Add backend URL prefix to image URLs for display (if not already present)
     thumbnailUrl: initialData.thumbnailUrl 
-      ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${initialData.thumbnailUrl}`
+      ? (initialData.thumbnailUrl.startsWith('http') 
+          ? initialData.thumbnailUrl 
+          : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${initialData.thumbnailUrl}`)
       : initialData.thumbnailUrl,
     bannerUrls: Array.isArray(initialData.bannerUrls)
-      ? initialData.bannerUrls.map((url: string) => `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${url}`)
+      ? initialData.bannerUrls.map((url: string) => 
+          url.startsWith('http') 
+            ? url 
+            : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${url}`)
       : initialData.bannerUrls,
     metaTitle: (initialData as ExtendedProduct)?.metaTitle || "",
     metaDescription: (initialData as ExtendedProduct)?.metaDescription || "",
@@ -109,6 +114,31 @@ export default function ProductForm({
   
   const isVariant = form.productType === "variant";
   const slug = useMemo(() => slugify(form.name), [form.name]);
+  
+  // Helper to ensure URL has backend prefix for display
+  const ensureFullUrl = (url: string): string => {
+    if (!url) return url;
+    if (url.startsWith('http')) return url;
+    if (url.startsWith('blob:')) return url;
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+    return `${backendUrl}${url}`;
+  };
+  
+  // Helper to clean URL for sending to backend (remove domain, keep relative path)
+  const cleanUrlForBackend = (url: string): string => {
+    if (!url) return url;
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+    let cleanUrl = url;
+    if (cleanUrl.startsWith(backendUrl)) {
+      cleanUrl = cleanUrl.replace(backendUrl, '');
+    } else if (cleanUrl.startsWith('http://localhost:4000')) {
+      cleanUrl = cleanUrl.replace('http://localhost:4000', '');
+    } else if (cleanUrl.startsWith('http://localhost:3000')) {
+      // Sometimes URLs might have frontend port by mistake
+      cleanUrl = cleanUrl.replace('http://localhost:3000', '');
+    }
+    return cleanUrl.startsWith('/') ? cleanUrl : `/${cleanUrl}`;
+  };
   
   // Initialize form data from initialData for edit mode
   useEffect(() => {
@@ -419,7 +449,7 @@ export default function ProductForm({
               formData.append("colorThumbnail", renamedThumbFile);
             } else if (media.thumbnailUrl && !media.thumbnailUrl.startsWith('blob:')) {
               // Keep existing thumbnail if no new file uploaded
-              const cleanUrl = media.thumbnailUrl.replace(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000', '');
+              const cleanUrl = cleanUrlForBackend(media.thumbnailUrl);
               formData.append("existingColorThumbnails", JSON.stringify({ color, url: cleanUrl }));
             }
             
@@ -437,9 +467,7 @@ export default function ProductForm({
               typeof url === 'string' && !url.startsWith('blob:')
             );
             if (existingBanners.length > 0) {
-              const cleanUrls = existingBanners.map(url => 
-                url.replace(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000', '')
-              );
+              const cleanUrls = existingBanners.map(cleanUrlForBackend);
               formData.append("existingColorBanners", JSON.stringify({ color, urls: cleanUrls }));
             }
           }
@@ -454,13 +482,15 @@ export default function ProductForm({
       if (mode === "edit" && initialData) {
         if (!isVariant) {
           if (!thumbFile && initialData.thumbnailUrl) {
-            formData.append("existingThumbnail", initialData.thumbnailUrl);
+            // Clean the thumbnail URL to get relative path
+            const cleanThumbUrl = cleanUrlForBackend(form.thumbnailUrl || initialData.thumbnailUrl);
+            formData.append("existingThumbnail", cleanThumbUrl);
           }
           // Send the current banner URLs (which may have been modified by removal)
           // Filter out blob URLs and only keep actual server URLs
           const existingServerBanners = (form.bannerUrls || []).filter(url => 
             typeof url === 'string' && !url.startsWith('blob:')
-          );
+          ).map(cleanUrlForBackend);
           if (existingServerBanners.length > 0 || bannerFiles.length > 0) {
             formData.append("existingBanners", JSON.stringify(existingServerBanners));
           }
