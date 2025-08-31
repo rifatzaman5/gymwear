@@ -20,6 +20,10 @@ interface BackendBlog {
   tags?: string[];
   createdAt?: string;
   updatedAt?: string;
+  author?: {
+    _id: string;
+    name?: string;
+  };
 }
 
 // Frontend types
@@ -37,6 +41,10 @@ export interface Blog {
   tags?: string[];
   createdAt?: string;
   updatedAt?: string;
+  author: {
+    _id: string;
+    name?: string;
+  };
 }
 
 export interface BlogInput {
@@ -96,7 +104,11 @@ const blogService: BlogService = {
         views: blog.views,
         tags: blog.tags,
         createdAt: blog.createdAt,
-        updatedAt: blog.updatedAt
+        updatedAt: blog.updatedAt,
+        author: {
+          _id: blog.author?._id || '',
+          name: blog.author?.name || ''
+        }
       }));
     } catch (error) {
       console.error('Error fetching blogs:', error);
@@ -118,6 +130,7 @@ const blogService: BlogService = {
       }
       
       const blog = response.data.data;
+      console.log("fullBlog 1", blog);
       return {
         id: blog._id,
         title: blog.title,
@@ -131,7 +144,11 @@ const blogService: BlogService = {
         views: blog.views,
         tags: blog.tags,
         createdAt: blog.createdAt,
-        updatedAt: blog.updatedAt
+        updatedAt: blog.updatedAt,
+        author: {
+          _id: blog.author?._id || '',
+          name: blog.author?.name || ''
+        }
       };
     } catch (error) {
       console.error(`Error fetching blog ${id}:`, error);
@@ -170,7 +187,11 @@ const blogService: BlogService = {
         views: blog.views,
         tags: blog.tags,
         createdAt: blog.createdAt,
-        updatedAt: blog.updatedAt
+        updatedAt: blog.updatedAt,
+        author: {
+          _id: blog.author?._id || '',
+          name: blog.author?.name || ''
+        }
       };
     } catch (error) {
       console.error('Error creating blog:', error);
@@ -213,7 +234,11 @@ const blogService: BlogService = {
         views: updatedBlog.views,
         tags: updatedBlog.tags,
         createdAt: updatedBlog.createdAt,
-        updatedAt: updatedBlog.updatedAt
+        updatedAt: updatedBlog.updatedAt,
+        author: {
+          _id: updatedBlog.author?._id || '',
+          name: updatedBlog.author?.name || ''
+        }
       };
     } catch (error) {
       console.error(`Error updating blog ${id}:`, error);

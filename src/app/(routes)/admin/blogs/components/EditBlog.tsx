@@ -14,7 +14,7 @@ interface EditBlogProps {
 export default function EditBlog({ blog, onUpdate, onCancel }: EditBlogProps) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
-
+console.log(blog);
   const handleBlogUpdated = (updatedBlog: BlogFormData) => {
     setIsUpdating(true);
     
@@ -35,7 +35,11 @@ export default function EditBlog({ blog, onUpdate, onCancel }: EditBlogProps) {
         views: blog.views,
         tags: updatedBlog.tags,
         createdAt: blog.createdAt,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        author: {
+          _id: updatedBlog.authorId,
+          name: updatedBlog.authorName
+        }
       };
       
       onUpdate(transformedBlog);
@@ -125,7 +129,10 @@ export default function EditBlog({ blog, onUpdate, onCancel }: EditBlogProps) {
         <div className="bg-white shadow-xl rounded-lg overflow-hidden">
           <BlogForm 
             mode="edit"
-            initialData={blog}
+            initialData={{
+              ...blog,
+              author: blog.author || { _id: "", name: "" }
+            }}
             onSubmit={handleBlogUpdated}
             onChangeDetected={setHasChanges}
           />

@@ -116,13 +116,13 @@ export default function ProductForm({
   const slug = useMemo(() => slugify(form.name), [form.name]);
   
   // Helper to ensure URL has backend prefix for display
-  const ensureFullUrl = (url: string): string => {
-    if (!url) return url;
-    if (url.startsWith('http')) return url;
-    if (url.startsWith('blob:')) return url;
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
-    return `${backendUrl}${url}`;
-  };
+  // const ensureFullUrl = (url: string): string => {
+  //   if (!url) return url;
+  //   if (url.startsWith('http')) return url;
+  //   if (url.startsWith('blob:')) return url;
+  //   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+  //   return `${backendUrl}${url}`;
+  // };
   
   // Helper to clean URL for sending to backend (remove domain, keep relative path)
   const cleanUrlForBackend = (url: string): string => {

@@ -6,12 +6,18 @@ import blogCategoryService from "../services/blogCategoryService";
 import blogService from "../services/blogService";
 import authorService, { Author } from "../services/authorService";
 import { toast } from "react-hot-toast";
-import { Blog } from "./AllBlogs";
+import type { Blog as BaseBlog } from "./AllBlogs";
+
+// Extend the Blog interface to include author property from blogService
+interface Blog extends BaseBlog {
+  author: {
+    _id: string;
+    name?: string;
+  };
+}
 
 // Extended Blog type with all fields from backend
 interface ExtendedBlog extends Blog {
-  authorId?: string;
-  author?: string;
   metaTitle?: string;
   metaDescription?: string;
   metaKeywords?: string;
@@ -35,8 +41,8 @@ export type BlogFormData = {
   content?: string;
   categoryId: string;
   category?: string;
-  authorId?: string;
-  author?: string;
+  authorId: string;
+  authorName?: string;
   status: "published" | "draft";
   image: string;
   thumbnail?: string;
@@ -67,8 +73,8 @@ export default function BlogForm({
     content: initialData?.content || "",
     categoryId: initialData?.categoryId || "",
     category: initialData?.category || "",
-    authorId: (initialData as ExtendedBlog)?.authorId || "",
-    author: (initialData as ExtendedBlog)?.author || "",
+    authorId: initialData?.author?._id || "",
+    authorName: initialData?.author?.name || "",
     status: initialData?.status || "draft",
     image: initialData?.image || "",
     thumbnail: initialData?.thumbnail,
@@ -79,6 +85,7 @@ export default function BlogForm({
     metaSchema: "",
   });
 
+  console.log("initialData", initialData);
   const [originalForm, setOriginalForm] = useState<BlogFormData | null>(null);
   const [coverImage, setCoverImage] = useState<FileWithPreview | null>(null);
   const [thumbnailImage, setThumbnailImage] = useState<FileWithPreview | null>(null);
@@ -123,11 +130,12 @@ export default function BlogForm({
         // If editing, load full blog details to get SEO fields
         if (mode === "edit" && initialData?.id) {
           const fullBlog = await blogService.getBlogById(initialData.id);
+          console.log("fullBlog", fullBlog);
           const updatedForm = {
             ...form,
             content: fullBlog.content || "",
-            authorId: (fullBlog as ExtendedBlog).authorId || "",
-            author: (fullBlog as ExtendedBlog).author || "",
+            authorId: fullBlog.author?._id || "",
+            author: fullBlog.author?.name || "", // Will be populated from authors list
             metaTitle: (fullBlog as ExtendedBlog).metaTitle || "",
             metaDescription: (fullBlog as ExtendedBlog).metaDescription || "",
             metaKeywords: (fullBlog as ExtendedBlog).metaKeywords || "",
@@ -150,6 +158,16 @@ export default function BlogForm({
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, initialData?.id]);
+
+  // Update author name when authors are loaded or authorId changes
+  useEffect(() => {
+    if (form.authorId && authors.length > 0) {
+      const selectedAuthor = authors.find(author => author.id === form.authorId);
+      if (selectedAuthor) {
+        setForm(prev => ({ ...prev, authorName: selectedAuthor.name }));
+      }
+    }
+  }, [form.authorId, authors]);
 
   // Check for changes
   useEffect(() => {
@@ -263,7 +281,7 @@ export default function BlogForm({
       const submitData: BlogFormData = {
         ...form,
         category: categories.find((cat) => cat.id === form.categoryId)?.name || form.category,
-        author: authors.find((author) => author.id === form.authorId)?.name || form.author,
+        authorName: authors.find((author) => author.id === form.authorId)?.name || form.authorName,
         image: result.image || form.image,
         thumbnail: result.thumbnail || form.thumbnail,
         metaTitle: fallbackMetaTitle,
@@ -280,6 +298,7 @@ export default function BlogForm({
           content: "",
           categoryId: "",
           authorId: "",
+          authorName: "",
           status: "draft",
           image: "",
           thumbnail: undefined,

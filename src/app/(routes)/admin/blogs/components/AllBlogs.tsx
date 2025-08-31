@@ -17,6 +17,10 @@ export interface Blog {
   tags?: string[];
   createdAt?: string;
   updatedAt?: string;
+  author: {
+    _id: string;
+    name?: string;
+  };
 }
 
 interface AllBlogsProps {
@@ -39,13 +43,6 @@ export default function AllBlogs({ blogs, onEdit, onDelete }: AllBlogsProps) {
   const indexOfFirst = indexOfLast - blogsPerPage;
   const currentBlogs = filteredBlogs.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(filteredBlogs.length / blogsPerPage) || 1;
-
-  const getStatusColor = (status: string) =>
-    status === "published"
-      ? "bg-green-100 text-green-800"
-      : "bg-yellow-100 text-yellow-800";
-
-  const formatStatus = (status: string) => status.charAt(0).toUpperCase() + status.slice(1);
 
   return (
     <div className="space-y-6">
@@ -95,10 +92,25 @@ export default function AllBlogs({ blogs, onEdit, onDelete }: AllBlogsProps) {
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Blog</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th className="relative px-6 py-3">
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Blog
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Category
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Author
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Views
+                    </th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Created
+                    </th>
+                    <th scope="col" className="relative px-6 py-3">
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>
@@ -109,27 +121,42 @@ export default function AllBlogs({ blogs, onEdit, onDelete }: AllBlogsProps) {
                       <tr key={blog.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
-                            <div className="flex-shrink-0 h-10 w-10">
-                              <Image 
-                                className="h-10 w-10 rounded-md object-cover" 
-                                src={ process.env.NEXT_PUBLIC_BACKEND_URL + (blog.thumbnail || blog.image)} 
-                                alt={blog.title} 
-                                width={40} 
-                                height={40} 
-                              />
+                            <div className="flex-shrink-0 h-10 w-10 relative">
+                              {blog.thumbnail ? (
+                                <Image
+                                  src={blog.thumbnail.startsWith("http") ? blog.thumbnail : `/uploads/${blog.thumbnail}`}
+                                  alt={blog.title}
+                                  fill
+                                  className="object-cover rounded-md"
+                                />
+                              ) : (
+                                <div className="h-10 w-10 rounded-md bg-gray-200 flex items-center justify-center">
+                                  <span className="text-xs text-gray-500">No img</span>
+                                </div>
+                              )}
                             </div>
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">{blog.title}</div>
+                              <div className="text-sm text-gray-500">{blog.slug}</div>
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-500">{blog.category}</div>
+                          <div className="text-sm text-gray-900">{blog.category}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(blog.status)}`}>
-                            {formatStatus(blog.status)}
+                          <div className="text-sm text-gray-900">{blog.author?.name || 'Unknown'}</div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${blog.status === "published" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}`}>
+                            {blog.status}
                           </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {blog.views || 0}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString() : "Unknown"}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <button className="text-indigo-600 hover:text-indigo-900 mr-4" onClick={() => onEdit?.(blog.id)}>
