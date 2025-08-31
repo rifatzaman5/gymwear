@@ -7,6 +7,8 @@ export interface Category {
   name: string;
   slug: string;
   description: string;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
   active: boolean;
 }
 

@@ -150,23 +150,13 @@ const ProductsPage = () => {
     setCategoryModalOpen(true);
   };
 
-  const handleSubmitCategory = async (data: CategoryInput) => {
+  const handleSubmitCategory = async (data: CategoryInput | FormData) => {
     try {
       if (categoryModalMode === 'create') {
-        const created = await categoryService.createCategory({
-          name: data.name,
-          slug: data.slug || slugify(data.name),
-          description: data.description,
-          active: data.active,
-        });
+        const created = await categoryService.createCategory(data);
         setCategories((prev) => [(created as unknown as Category), ...prev]);
       } else if (editingCategory) {
-        const updated = await categoryService.updateCategory(editingCategory.id, {
-          name: data.name,
-          slug: data.slug || slugify(data.name),
-          description: data.description,
-          active: data.active,
-        });
+        const updated = await categoryService.updateCategory(editingCategory.id, data);
         setCategories((prev) => prev.map((c) => (c.id === editingCategory.id ? ((updated as unknown as Category)) : c)));
       }
     } catch (e) {
@@ -289,22 +279,13 @@ const ProductsPage = () => {
       )}
 
       {activeTab === 'all' && (
-        prodLoading ? (
-          <div className="bg-white shadow sm:rounded-lg px-4 py-5 sm:p-6 text-sm text-gray-500">Loading products…</div>
-        ) : (
-          <>
-            {prodError && (
-              <div className="rounded-md bg-yellow-50 p-4 border border-yellow-200 mb-4">
-                <p className="text-sm text-yellow-800">{prodError}</p>
-              </div>
-            )}
-            <AllProducts
-              products={products}
-              onEdit={handleEditProduct}
-              onDelete={handleDeleteProduct}
-            />
-          </>
-        )
+        <AllProducts
+          products={products}
+          onEdit={handleEditProduct}
+          onDelete={handleDeleteProduct}
+          loading={prodLoading}
+          error={prodError}
+        />
       )}
       {activeTab === 'categories' && (
         catLoading ? (
@@ -358,7 +339,13 @@ const ProductsPage = () => {
       <CategoryModal
         open={categoryModalOpen}
         mode={categoryModalMode}
-        initial={editingCategory ? { name: editingCategory.name, description: editingCategory.description, active: editingCategory.active } : undefined}
+        initial={editingCategory ? { 
+          name: editingCategory.name, 
+          description: editingCategory.description, 
+          active: editingCategory.active,
+          thumbnailUrl: editingCategory.thumbnailUrl,
+          bannerUrl: editingCategory.bannerUrl
+        } : undefined}
         onClose={() => setCategoryModalOpen(false)}
         onSubmit={handleSubmitCategory}
       />

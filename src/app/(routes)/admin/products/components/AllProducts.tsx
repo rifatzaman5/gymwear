@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiFilter, FiPackage } from "react-icons/fi";
 
 export interface ProductVariant {
   color: string;
@@ -40,18 +40,35 @@ interface AllProductsProps {
   products: Product[];
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
+  loading?: boolean;
+  error?: string | null;
 }
 
-export default function AllProducts({ products, onEdit, onDelete }: AllProductsProps) {
+export default function AllProducts({ products, onEdit, onDelete, loading = false, error = null }: AllProductsProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "out_of_stock">("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const productsPerPage = 5; // keep small to avoid vertical overflow
+  const productsPerPage = 10;
 
-  const filteredProducts = useMemo(
-    () =>
-      products.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase())),
-    [products, searchQuery]
-  );
+  // Get unique categories for filter dropdown
+  const availableCategories = useMemo(() => {
+    const categories = Array.from(new Set(products.map(p => p.category))).sort();
+    return categories;
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((product) => {
+      const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           product.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           product.slug?.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const matchesStatus = statusFilter === "all" || product.status === statusFilter;
+      const matchesCategory = categoryFilter === "all" || product.category === categoryFilter;
+      
+      return matchesSearch && matchesStatus && matchesCategory;
+    });
+  }, [products, searchQuery, statusFilter, categoryFilter]);
 
   const indexOfLastProduct = currentPage * productsPerPage;
   const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
@@ -77,42 +94,151 @@ export default function AllProducts({ products, onEdit, onDelete }: AllProductsP
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(" ");
 
+  // Loading state
+  if (loading) {
+    return (
+      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div className="px-4 py-5 sm:p-6">
+          <div className="flex items-center justify-center space-x-2">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
+            <span className="text-sm text-gray-500">Loading products...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div className="px-4 py-5 sm:p-6">
+          <div className="rounded-md bg-red-50 p-4">
+            <div className="flex">
+              <div className="flex-shrink-0">
+                <FiX className="h-5 w-5 text-red-400" />
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-red-800">Error loading products</h3>
+                <div className="mt-2 text-sm text-red-700">
+                  <p>{error}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {/* Header with Statistics */}
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-        <div className="px-4 py-4 sm:px-6">
-          <div className="max-w-xl">
-            <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
-              Search products
-            </label>
-            <div className="relative">
-              <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                name="search"
-                id="search"
-                aria-label="Search products"
-                className="h-11 w-full rounded-md border border-gray-300 bg-white pl-10 pr-10 text-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                placeholder="Type to search..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setCurrentPage(1);
-                  setSearchQuery(e.target.value);
-                }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
+        <div className="px-4 py-5 sm:p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg leading-6 font-medium text-gray-900">Products Overview</h3>
+              <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                {filteredProducts.length} of {products.length} products
+              </p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 text-sm text-gray-500">
+                <FiPackage className="h-4 w-4" />
+                <span>{products.length} Total</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-green-600">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span>{products.filter(p => p.status === 'published').length} Published</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-yellow-600">
+                <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                <span>{products.filter(p => p.status === 'draft').length} Draft</span>
+              </div>
+            </div>
+          </div>
+          
+          {/* Search and Filters */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {/* Search */}
+            <div className="md:col-span-2">
+              <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
+                Search products
+              </label>
+              <div className="relative">
+                <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <input
+                  type="text"
+                  name="search"
+                  id="search"
+                  aria-label="Search products"
+                  className="h-10 w-full rounded-md border border-gray-300 bg-white pl-10 pr-10 text-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                  placeholder="Search by name, category, or slug..."
+                  value={searchQuery}
+                  onChange={(e) => {
                     setCurrentPage(1);
+                    setSearchQuery(e.target.value);
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-600"
-                  aria-label="Clear search"
-                >
-                  <FiX className="h-4 w-4" />
-                </button>
-              )}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setCurrentPage(1);
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-600"
+                    aria-label="Clear search"
+                  >
+                    <FiX className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Status Filter */}
+            <div>
+              <label htmlFor="status-filter" className="block text-sm font-medium text-gray-700 mb-1">
+                Status
+              </label>
+              <select
+                id="status-filter"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as "all" | "published" | "draft" | "out_of_stock");
+                  setCurrentPage(1);
+                }}
+                className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
+              >
+                <option value="all">All Status</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+                <option value="out_of_stock">Out of Stock</option>
+              </select>
+            </div>
+
+            {/* Category Filter */}
+            <div>
+              <label htmlFor="category-filter" className="block text-sm font-medium text-gray-700 mb-1">
+                Category
+              </label>
+              <select
+                id="category-filter"
+                value={categoryFilter}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
+              >
+                <option value="all">All Categories</option>
+                {availableCategories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
@@ -151,51 +277,111 @@ export default function AllProducts({ products, onEdit, onDelete }: AllProductsP
                       <tr key={product.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
-                            <div className="flex-shrink-0 h-10 w-10">
+                            <div className="flex-shrink-0 h-12 w-12">
                               {(() => {
                                 const displayImage = product.thumbnailUrl || product.bannerUrls?.[0] || product.image || "/images/logo.png";
                                 return (
                                   <Image
-                                    className="h-10 w-10 rounded-md object-cover"
+                                    className="h-12 w-12 rounded-lg object-cover border border-gray-200"
                                     src={displayImage}
                                     alt={product.name}
-                                    width={40}
-                                    height={40}
+                                    width={48}
+                                    height={48}
                                   />
                                 );
                               })()}
                             </div>
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">{product.name}</div>
+                              {product.slug && (
+                                <div className="text-xs text-gray-500">/{product.slug}</div>
+                              )}
+                              {product.productType === "variant" && (
+                                <div className="mt-1">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                                    Variant Product
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-500">{product.category}</div>
+                          <div className="text-sm text-gray-900">{product.category}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(product.status)}`}>
                             {formatStatus(product.status)}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${product.price.toFixed(2)}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {product.stock} {product.stock === 1 ? "item" : "items"}
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          <div className="flex flex-col">
+                            <span>${product.price.toFixed(2)}</span>
+                            {product.discountedPrice && product.discountedPrice < product.price && (
+                              <span className="text-xs text-green-600">
+                                Sale: ${product.discountedPrice.toFixed(2)}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                          <div className="flex flex-col">
+                            <span className={`${product.stock <= 5 ? 'text-red-600' : 'text-gray-900'}`}>
+                              {product.stock} {product.stock === 1 ? "item" : "items"}
+                            </span>
+                            {product.stock <= 5 && product.stock > 0 && (
+                              <span className="text-xs text-red-500">Low Stock</span>
+                            )}
+                            {product.stock === 0 && (
+                              <span className="text-xs text-red-500">Out of Stock</span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <button className="text-indigo-600 hover:text-indigo-900 mr-4" onClick={() => onEdit?.(product.id)}>
-                            <FiEdit2 className="h-5 w-5" />
-                          </button>
-                          <button className="text-red-600 hover:text-red-900" onClick={() => onDelete?.(product.id)}>
-                            <FiTrash2 className="h-5 w-5" />
-                          </button>
+                          <div className="flex items-center justify-end space-x-2">
+                            <button 
+                              className="text-indigo-600 hover:text-indigo-900 p-1 rounded hover:bg-indigo-50" 
+                              onClick={() => onEdit?.(product.id)}
+                              title="Edit product"
+                            >
+                              <FiEdit2 className="h-4 w-4" />
+                            </button>
+                            <button 
+                              className="text-red-600 hover:text-red-900 p-1 rounded hover:bg-red-50" 
+                              onClick={() => onDelete?.(product.id)}
+                              title="Delete product"
+                            >
+                              <FiTrash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
-                        No products found. Try adjusting your search.
+                      <td colSpan={6} className="px-6 py-12 text-center">
+                        <div className="flex flex-col items-center">
+                          <FiPackage className="h-12 w-12 text-gray-400 mb-4" />
+                          <h3 className="text-sm font-medium text-gray-900 mb-1">No products found</h3>
+                          <p className="text-sm text-gray-500">
+                            {searchQuery || statusFilter !== "all" || categoryFilter !== "all"
+                              ? "Try adjusting your search criteria or filters."
+                              : "Get started by creating your first product."}
+                          </p>
+                          {(searchQuery || statusFilter !== "all" || categoryFilter !== "all") && (
+                            <button
+                              onClick={() => {
+                                setSearchQuery("");
+                                setStatusFilter("all");
+                                setCategoryFilter("all");
+                                setCurrentPage(1);
+                              }}
+                              className="mt-2 text-indigo-600 hover:text-indigo-500 text-sm font-medium"
+                            >
+                              Clear all filters
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )}

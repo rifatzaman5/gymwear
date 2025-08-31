@@ -8,6 +8,8 @@ export interface CategoryDTO {
   name: string;
   slug: string;
   description?: string;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
   active: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -17,16 +19,28 @@ export interface CategoryInput {
   name: string;
   slug: string;
   description?: string;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
   active: boolean;
 }
 
 // Map backend category to frontend shape used in UI
 function mapCategory(dto: CategoryDTO) {
+  const absolutize = (url?: string) => {
+    if (!url) return url;
+    if (/^https?:\/\//i.test(url)) return url;
+    const base = (API_BASE_URL || '').replace(/\/$/, '');
+    const path = url.startsWith('/') ? url : `/${url}`;
+    return `${base}${path}`;
+  };
+
   return {
     id: dto._id,
     name: dto.name,
     slug: dto.slug,
     description: dto.description ?? '',
+    thumbnailUrl: absolutize(dto.thumbnailUrl),
+    bannerUrl: absolutize(dto.bannerUrl),
     active: dto.active,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
@@ -67,14 +81,14 @@ export const categoryService = {
   },
 
   // Create a new category
-  async createCategory(payload: CategoryInput): Promise<ReturnType<typeof mapCategory>> {
+  async createCategory(payload: CategoryInput | FormData): Promise<ReturnType<typeof mapCategory>> {
     try {
-      const res = await axios.post(`${API_BASE_URL}/categories`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader(),
-        },
-      });
+      const isFormData = payload instanceof FormData;
+      const headers = isFormData 
+        ? { ...getAuthHeader(), 'Content-Type': 'multipart/form-data' }
+        : { 'Content-Type': 'application/json', ...getAuthHeader() };
+
+      const res = await axios.post(`${API_BASE_URL}/categories`, payload, { headers });
       const created = res.data?.data ?? res.data;
       if (isCategoryDTO(created)) return mapCategory(created);
       throw new Error('Unexpected createCategory response shape');
@@ -85,14 +99,14 @@ export const categoryService = {
   },
 
   // Update an existing category
-  async updateCategory(id: string, payload: Partial<CategoryInput>): Promise<ReturnType<typeof mapCategory>> {
+  async updateCategory(id: string, payload: Partial<CategoryInput> | FormData): Promise<ReturnType<typeof mapCategory>> {
     try {
-      const res = await axios.put(`${API_BASE_URL}/categories/${id}`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader(),
-        },
-      });
+      const isFormData = payload instanceof FormData;
+      const headers = isFormData 
+        ? { ...getAuthHeader(), 'Content-Type': 'multipart/form-data' }
+        : { 'Content-Type': 'application/json', ...getAuthHeader() };
+
+      const res = await axios.put(`${API_BASE_URL}/categories/${id}`, payload, { headers });
       const updated = res.data?.data ?? res.data;
       if (isCategoryDTO(updated)) return mapCategory(updated);
       throw new Error('Unexpected updateCategory response shape');
