@@ -74,6 +74,13 @@ export default function ProductForm({
 }: ProductFormProps) {
   const [form, setForm] = useState<ProductFormData>(initialData ? {
     ...initialData,
+    // Add backend URL prefix to image URLs for display
+    thumbnailUrl: initialData.thumbnailUrl 
+      ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${initialData.thumbnailUrl}`
+      : initialData.thumbnailUrl,
+    bannerUrls: Array.isArray(initialData.bannerUrls)
+      ? initialData.bannerUrls.map((url: string) => `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${url}`)
+      : initialData.bannerUrls,
     metaTitle: (initialData as ExtendedProduct)?.metaTitle || "",
     metaDescription: (initialData as ExtendedProduct)?.metaDescription || "",
     metaKeywords: (initialData as ExtendedProduct)?.metaKeywords || "",
@@ -112,6 +119,26 @@ export default function ProductForm({
         const sizes = Array.from(new Set((initialData.variants as ProductVariant[]).map(v => v.size)));
         setSelectedColors(colors);
         setSelectedSizes(sizes);
+        
+        // Initialize colorMedia from existing product data
+        if (initialData.colorMedia && typeof initialData.colorMedia === 'object') {
+          const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+          const colorMediaData: Record<string, ColorMediaData> = {};
+          Object.entries(initialData.colorMedia).forEach(([color, media]: [string, any]) => {
+            if (media && typeof media === 'object') {
+              colorMediaData[color] = {
+                thumbnailUrl: media.thumbnailUrl ? `${backendUrl}${media.thumbnailUrl}` : undefined,
+                bannerUrls: Array.isArray(media.bannerUrls) 
+                  ? media.bannerUrls.map((url: string) => `${backendUrl}${url}`) 
+                  : [],
+                bannerFiles: [], // No files initially since these are existing URLs
+                modified: false // Mark as not modified initially
+              };
+            }
+          });
+          console.log('Initializing colorMedia for edit mode:', colorMediaData);
+          setColorMedia(colorMediaData);
+        }
       }
     }
   }, [mode, initialData]);
@@ -211,8 +238,8 @@ export default function ProductForm({
       setErrors(prev => ({ ...prev, thumbnail: "" }));
     } else {
       const existing = form.bannerUrls || [];
-      if (existing.length >= 5) {
-        toast.error("Maximum 5 banner images allowed");
+      if (existing.length >= 10) {
+        toast.error("Maximum 10 banner images allowed");
         return;
       }
       const url = URL.createObjectURL(file);
@@ -278,7 +305,7 @@ export default function ProductForm({
       const curr = prev[color] || { bannerUrls: [], bannerFiles: [] };
       const existing = curr.bannerUrls || [];
       const existingFiles = curr.bannerFiles || [];
-      const spaceLeft = 5 - existing.length;
+      const spaceLeft = 10 - existing.length;
       const toAdd = incoming.slice(0, Math.max(0, spaceLeft));
       const urls = toAdd.map((f) => URL.createObjectURL(f));
       
@@ -367,20 +394,53 @@ export default function ProductForm({
         formData.append("variants", JSON.stringify(form.variants));
         
         // Handle color-specific media
+        console.log('Processing colorMedia for submission:', colorMedia);
+        
+        // If no colorMedia exists but we have variants, ensure each color gets processed
+        if (Object.keys(colorMedia).length === 0 && selectedColors.length > 0) {
+          console.log('No colorMedia found, but have selected colors:', selectedColors);
+          // Initialize empty colorMedia for each selected color
+          selectedColors.forEach(color => {
+            if (!colorMedia[color]) {
+              colorMedia[color] = { bannerUrls: [], modified: false };
+            }
+          });
+        }
+        
         for (const [color, media] of Object.entries(colorMedia)) {
-          if (media.modified) {
+          console.log(`Processing color ${color}:`, media);
+          
+          // Always process media in edit mode, regardless of modified status
+          if (mode === "edit" || media.modified) {
+            // Send new thumbnail file if uploaded
             if (media.thumbFile) {
               const thumbFileName = `${color}_${media.thumbFile.name}`;
               const renamedThumbFile = new File([media.thumbFile], thumbFileName, { type: media.thumbFile.type });
               formData.append("colorThumbnail", renamedThumbFile);
+            } else if (media.thumbnailUrl && !media.thumbnailUrl.startsWith('blob:')) {
+              // Keep existing thumbnail if no new file uploaded
+              const cleanUrl = media.thumbnailUrl.replace(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000', '');
+              formData.append("existingColorThumbnails", JSON.stringify({ color, url: cleanUrl }));
             }
             
+            // Send new banner files if uploaded
             if (media.bannerFiles && media.bannerFiles.length > 0) {
               media.bannerFiles.forEach((file, index) => {
                 const bannerFileName = `${color}_${index}_${file.name}`;
                 const renamedBannerFile = new File([file], bannerFileName, { type: file.type });
                 formData.append("colorBanner", renamedBannerFile);
               });
+            }
+            
+            // Always send existing banner URLs in edit mode
+            const existingBanners = (media.bannerUrls || []).filter(url => 
+              typeof url === 'string' && !url.startsWith('blob:')
+            );
+            if (existingBanners.length > 0) {
+              const cleanUrls = existingBanners.map(url => 
+                url.replace(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000', '')
+              );
+              formData.append("existingColorBanners", JSON.stringify({ color, urls: cleanUrls }));
             }
           }
         }
@@ -396,8 +456,13 @@ export default function ProductForm({
           if (!thumbFile && initialData.thumbnailUrl) {
             formData.append("existingThumbnail", initialData.thumbnailUrl);
           }
-          if (bannerFiles.length === 0 && initialData.bannerUrls && initialData.bannerUrls.length > 0) {
-            formData.append("existingBanners", JSON.stringify(initialData.bannerUrls));
+          // Send the current banner URLs (which may have been modified by removal)
+          // Filter out blob URLs and only keep actual server URLs
+          const existingServerBanners = (form.bannerUrls || []).filter(url => 
+            typeof url === 'string' && !url.startsWith('blob:')
+          );
+          if (existingServerBanners.length > 0 || bannerFiles.length > 0) {
+            formData.append("existingBanners", JSON.stringify(existingServerBanners));
           }
         }
       }
@@ -791,39 +856,55 @@ export default function ProductForm({
                   {errors.thumbnail && <p className="mt-1 text-sm text-red-600">{errors.thumbnail}</p>}
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Banner Images (Max 5)</label>
-                  <input
-                    ref={bannerInputRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={(e) => {
-                      if (e.target.files) {
-                        handleMultipleBannerFiles(e.target.files);
-                      }
-                    }}
-                    className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-                  />
+                <div className="space-y-3">
+                  <label className="block text-sm font-medium text-gray-700">Banner Images (Max 10)</label>
+                  <div className="flex items-center">
+                    <input
+                      ref={bannerInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => {
+                        if (e.target.files) {
+                          handleMultipleBannerFiles(e.target.files);
+                        }
+                      }}
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                    />
+                    {form.bannerUrls && form.bannerUrls.length > 0 && (
+                      <span className="ml-3 text-sm text-gray-500">
+                        {form.bannerUrls.length}/10 images
+                      </span>
+                    )}
+                  </div>
                   {form.bannerUrls && form.bannerUrls.length > 0 && (
-                    <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                       {form.bannerUrls.map((url, index) => (
-                        <div key={index} className="relative">
-                          <Image
-                            src={url.toString()}
-                            alt={`Banner ${index + 1}`}
-                            width={150}
-                            height={100}
-                            className="object-cover rounded"
-                            unoptimized
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeBanner(index)}
-                            className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
-                          >
-                            ×
-                          </button>
+                        <div key={index} className="relative group bg-gray-50 p-2 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all">
+                          <div className="relative aspect-[3/2] overflow-hidden rounded-md">
+                            <Image
+                              src={url.toString()}
+                              alt={`Banner ${index + 1}`}
+                              fill
+                              className="object-cover"
+                              unoptimized
+                            />
+                          </div>
+                          <div className="absolute top-1 right-1">
+                            <button
+                              type="button"
+                              onClick={() => removeBanner(index)}
+                              className="bg-white bg-opacity-75 hover:bg-opacity-100 text-red-600 rounded-full w-7 h-7 flex items-center justify-center shadow hover:shadow-md transition-all"
+                              aria-label={`Remove banner image ${index + 1}`}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                              </svg>
+                            </button>
+                          </div>
+                          <div className="mt-2 text-center text-xs text-gray-500">
+                            Banner {index + 1}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -837,11 +918,14 @@ export default function ProductForm({
               <div className="space-y-4">
                 <h4 className="text-sm font-medium text-gray-900">Color-Specific Images</h4>
                 {selectedColors.map((color) => (
-                  <div key={color} className="border border-gray-200 rounded-lg p-4">
-                    <h5 className="font-medium text-gray-700 mb-3">{color}</h5>
+                  <div key={color} className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-all">
+                    <h5 className="font-medium text-gray-700 mb-3 flex items-center">
+                      <span className="inline-block w-4 h-4 rounded-full mr-2" style={{ backgroundColor: color.toLowerCase() }}></span>
+                      {color}
+                    </h5>
                     
                     <div className="space-y-3">
-                      <div>
+                      <div className="space-y-3">
                         <label className="block text-sm font-medium text-gray-700">Thumbnail</label>
                         <input
                           ref={(el) => { colorThumbRefs.current[color] = el; }}
@@ -852,55 +936,79 @@ export default function ProductForm({
                               handleColorThumbFiles(color, e.target.files);
                             }
                           }}
-                          className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                          className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
                         />
                         {colorMedia[color]?.thumbnailUrl && (
-                          <div className="mt-2">
-                            <Image
-                              src={colorMedia[color].thumbnailUrl!}
-                              alt={`${color} thumbnail`}
-                              width={100}
-                              height={100}
-                              className="object-cover rounded"
-                              unoptimized
-                            />
+                          <div className="mt-3">
+                            <div className="relative bg-gray-50 p-2 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all inline-block">
+                              <div className="relative overflow-hidden rounded-md">
+                                <Image
+                                  src={colorMedia[color].thumbnailUrl!}
+                                  alt={`${color} thumbnail`}
+                                  width={120}
+                                  height={120}
+                                  className="object-cover rounded"
+                                  unoptimized
+                                />
+                              </div>
+                              <div className="mt-2 text-center text-xs text-gray-500">
+                                {color} Thumbnail
+                              </div>
+                            </div>
                           </div>
                         )}
                       </div>
                       
-                      <div>
+                      <div className="space-y-3">
                         <label className="block text-sm font-medium text-gray-700">Banners (Max 5)</label>
-                        <input
-                          ref={(el) => { colorBannerRefs.current[color] = el; }}
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          onChange={(e) => {
-                            if (e.target.files) {
-                              handleColorBannerFiles(color, e.target.files);
-                            }
-                          }}
-                          className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-                        />
+                        <div className="flex items-center">
+                          <input
+                            ref={(el) => { colorBannerRefs.current[color] = el; }}
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            onChange={(e) => {
+                              if (e.target.files) {
+                                handleColorBannerFiles(color, e.target.files);
+                              }
+                            }}
+                            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                          />
+                          {colorMedia[color]?.bannerUrls && colorMedia[color].bannerUrls.length > 0 && (
+                            <span className="ml-3 text-sm text-gray-500">
+                              {colorMedia[color].bannerUrls.length}/5 images
+                            </span>
+                          )}
+                        </div>
                         {colorMedia[color]?.bannerUrls && colorMedia[color].bannerUrls.length > 0 && (
-                          <div className="mt-2 grid grid-cols-3 gap-2">
+                          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                             {colorMedia[color].bannerUrls.map((url, index) => (
-                              <div key={index} className="relative">
-                                <Image
-                                  src={url}
-                                  alt={`${color} banner ${index + 1}`}
-                                  width={80}
-                                  height={60}
-                                  className="object-cover rounded"
-                                  unoptimized
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => removeColorBanner(color, index)}
-                                  className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs hover:bg-red-600"
-                                >
-                                  ×
-                                </button>
+                              <div key={index} className="relative group bg-gray-50 p-2 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all">
+                                <div className="relative aspect-[3/2] overflow-hidden rounded-md">
+                                  <Image
+                                    src={url}
+                                    alt={`${color} banner ${index + 1}`}
+                                    width={120}
+                                    height={80}
+                                    className="object-cover rounded"
+                                    unoptimized
+                                  />
+                                </div>
+                                <div className="absolute top-1 right-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => removeColorBanner(color, index)}
+                                    className="bg-white bg-opacity-75 hover:bg-opacity-100 text-red-600 rounded-full w-7 h-7 flex items-center justify-center shadow hover:shadow-md transition-all"
+                                    aria-label={`Remove ${color} banner image ${index + 1}`}
+                                  >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                    </svg>
+                                  </button>
+                                </div>
+                                <div className="mt-2 text-center text-xs text-gray-500">
+                                  {color} Banner {index + 1}
+                                </div>
                               </div>
                             ))}
                           </div>
@@ -910,9 +1018,12 @@ export default function ProductForm({
                       <button
                         type="button"
                         onClick={() => clearColorMedia(color)}
-                        className="text-sm text-red-600 hover:text-red-500"
+                        className="mt-2 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                       >
-                        Clear all images for {color}
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                        </svg>
+                        Clear all {color} images
                       </button>
                     </div>
                   </div>
