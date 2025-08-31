@@ -4,20 +4,26 @@ import Link from "next/link";
 import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 
-const ProductDetail = () => {
+type ColorOption = {
+  name: string;
+  image: string;
+  value: string;
+};
+
+const ProductDetail: React.FC = () => {
+  // Product base state
   const [selectedColor, setSelectedColor] = useState("NAVY BLUE");
   const [selectedSize, setSelectedSize] = useState("S");
   const [quantity, setQuantity] = useState(1);
-  const [mainImage, setMainImage] = useState("images/gym-2.svg");
   const [accordionOpen, setAccordionOpen] = useState<{ [key: string]: boolean }>({});
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  type ColorOption = {
-    name: string;
-    image: string;
-    value: string;
-  };
+  // Carousel state
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHover, setIsHover] = useState(false);
+  const [bgPos, setBgPos] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+  const zoom = 2; // 2x zoom on hover
 
   const colorOptions: ColorOption[] = [
     { name: "PEARL WHITE", image: "images/gym-5.svg", value: "pearl-white" },
@@ -25,9 +31,23 @@ const ProductDetail = () => {
     { name: "NAVY BLUE", image: "images/gym-4.svg", value: "navy-blue" },
   ];
 
+  // Gallery images per color
+  const galleryByColor: Record<string, string[]> = {
+    "PEARL WHITE": ["images/gym-5.svg", "images/gym-2.svg", "images/gym-3.svg", "images/gym-4.svg"],
+    "CHARCOAL BLACK": ["images/gym-3.svg", "images/gym-2.svg", "images/gym-4.svg", "images/gym-5.svg"],
+    "NAVY BLUE": ["images/gym-4.svg", "images/gym-2.svg", "images/gym-3.svg", "images/gym-5.svg"],
+  };
+
+  const [galleryImages, setGalleryImages] = useState<string[]>(
+    galleryByColor[selectedColor] ?? ["images/gym-2.svg", "images/gym-3.svg", "images/gym-4.svg", "images/gym-5.svg"]
+  );
+
+  // Handlers
   const handleColorChange = (color: ColorOption) => {
     setSelectedColor(color.name);
-    setMainImage(color.image);
+    setGalleryImages(galleryByColor[color.name] ?? galleryImages);
+    // You can optionally reset to first image if needed:
+    // setActiveIndex(0);
   };
 
   const toggleAccordion = (section: string) => {
@@ -49,381 +69,411 @@ const ProductDetail = () => {
   const increaseQuantity = () => setQuantity((prev) => prev + 1);
   const decreaseQuantity = () => setQuantity((prev) => Math.max(1, prev - 1));
 
+  // Carousel helpers
+  const prevImage = () => setActiveIndex((i) => (i - 1 + galleryImages.length) % galleryImages.length);
+  const nextImage = () => setActiveIndex((i) => (i + 1) % galleryImages.length);
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setBgPos({ x, y });
+  };
+
   return (
     <main className="pt-24">
-      {/* Product Detail Section */}
-      <section className="product-detail-section bg-white px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
+      {/* Combined layout */}
+      <section className="bg-white px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
         <div className="mx-auto">
-          <div className="product-detail-wrapper flex flex-col lg:flex-row gap-16 items-center">
-            {/* Left Side - Product Image */}
-            <div className="product-image-container flex-1">
-              <Image
-                id="mainProductImage"
-                src={`/${mainImage}`}
-                alt="Wordmark Crew Socks 3 Pack Pearl White"
-                width={600}
-                height={600}
-                className="product-main-image w-full h-auto object-cover rounded-lg transition-all duration-300 hover:scale-105"
-                priority
-              />
-            </div>
+          <div className="lg:grid lg:grid-cols-12 lg:gap-16 flex flex-col gap-12">
+            {/* Left: Sticky Carousel (height made smaller) */}
+            <div className="lg:col-span-6 lg:sticky lg:top-24 h-fit">
+              <div className="space-y-4">
+                {/* Main viewer - reduced height */}
+                <div
+                  className="relative w-full h-64 sm:h-72 lg:h-80 overflow-hidden rounded-lg bg-gray-50 group"
+                  onMouseEnter={() => setIsHover(true)}
+                  onMouseLeave={() => setIsHover(false)}
+                  onMouseMove={handleMove}
+                >
+                  <Image
+                    src={`/${galleryImages[activeIndex]}`}
+                    alt={`Product image ${activeIndex + 1}`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03] cursor-zoom-in"
+                    priority
+                  />
 
-            {/* Right Side - Product Info */}
-            <div className="product-info-container flex-1 space-y-8">
-              {/* Product Header */}
-              <div className="product-header-section space-y-6">
-                <div className="product-title-section space-y-4">
-                  <div className="product-name-brand space-y-1">
-                    <h1 className="product-name text-black font-bold text-xl uppercase tracking-tight opacity-90">
-                      WORDMARK CREW SOCKS 3 PACK -PEARL WHITE
-                    </h1>
-                    <p className="product-brand text-gray-600 text-sm font-normal">CRE CUT</p>
-                  </div>
-                  <div className="product-price text-gray-600 font-semibold text-base">
-                    Rs <span id="productPrice">21,600.00</span>
-                  </div>
-                </div>
-
-                {/* Product Actions Header */}
-                <div className="product-actions-header flex items-center justify-between">
-                  <div className="product-logo-points flex items-center gap-2">
-                    <span className="product-logo text-black font-bold text-base tracking-tight">LOGO</span>
-                    <span className="points-text text-black font-medium text-base tracking-tight">
-                      EARN <span id="vipPoints">291</span> PACKVIP POINTS
-                    </span>
-                  </div>
-
-                  <div className="product-rating-actions flex items-center gap-2">
-                    <div className="rating-display flex items-center gap-1.5">
-                      <span className="rating-number text-black text-sm">5.0</span>
-                      <i className="fas fa-star text-yellow-400 text-xs"></i>
-                    </div>
-                    <div className="action-icons flex items-center gap-1.5">
-                      <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Add to Wishlist">
-                        <i className="far fa-heart text-black text-lg"></i>
-                      </button>
-                      <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Download">
-                        <i className="fas fa-download text-black text-lg"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Color Selection */}
-              <div className="color-selection-section space-y-1.5">
-                <h3 className="color-label text-black font-semibold text-base tracking-tight">
-                  COLOR: <span>{selectedColor}</span>
-                </h3>
-                <div className="color-options flex gap-4">
-                  {colorOptions.map((color) => (
+                  {/* Hover zoom overlay (desktop) */}
+                  {isHover && (
                     <div
-                      key={color.value}
-                      className={`color-option w-20 h-20 rounded-lg overflow-hidden cursor-pointer border-2 transition-all duration-200 transform hover:scale-105 ${
-                        selectedColor === color.name ? "border-black active-color" : "border-transparent hover:border-gray-400"
+                      className="absolute inset-0 hidden lg:block pointer-events-none rounded-lg"
+                      style={{
+                        backgroundImage: `url(/${galleryImages[activeIndex]})`,
+                        backgroundRepeat: "no-repeat",
+                        backgroundPosition: `${bgPos.x}% ${bgPos.y}%`,
+                        backgroundSize: `${zoom * 100}%`,
+                        boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.06)",
+                      }}
+                    />
+                  )}
+
+                  {/* Nav buttons */}
+                  <button
+                    aria-label="Previous image"
+                    onClick={prevImage}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white p-2 rounded-full shadow transition"
+                  >
+                    <i className="fas fa-chevron-left"></i>
+                  </button>
+                  <button
+                    aria-label="Next image"
+                    onClick={nextImage}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white p-2 rounded-full shadow transition"
+                  >
+                    <i className="fas fa-chevron-right"></i>
+                  </button>
+                </div>
+
+                {/* Thumbnails - reduced height */}
+                <div className="grid grid-cols-4 gap-3">
+                  {galleryImages.map((src, idx) => (
+                    <button
+                      key={src + idx}
+                      onClick={() => setActiveIndex(idx)}
+                      className={`relative w-full h-16 sm:h-20 rounded-md overflow-hidden border transition ${
+                        activeIndex === idx ? "border-black" : "border-transparent hover:border-gray-300"
                       }`}
-                      onClick={() => handleColorChange(color)}
+                      aria-label={`Select image ${idx + 1}`}
                     >
                       <Image
-                        src={`/${color.image}`}
-                        alt={color.name}
-                        width={40}
-                        height={40}
-                        className="w-full h-full object-cover"
+                        src={`/${src}`}
+                        alt={`Thumbnail ${idx + 1}`}
+                        fill
+                        sizes="25vw"
+                        className="object-cover"
                       />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Size Selection */}
-              <div className="size-selection-section space-y-1.5">
-                <h3 className="size-label text-black font-semibold text-base tracking-tight">
-                  SIZE: <span>{selectedSize}</span>
-                </h3>
-                <div className="size-options flex gap-4">
-                  {["S", "M", "L"].map((size) => (
-                    <button
-                      key={size}
-                      className={`size-option-btn py-1.5 px-6 font-bold text-lg tracking-tight w-22 text-center transition-all duration-200 hover:scale-105 ${
-                        selectedSize === size ? "selected bg-black text-white" : "bg-gray-200 text-black hover:bg-gray-300"
-                      }`}
-                      onClick={() => setSelectedSize(size)}
-                    >
-                      {size}
                     </button>
                   ))}
                 </div>
               </div>
-
-              {/* Quantity Selection */}
-              <div className="quantity-selection-section space-y-1.5">
-                <h3 className="quantity-label text-black font-semibold text-base tracking-tight">QUANTITY</h3>
-                <div className="quantity-controls flex items-center gap-4">
-                  <button
-                    onClick={decreaseQuantity}
-                    className="qty-btn bg-gray-200 hover:bg-gray-300 text-black w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-colors"
-                  >
-                    -
-                  </button>
-                  <span className="quantity-display text-black font-semibold text-lg min-w-[2rem] text-center">{quantity}</span>
-                  <button
-                    onClick={increaseQuantity}
-                    className="qty-btn bg-gray-200 hover:bg-gray-300 text-black w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-colors"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {/* Add to Cart Button */}
-              <div className="add-to-cart-section">
-                <button
-                  onClick={handleAddToCart}
-                  disabled={isAddingToCart}
-                  className="add-to-cart-btn text-black font-semibold text-sm py-3 px-6 rounded-lg w-full shadow-lg hover:bg-green-500 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  {isAddingToCart ? (
-                    <span className="btn-loading">
-                      <i className="fas fa-spinner fa-spin mr-2"></i>
-                      ADDING...
-                    </span>
-                  ) : (
-                    <span className="btn-text">ADD TO CART</span>
-                  )}
-                </button>
-              </div>
-
-              {/* Success Message */}
-              {showSuccess && (
-                <div className="success-message bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
-                  <div className="flex items-center">
-                    <i className="fas fa-check-circle mr-2"></i>
-                    <span>Product added to cart successfully!</span>
-                    <Link href="/cart" className="ml-3 underline font-semibold">
-                      View Cart
-                    </Link>
-                  </div>
-                </div>
-              )}
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Product Highlight Section */}
-      <section className="product-highlight bg-white rounded-lg shadow-lg overflow-hidden">
-        <div className="flex flex-col lg:flex-row gap-16 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
-          {/* Content Section */}
-          <div className="flex-1 space-y-8">
-            {/* Section Header */}
-            <header className="flex justify-between items-center">
-              <h2 className="product-highlight__title text-black text-xl">Product Highlight</h2>
-              <button className="text-gray-700 hover:text-black transition-colors">
-                <i className="fas fa-chevron-up text-2xl"></i>
-              </button>
-            </header>
-
-            {/* Product Content */}
-            <div className="space-y-8">
-              <figure className="w-full">
-                <Image
-                  src="/images/gym-2.svg"
-                  alt="Product highlight image"
-                  width={800}
-                  height={384}
-                  className="product-highlight__image w-full h-96 object-cover rounded-lg"
-                />
-              </figure>
-
-              <div className="border-b border-gray-400 pb-4">
-                <p className="product-highlight__description text-black text-base">
-                  Made for comfort and durability, these socks provide a reliable fit for everyday wear
-                </p>
-              </div>
-
-              {/* Accordion Sections */}
-              <div className="space-y-0">
-                {/* Purpose Section */}
-                <article className="product-highlight__accordion-item border-b border-gray-200" id="purpose">
-                  <button
-                    className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
-                    onClick={() => toggleAccordion("purpose")}
-                  >
-                    <h3 className="product-highlight__section-title text-black text-base font-medium">Purpose</h3>
-                    <i
-                      className={`fas transition-transform duration-300 text-gray-700 ${accordionOpen.purpose ? "fa-chevron-up" : "fa-chevron-down"}`}
-                    ></i>
-                  </button>
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      accordionOpen.purpose ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    <div className="pb-4 text-gray-700 px-2">
-                      <p>
-                        Designed for active individuals who demand both performance and style. These premium socks offer
-                        superior moisture-wicking properties and enhanced cushioning for all-day comfort during workouts,
-                        daily activities, or professional settings.
-                      </p>
+            {/* Right: Product info + Product highlight content */}
+            <div className="lg:col-span-6 space-y-10">
+              {/* Product Info */}
+              <div className="product-info-container space-y-8">
+                {/* Header */}
+                <div className="product-header-section space-y-6">
+                  <div className="product-title-section space-y-4">
+                    <div className="product-name-brand space-y-1">
+                      <h1 className="product-name text-black font-bold text-xl uppercase tracking-tight opacity-90">
+                        WORDMARK CREW SOCKS 3 PACK - PEARL WHITE
+                      </h1>
+                      <p className="product-brand text-gray-600 text-sm font-normal">CRE CUT</p>
+                    </div>
+                    <div className="product-price text-gray-600 font-semibold text-base">
+                      Rs <span id="productPrice">21,600.00</span>
                     </div>
                   </div>
-                </article>
 
-                {/* Features & Fit Section */}
-                <article className="product-highlight__accordion-item border-b border-gray-200" id="features">
-                  <button
-                    className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
-                    onClick={() => toggleAccordion("features")}
-                  >
-                    <h3 className="product-highlight__section-title text-black text-base font-medium">Features & Fit</h3>
-                    <i
-                      className={`fas transition-transform duration-300 text-gray-700 ${accordionOpen.features ? "fa-chevron-up" : "fa-chevron-down"}`}
-                    ></i>
-                  </button>
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      accordionOpen.features ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    <div className="pb-4 text-gray-700 px-2">
-                      <ul className="space-y-2">
-                        <li>• Seamless toe construction for reduced friction</li>
-                        <li>• Reinforced heel and toe for durability</li>
-                        <li>• Compression arch support</li>
-                        <li>• Available in sizes S, M, L for perfect fit</li>
-                        <li>• Crew length design</li>
-                      </ul>
+                  {/* Actions header */}
+                  <div className="product-actions-header flex items-center justify-between">
+                    <div className="product-logo-points flex items-center gap-2">
+                      <span className="product-logo text-black font-bold text-base tracking-tight">LOGO</span>
+                      <span className="points-text text-black font-medium text-base tracking-tight">
+                        EARN <span id="vipPoints">291</span> PACKVIP POINTS
+                      </span>
                     </div>
-                  </div>
-                </article>
 
-                {/* Materials & Care Section */}
-                <article className="product-highlight__accordion-item border-b border-gray-200" id="materials">
-                  <button
-                    className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
-                    onClick={() => toggleAccordion("materials")}
-                  >
-                    <h3 className="product-highlight__section-title text-black text-base font-medium">Materials & Care</h3>
-                    <i
-                      className={`fas transition-transform duration-300 text-gray-700 ${accordionOpen.materials ? "fa-chevron-up" : "fa-chevron-down"}`}
-                    ></i>
-                  </button>
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      accordionOpen.materials ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    <div className="pb-4 text-gray-700 px-2">
-                      <div className="space-y-3">
-                        <div>
-                          <h4 className="font-semibold">Materials:</h4>
-                          <p>75% Cotton, 20% Polyester, 5% Elastane</p>
-                        </div>
-                        <div>
-                          <h4 className="font-semibold">Care Instructions:</h4>
-                          <p>Machine wash cold, tumble dry low, do not bleach</p>
-                        </div>
+                    <div className="product-rating-actions flex items-center gap-2">
+                      <div className="rating-display flex items-center gap-1.5">
+                        <span className="rating-number text-black text-sm">5.0</span>
+                        <i className="fas fa-star text-yellow-400 text-xs"></i>
+                      </div>
+                      <div className="action-icons flex items-center gap-1.5">
+                        <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Add to Wishlist">
+                          <i className="far fa-heart text-black text-lg"></i>
+                        </button>
+                        <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Download">
+                          <i className="fas fa-download text-black text-lg"></i>
+                        </button>
                       </div>
                     </div>
                   </div>
-                </article>
+                </div>
 
-                {/* Reviews Section */}
-                <article className="product-highlight__accordion-item border-b border-gray-200" id="reviews">
+                {/* Color selection */}
+                <div className="color-selection-section space-y-1.5">
+                  <h3 className="color-label text-black font-semibold text-base tracking-tight">
+                    COLOR: <span>{selectedColor}</span>
+                  </h3>
+                  <div className="color-options flex gap-4">
+                    {colorOptions.map((color) => (
+                      <div
+                        key={color.value}
+                        className={`color-option w-20 h-20 rounded-lg overflow-hidden cursor-pointer border-2 transition-all duration-200 transform hover:scale-105 ${
+                          selectedColor === color.name ? "border-black active-color" : "border-transparent hover:border-gray-400"
+                        }`}
+                        onClick={() => handleColorChange(color)}
+                      >
+                        <Image
+                          src={`/${color.image}`}
+                          alt={color.name}
+                          width={80}
+                          height={80}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Size selection */}
+                <div className="size-selection-section space-y-1.5">
+                  <h3 className="size-label text-black font-semibold text-base tracking-tight">
+                    SIZE: <span>{selectedSize}</span>
+                  </h3>
+                  <div className="size-options flex gap-4">
+                    {["S", "M", "L"].map((size) => (
+                      <button
+                        key={size}
+                        className={`size-option-btn py-1.5 px-6 font-bold text-lg tracking-tight w-22 text-center transition-all duration-200 hover:scale-105 ${
+                          selectedSize === size ? "selected bg-black text-white" : "bg-gray-200 text-black hover:bg-gray-300"
+                        }`}
+                        onClick={() => setSelectedSize(size)}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Quantity */}
+                <div className="quantity-selection-section space-y-1.5">
+                  <h3 className="quantity-label text-black font-semibold text-base tracking-tight">QUANTITY</h3>
+                  <div className="quantity-controls flex items-center gap-4">
+                    <button
+                      onClick={decreaseQuantity}
+                      className="qty-btn bg-gray-200 hover:bg-gray-300 text-black w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-colors"
+                    >
+                      -
+                    </button>
+                    <span className="quantity-display text-black font-semibold text-lg min-w-[2rem] text-center">{quantity}</span>
+                    <button
+                      onClick={increaseQuantity}
+                      className="qty-btn bg-gray-200 hover:bg-gray-300 text-black w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-colors"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                {/* Add to cart */}
+                <div className="add-to-cart-section">
                   <button
-                    className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
-                    onClick={() => toggleAccordion("reviews")}
+                    onClick={handleAddToCart}
+                    disabled={isAddingToCart}
+                    className="add-to-cart-btn text-black font-semibold text-sm py-3 px-6 rounded-lg w-full shadow-lg hover:bg-green-500 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    <div className="flex items-center justify-between w-full">
-                      <h3 className="product-highlight__section-title text-black text-base font-medium">Reviews</h3>
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1" aria-label="5 out of 5 stars">
-                          <i className="fas fa-star text-yellow-400 text-sm"></i>
-                          <i className="fas fa-star text-yellow-400 text-sm"></i>
-                          <i className="fas fa-star text-yellow-400 text-sm"></i>
-                          <i className="fas fa-star text-yellow-400 text-sm"></i>
-                          <i className="fas fa-star text-yellow-400 text-sm"></i>
-                        </div>
+                    {isAddingToCart ? (
+                      <span className="btn-loading">
+                        <i className="fas fa-spinner fa-spin mr-2"></i>
+                        ADDING...
+                      </span>
+                    ) : (
+                      <span className="btn-text">ADD TO CART</span>
+                    )}
+                  </button>
+                </div>
+
+                {/* Success message */}
+                {showSuccess && (
+                  <div className="success-message bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
+                    <div className="flex items-center">
+                      <i className="fas fa-check-circle mr-2"></i>
+                      <span>Product added to cart successfully!</span>
+                      <Link href="/cart" className="ml-3 underline font-semibold">
+                        View Cart
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Product Highlight */}
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <header className="flex justify-between items-center mb-6">
+                  <h2 className="product-highlight__title text-black text-xl">Product Highlight</h2>
+                </header>
+
+                <div className="space-y-8">
+                  {/* Optional: keep a single illustrative image inside content */}
+                  <figure className="w-full">
+                    <Image
+                      src="/images/gym-2.svg"
+                      alt="Product highlight image"
+                      width={800}
+                      height={384}
+                      className="product-highlight__image w-full h-96 object-cover rounded-lg"
+                    />
+                  </figure>
+
+                  <div className="border-b border-gray-400 pb-4">
+                    <p className="product-highlight__description text-black text-base">
+                      Made for comfort and durability, these socks provide a reliable fit for everyday wear
+                    </p>
+                  </div>
+
+                  {/* Accordions */}
+                  <div className="space-y-0">
+                    {/* Purpose */}
+                    <article className="product-highlight__accordion-item border-b border-gray-200" id="purpose">
+                      <button
+                        className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
+                        onClick={() => toggleAccordion("purpose")}
+                      >
+                        <h3 className="product-highlight__section-title text-black text-base font-medium">Purpose</h3>
                         <i
                           className={`fas transition-transform duration-300 text-gray-700 ${
-                            accordionOpen.reviews ? "fa-chevron-up" : "fa-chevron-down"
+                            accordionOpen.purpose ? "fa-chevron-up" : "fa-chevron-down"
                           }`}
                         ></i>
+                      </button>
+                      <div
+                        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                          accordionOpen.purpose ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                        }`}
+                      >
+                        <div className="pb-4 text-gray-700 px-2">
+                          <p>
+                            Designed for active individuals who demand both performance and style. These premium socks
+                            offer superior moisture-wicking properties and enhanced cushioning for all-day comfort during
+                            workouts, daily activities, or professional settings.
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      accordionOpen.reviews ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    <div className="pb-4 text-gray-700 space-y-4 px-2">
-                      <div className="border-l-4 border-green-400 pl-4">
-                        <p className="font-medium">&quot;Incredibly comfortable and durable&quot;</p>
-                        <p className="text-sm text-gray-600">- Sarah M. ⭐⭐⭐⭐⭐</p>
+                    </article>
+
+                    {/* Features & Fit */}
+                    <article className="product-highlight__accordion-item border-b border-gray-200" id="features">
+                      <button
+                        className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
+                        onClick={() => toggleAccordion("features")}
+                      >
+                        <h3 className="product-highlight__section-title text-black text-base font-medium">Features & Fit</h3>
+                        <i
+                          className={`fas transition-transform duration-300 text-gray-700 ${
+                            accordionOpen.features ? "fa-chevron-up" : "fa-chevron-down"
+                          }`}
+                        ></i>
+                      </button>
+                      <div
+                        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                          accordionOpen.features ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                        }`}
+                      >
+                        <div className="pb-4 text-gray-700 px-2">
+                          <ul className="space-y-2">
+                            <li>• Seamless toe construction for reduced friction</li>
+                            <li>• Reinforced heel and toe for durability</li>
+                            <li>• Compression arch support</li>
+                            <li>• Available in sizes S, M, L for perfect fit</li>
+                            <li>• Crew length design</li>
+                          </ul>
+                        </div>
                       </div>
-                      <div className="border-l-4 border-green-400 pl-4">
-                        <p className="font-medium">&quot;Perfect fit and great quality materials&quot;</p>
-                        <p className="text-sm text-gray-600">- Mike R. ⭐⭐⭐⭐⭐</p>
+                    </article>
+
+                    {/* Materials & Care */}
+                    <article className="product-highlight__accordion-item border-b border-gray-200" id="materials">
+                      <button
+                        className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
+                        onClick={() => toggleAccordion("materials")}
+                      >
+                        <h3 className="product-highlight__section-title text-black text-base font-medium">Materials & Care</h3>
+                        <i
+                          className={`fas transition-transform duration-300 text-gray-700 ${
+                            accordionOpen.materials ? "fa-chevron-up" : "fa-chevron-down"
+                          }`}
+                        ></i>
+                      </button>
+                      <div
+                        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                          accordionOpen.materials ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                        }`}
+                      >
+                        <div className="pb-4 text-gray-700 px-2">
+                          <div className="space-y-3">
+                            <div>
+                              <h4 className="font-semibold">Materials:</h4>
+                              <p>75% Cotton, 20% Polyester, 5% Elastane</p>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold">Care Instructions:</h4>
+                              <p>Machine wash cold, tumble dry low, do not bleach</p>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-center pt-2">
-                        <Link href="#reviews" className="text-blue-600 hover:text-blue-800 font-medium">
-                          View All Reviews →
-                        </Link>
+                    </article>
+
+                    {/* Reviews */}
+                    <article className="product-highlight__accordion-item border-b border-gray-200" id="reviews">
+                      <button
+                        className="product-highlight__accordion-button w-full flex justify-between items-center py-4 text-left hover:bg-gray-50 transition-colors"
+                        onClick={() => toggleAccordion("reviews")}
+                      >
+                        <div className="flex items-center justify-between w-full">
+                          <h3 className="product-highlight__section-title text-black text-base font-medium">Reviews</h3>
+                          <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-1" aria-label="5 out of 5 stars">
+                              <i className="fas fa-star text-yellow-400 text-sm"></i>
+                              <i className="fas fa-star text-yellow-400 text-sm"></i>
+                              <i className="fas fa-star text-yellow-400 text-sm"></i>
+                              <i className="fas fa-star text-yellow-400 text-sm"></i>
+                              <i className="fas fa-star text-yellow-400 text-sm"></i>
+                            </div>
+                            <i
+                              className={`fas transition-transform duration-300 text-gray-700 ${
+                                accordionOpen.reviews ? "fa-chevron-up" : "fa-chevron-down"
+                              }`}
+                            ></i>
+                          </div>
+                        </div>
+                      </button>
+                      <div
+                        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                          accordionOpen.reviews ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                        }`}
+                      >
+                        <div className="pb-4 text-gray-700 space-y-4 px-2">
+                          <div className="border-l-4 border-green-400 pl-4">
+                            <p className="font-medium">&quot;Incredibly comfortable and durable&quot;</p>
+                            <p className="text-sm text-gray-600">- Sarah M. ⭐⭐⭐⭐⭐</p>
+                          </div>
+                          <div className="border-l-4 border-green-400 pl-4">
+                            <p className="font-medium">&quot;Perfect fit and great quality materials&quot;</p>
+                            <p className="text-sm text-gray-600">- Mike R. ⭐⭐⭐⭐⭐</p>
+                          </div>
+                          <div className="text-center pt-2">
+                            <Link href="#reviews" className="text-blue-600 hover:text-blue-800 font-medium">
+                              View All Reviews →
+                            </Link>
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    </article>
                   </div>
-                </article>
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Right Image */}
-          <div className="flex-1">
-            <figure>
-              <Image
-                src="/images/gym-2.svg"
-                alt="Additional product showcase"
-                width={600}
-                height={600}
-                className="product-highlight__image w-full h-full object-cover rounded-lg"
-              />
-            </figure>
+            {/* End right column */}
           </div>
         </div>
       </section>
 
-      {/* Add to Cart Bottom Section */}
-      <section className="add-to-cart">
-        <div className="add-to-cart__container">
-          <div className="add-to-cart__product-info">
-            <h2 className="add-to-cart__product-title">WORDMARK CREW SOCKS 3 PACK / PEARL WHITE / Rs 4,700.00</h2>
-          </div>
-
-          <div className="add-to-cart__actions">
-            <div className="add-to-cart__size-selector" role="group" aria-label="Size selection">
-              {["S", "M", "L"].map((size) => (
-                <button
-                  key={size}
-                  className={`add-to-cart__size-option ${selectedSize === size ? "selected" : ""}`}
-                  onClick={() => setSelectedSize(size)}
-                  aria-label={`Size ${size}`}
-                >
-                  <span className="add-to-cart__size-text">{size}</span>
-                </button>
-              ))}
-            </div>
-
-            <button className="add-to-cart__button" onClick={handleAddToCart} aria-label="Add selected item to cart">
-              <span className="add-to-cart__button-text">ADD TO CART</span>
-              <i className="fas fa-shopping-cart add-to-cart__button-icon"></i>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Complete Your Looks Section */}
+      {/* You may also like (unchanged) */}
       <section className="wordmark-section-container px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20 bg-white">
         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
           <h2 className="wordmark-title text-black">You may also like</h2>
