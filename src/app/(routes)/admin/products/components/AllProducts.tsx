@@ -29,6 +29,11 @@ export interface Product {
   // Variants (optional)
   productType?: "single" | "variant";
   variants?: ProductVariant[];
+  // Color media for variant products
+  colorMedia?: Record<string, {
+    thumbnailUrl?: string;
+    bannerUrls?: string[];
+  }>;
 }
 
 interface AllProductsProps {

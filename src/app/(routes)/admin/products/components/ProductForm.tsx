@@ -124,7 +124,7 @@ export default function ProductForm({
         if (initialData.colorMedia && typeof initialData.colorMedia === 'object') {
           const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
           const colorMediaData: Record<string, ColorMediaData> = {};
-          Object.entries(initialData.colorMedia).forEach(([color, media]: [string, any]) => {
+          Object.entries(initialData.colorMedia).forEach(([color, media]) => {
             if (media && typeof media === 'object') {
               colorMediaData[color] = {
                 thumbnailUrl: media.thumbnailUrl ? `${backendUrl}${media.thumbnailUrl}` : undefined,
@@ -981,16 +981,15 @@ export default function ProductForm({
                           )}
                         </div>
                         {colorMedia[color]?.bannerUrls && colorMedia[color].bannerUrls.length > 0 && (
-                          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                          <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1.5">
                             {colorMedia[color].bannerUrls.map((url, index) => (
-                              <div key={index} className="relative group bg-gray-50 p-2 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all">
-                                <div className="relative aspect-[3/2] overflow-hidden rounded-md">
+                              <div key={index} className="relative group bg-white rounded border border-gray-200 hover:shadow-sm transition-all">
+                                <div className="relative aspect-square">
                                   <Image
                                     src={url}
                                     alt={`${color} banner ${index + 1}`}
-                                    width={120}
-                                    height={80}
-                                    className="object-cover rounded"
+                                    fill
+                                    className="object-cover"
                                     unoptimized
                                   />
                                 </div>
@@ -998,7 +997,7 @@ export default function ProductForm({
                                   <button
                                     type="button"
                                     onClick={() => removeColorBanner(color, index)}
-                                    className="bg-white bg-opacity-75 hover:bg-opacity-100 text-red-600 rounded-full w-7 h-7 flex items-center justify-center shadow hover:shadow-md transition-all"
+                                    className="absolute -top-2 -right-2 bg-white hover:bg-red-50 text-red-600 rounded-full w-6 h-6 flex items-center justify-center border border-red-200 shadow-sm hover:shadow transition-all"
                                     aria-label={`Remove ${color} banner image ${index + 1}`}
                                   >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -1006,8 +1005,8 @@ export default function ProductForm({
                                     </svg>
                                   </button>
                                 </div>
-                                <div className="mt-2 text-center text-xs text-gray-500">
-                                  {color} Banner {index + 1}
+                                <div className="p-0.5 text-center text-[11px] leading-tight text-gray-500 truncate">
+                                  {color} {index + 1}
                                 </div>
                               </div>
                             ))}
