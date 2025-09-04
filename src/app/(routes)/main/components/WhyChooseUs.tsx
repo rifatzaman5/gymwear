@@ -37,10 +37,7 @@ const WhyChooseUs: React.FC = () => {
       <section className="section3-container border-b border-gray-200 px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20">
         {/* Header */}
         <div className="section3-header flex flex-col gap-4 mb-20 items-center text-center">
-          <div className="section3-badge inline-flex items-center gap-2 w-fit text-center justify-center">
-            <div className="section3-badge-icon"></div>
-            <span className="section3-badge-text">Why Choose Us</span>
-          </div>
+       
           <h2 className="section3-main-title">
             Premium Quality Gymwear for Every Athlete
           </h2>

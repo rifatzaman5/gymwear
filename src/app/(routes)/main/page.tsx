@@ -4,7 +4,6 @@ import PopularCatgories from "./components/PopularCatgories";
 import WhyChooseUs from "./components/WhyChooseUs";
 import TheBest from "./components/TheBest";
 import Collection from "./components/Collection";
-import TopPick from "./components/TopPick";
 import BlogsSection from "./components/BlogsSection";
 
 export default function MainPage() {
@@ -15,7 +14,6 @@ export default function MainPage() {
       <WhyChooseUs />
       <TheBest />
       <Collection />
-      <TopPick />
       <BlogsSection />
     </main>
   );

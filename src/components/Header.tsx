@@ -10,7 +10,8 @@ import { getCurrentUser, removeToken } from "@/helper/helper";
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => !!getCurrentUser());
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -29,8 +30,16 @@ const Header = () => {
     }
   };
 
+  // Initialize auth state after mount to prevent hydration issues
+  useEffect(() => {
+    setMounted(true);
+    setIsLoggedIn(!!getCurrentUser());
+  }, []);
+
   // Keep auth state in sync across tabs and navigations
   useEffect(() => {
+    if (!mounted) return;
+    
     const update = () => setIsLoggedIn(!!getCurrentUser());
     window.addEventListener("focus", update);
     window.addEventListener("storage", update);
@@ -38,7 +47,7 @@ const Header = () => {
       window.removeEventListener("focus", update);
       window.removeEventListener("storage", update);
     };
-  }, []);
+  }, [mounted]);
 
   // Only routes that exist
   const routes = {
@@ -126,7 +135,18 @@ const Header = () => {
             </span>
           </Link>
 
-          {isLoggedIn ? (
+          {!mounted ? (
+            // Show default state during SSR/hydration to prevent mismatch
+            <Link
+              href={routes.auth}
+              className="cta-button for-mobile hidden md:flex"
+              aria-label="Sign In or Sign Up"
+              onClick={closeMobileMenu}
+            >
+              <span className="cta-text">Sign In / Sign Up</span>
+              <FaArrowRight size={15} aria-hidden="true" className="text-black" />
+            </Link>
+          ) : isLoggedIn ? (
             <>
               <Link
                 href={routes.userDetails}
@@ -201,7 +221,18 @@ const Header = () => {
           </ul>
 
           <div className="mt-6 pt-6 border-t border-gray-700">
-            {isLoggedIn ? (
+            {!mounted ? (
+              // Show default state during SSR/hydration to prevent mismatch
+              <Link
+                href={routes.auth}
+                className="cta-button w-full justify-center"
+                aria-label="Sign In or Sign Up"
+                onClick={closeMobileMenu}
+              >
+                <span className="cta-text">Sign In / Sign Up</span>
+                <FaArrowRight size={15} aria-hidden="true" className="text-black" />
+              </Link>
+            ) : isLoggedIn ? (
               <>
                 <Link
                   href={routes.userDetails}
