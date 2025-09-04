@@ -40,15 +40,17 @@ interface AllProductsProps {
   products: Product[];
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
+  onToggleStatus?: (id: string, newStatus: 'published' | 'draft') => Promise<void>;
   loading?: boolean;
   error?: string | null;
 }
 
-export default function AllProducts({ products, onEdit, onDelete, loading = false, error = null }: AllProductsProps) {
+export default function AllProducts({ products, onEdit, onDelete, onToggleStatus, loading = false, error = null }: AllProductsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "out_of_stock">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [togglingStatus, setTogglingStatus] = useState<Set<string>>(new Set());
   const productsPerPage = 10;
 
   // Get unique categories for filter dropdown
@@ -93,6 +95,25 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
       .split("_")
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(" ");
+
+  const handleToggleStatus = async (productId: string, currentStatus: 'published' | 'draft' | 'out_of_stock') => {
+    if (!onToggleStatus || currentStatus === 'out_of_stock') return;
+    
+    const newStatus = currentStatus === 'published' ? 'draft' : 'published';
+    setTogglingStatus(prev => new Set([...prev, productId]));
+    
+    try {
+      await onToggleStatus(productId, newStatus);
+    } catch (error) {
+      console.error('Failed to toggle product status:', error);
+    } finally {
+      setTogglingStatus(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(productId);
+        return newSet;
+      });
+    }
+  };
 
   // Loading state
   if (loading) {
@@ -264,7 +285,7 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
                       Category
                     </th>
-                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
                       Status
                     </th>
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
@@ -400,7 +421,34 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
                           </div>
                         </td>
                         <td className="px-3 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <div className="flex items-center justify-end space-x-2">
+                          <div className="flex items-center justify-end space-x-3">
+                            {onToggleStatus && product.status !== 'out_of_stock' && (
+                              <button
+                                onClick={() => handleToggleStatus(product.id, product.status)}
+                                disabled={togglingStatus.has(product.id)}
+                                className={`
+                                  relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
+                                  ${product.status === 'published' 
+                                    ? 'bg-green-600' 
+                                    : 'bg-gray-200'
+                                  }
+                                  ${togglingStatus.has(product.id) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                                `}
+                                title={`Click to ${product.status === 'published' ? 'unpublish' : 'publish'}`}
+                              >
+                                <span
+                                  className={`
+                                    inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform
+                                    ${product.status === 'published' ? 'translate-x-6' : 'translate-x-1'}
+                                  `}
+                                />
+                                {togglingStatus.has(product.id) && (
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <div className="h-3 w-3 animate-spin rounded-full border border-white border-t-transparent"></div>
+                                  </div>
+                                )}
+                              </button>
+                            )}
                             <button 
                               className="text-indigo-600 hover:text-indigo-900 p-1 rounded hover:bg-indigo-50" 
                               onClick={() => onEdit?.(product.id)}

@@ -236,6 +236,20 @@ const ProductsPage = () => {
     }
   };
 
+  // Toggle product status handler
+  const handleToggleProductStatus = async (id: string, newStatus: 'published' | 'draft') => {
+    const prev = products;
+    setProducts((p) => p.map((x) => x.id === id ? { ...x, status: newStatus } : x));
+    try {
+      await productService.toggleProductStatus(id, newStatus);
+      showToast(`Product ${newStatus === 'published' ? 'published' : 'unpublished'} successfully`, 'success');
+    } catch (e) {
+      console.error('Failed to toggle product status', e);
+      setProducts(prev);
+      showToast('Failed to update product status', 'error');
+    }
+  };
+
   return (
     <div className="space-y-6 overflow-x-hidden">
       {toast.show && (
@@ -302,6 +316,7 @@ const ProductsPage = () => {
           products={products}
           onEdit={handleEditProduct}
           onDelete={handleDeleteProduct}
+          onToggleStatus={handleToggleProductStatus}
           loading={prodLoading}
           error={prodError}
         />

@@ -16,15 +16,18 @@ const BlogsPage = () => {
   const [activeTab, setActiveTab] = useState<'all' | 'categories' | 'authors' | 'create' | 'edit'>('all');
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
 
   const fetchBlogs = useCallback(async () => {
     try {
       setIsLoading(true);
+      setError(null);
       const data = await blogService.getAllBlogs();
       setBlogs(data);
     } catch (error) {
       console.error('Error fetching blogs:', error);
+      setError('Failed to load blogs. Please try again.');
       toast.error('Failed to load blogs');
     } finally {
       setIsLoading(false);
@@ -115,17 +118,13 @@ const BlogsPage = () => {
       )}
 
       {activeTab === 'all' && (
-        isLoading ? (
-          <div className="flex justify-center py-10">
-            <div className="animate-pulse text-gray-500">Loading blogs...</div>
-          </div>
-        ) : (
-          <AllBlogs
-            blogs={blogs}
-            onDelete={handleDelete}
-            onEdit={handleEdit}
-          />
-        )
+        <AllBlogs
+          blogs={blogs}
+          onDelete={handleDelete}
+          onEdit={handleEdit}
+          loading={isLoading}
+          error={error}
+        />
       )}
 
       {activeTab === 'categories' && <CategoriesTab />}

@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiFilter, FiEye, FiCalendar, FiUser, FiTag } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiEye } from "react-icons/fi";
 
 export interface Blog {
   id: string;
@@ -63,42 +63,150 @@ export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, err
   const currentBlogs = filteredBlogs.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(filteredBlogs.length / blogsPerPage) || 1;
 
+  // Loading state
+  if (loading) {
+    return (
+      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div className="px-4 py-5 sm:p-6">
+          <div className="flex items-center justify-center space-x-2">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
+            <span className="text-sm text-gray-500">Loading blogs...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div className="px-4 py-5 sm:p-6">
+          <div className="rounded-md bg-red-50 p-4">
+            <div className="flex">
+              <div className="flex-shrink-0">
+                <FiX className="h-5 w-5 text-red-400" />
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-red-800">Error loading blogs</h3>
+                <div className="mt-2 text-sm text-red-700">
+                  <p>{error}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {/* Header with Statistics */}
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-        <div className="px-4 py-4 sm:px-6">
-          <div className="max-w-xl">
-            <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
-              Search blogs
-            </label>
-            <div className="relative">
-              <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                name="search"
-                id="search"
-                aria-label="Search blogs"
-                className="h-11 w-full rounded-md border border-gray-300 bg-white pl-10 pr-10 text-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                placeholder="Type to search..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setCurrentPage(1);
-                  setSearchQuery(e.target.value);
-                }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
+        <div className="px-4 py-5 sm:p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg leading-6 font-medium text-gray-900">Blog Management</h3>
+              <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                {filteredBlogs.length} of {blogs.length} blogs
+              </p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 text-sm text-gray-500">
+                <FiEye className="h-4 w-4" />
+                <span>{blogs.length} Total</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-green-600">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span>{blogs.filter(b => b.status === 'published').length} Published</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-yellow-600">
+                <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                <span>{blogs.filter(b => b.status === 'draft').length} Draft</span>
+              </div>
+            </div>
+          </div>
+          
+          {/* Search and Filters */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Search */}
+            <div>
+              <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
+                Search blogs
+              </label>
+              <div className="relative">
+                <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <input
+                  type="text"
+                  name="search"
+                  id="search"
+                  aria-label="Search blogs"
+                  className="h-10 w-full rounded-md border border-gray-300 bg-white pl-10 pr-10 text-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                  placeholder="Search by title, author, category..."
+                  value={searchQuery}
+                  onChange={(e) => {
                     setCurrentPage(1);
+                    setSearchQuery(e.target.value);
                   }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-600"
-                  aria-label="Clear search"
-                >
-                  <FiX className="h-4 w-4" />
-                </button>
-              )}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setCurrentPage(1);
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-600"
+                    aria-label="Clear search"
+                  >
+                    <FiX className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Status Filter */}
+            <div>
+              <label htmlFor="status-filter" className="block text-sm font-medium text-gray-700 mb-1">
+                Status
+              </label>
+              <select
+                id="status-filter"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as "all" | "published" | "draft");
+                  setCurrentPage(1);
+                }}
+                className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
+              >
+                <option value="all">All Status</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+            </div>
+
+            {/* Category Filter */}
+            <div>
+              <label htmlFor="category-filter" className="block text-sm font-medium text-gray-700 mb-1">
+                Category
+              </label>
+              <select
+                id="category-filter"
+                value={categoryFilter}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
+              >
+                <option value="all">All Categories</option>
+                {availableCategories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
@@ -111,25 +219,25 @@ export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, err
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Blog
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Category
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Author
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Views
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Created
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Date
                     </th>
-                    <th scope="col" className="relative px-6 py-3">
+                    <th scope="col" className="relative px-3 py-3">
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>
@@ -143,7 +251,7 @@ export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, err
                             <div className="flex-shrink-0 h-10 w-10 relative">
                               {blog.thumbnail ? (
                                 <Image
-                                  src={blog.thumbnail.startsWith("http") ? blog.thumbnail : `/uploads/${blog.thumbnail}`}
+                                  src={blog.thumbnail.startsWith("http") ? blog.thumbnail : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${blog.thumbnail}`}
                                   alt={blog.title}
                                   fill
                                   className="object-cover rounded-md"
@@ -189,7 +297,7 @@ export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, err
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={4} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                      <td colSpan={7} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                         No blogs found. Try adjusting your search.
                       </td>
                     </tr>

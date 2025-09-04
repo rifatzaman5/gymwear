@@ -156,4 +156,18 @@ export const productService = {
       },
     });
   },
+  async toggleProductStatus(id: string, status: 'published' | 'draft'): Promise<ProductUI> {
+    const res = await axios.patch(`${API_BASE_URL}/products/${id}/status`, 
+      { status }, 
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
+      }
+    );
+    const data = res.data?.data ?? res.data;
+    if (!data || typeof data !== 'object') throw new Error('Unexpected toggleProductStatus response');
+    return mapToUI(data as ProductDTO);
+  },
 };
