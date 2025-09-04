@@ -102,6 +102,25 @@ const ProductsPage = () => {
     }
   }, [activeTab, loadProducts]);
 
+  // Refetch categories when switching to the Categories tab
+  useEffect(() => {
+    const loadCategories = async () => {
+      if (activeTab !== 'categories') return;
+      setCatLoading(true);
+      setCatError(null);
+      try {
+        const list = await categoryService.listCategories();
+        setCategories(list as unknown as Category[]);
+      } catch (e) {
+        console.error('Failed to load categories', e);
+        setCatError('Could not fetch categories from server.');
+      } finally {
+        setCatLoading(false);
+      }
+    };
+    loadCategories();
+  }, [activeTab]);
+
   // Ensure categories are loaded when switching to the Create tab
   useEffect(() => {
     const loadForCreate = async () => {

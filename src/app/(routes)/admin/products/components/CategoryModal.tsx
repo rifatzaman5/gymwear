@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import { FiUpload, FiX, FiImage } from "react-icons/fi";
+import { FiX, FiImage } from "react-icons/fi";
 import Image from "next/image";
 
 export interface CategoryInput {

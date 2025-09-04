@@ -1,23 +1,50 @@
 // src/app/(routes)/admin/settings/page.tsx
 'use client';
 
-import { useState } from 'react';
-import { FiSave, FiGlobe, FiLock, FiBell, FiCreditCard, FiUsers, FiUserPlus } from 'react-icons/fi';
+import { useState, useEffect } from 'react';
+import { FiSave, FiGlobe, FiLock, FiBell, FiCreditCard, FiUsers, FiUserPlus, FiUpload, FiX, FiRefreshCw } from 'react-icons/fi';
+import Image from 'next/image';
+import settingsService, { Settings, SettingsInput } from './services/settingsService';
+import { userService, User } from '../users/service/userService';
 
 const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState('general');
-  const [formData, setFormData] = useState({
+  // State management
+  const [formData, setFormData] = useState<Settings>({
+    id: '',
     siteName: 'GymWear',
     siteUrl: 'https://gymwear.example.com',
     timezone: 'UTC+05:00',
     dateFormat: 'MM/DD/YYYY',
+    logoUrl: '/images/logo.png',
     emailNotifications: true,
     marketingEmails: false,
     securityAlerts: true,
-    twoFactorAuth: true,
+    twoFactorAuth: false,
     currency: 'USD',
     paymentMethods: ['credit_card', 'paypal'],
+    isActive: true,
+    version: '1.0.0',
+    createdAt: '',
+    updatedAt: ''
   });
+
+  // Logo upload states
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  
+  // Loading states
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [loadingTeamMembers, setLoadingTeamMembers] = useState(false);
+  
+  // Error state
+  const [error, setError] = useState<string | null>(null);
+  const [teamError, setTeamError] = useState<string | null>(null);
+  
+  // Team members state
+  const [adminUsers, setAdminUsers] = useState<User[]>([]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target as HTMLInputElement;
@@ -29,11 +56,125 @@ const SettingsPage = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file (PNG, JPG, GIF, etc.)');
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File size must be less than 5MB');
+        return;
+      }
+
+      setLogoFile(file);
+      const reader = new FileReader();
+      reader.onload = () => setLogoPreview(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeLogo = () => {
+    setLogoFile(null);
+    setLogoPreview(null);
+  };
+
+  const resetToCurrentLogo = () => {
+    setLogoFile(null);
+    setLogoPreview(null);
+  };
+
+  // Load admin users for team section
+  const loadAdminUsers = async () => {
+    setLoadingTeamMembers(true);
+    setTeamError(null);
+    try {
+      const allUsers = await userService.getUsers();
+      // Filter only admin users
+      const admins = allUsers.filter(user => user.role === 'admin' && user.isActive);
+      setAdminUsers(admins);
+    } catch (err) {
+      console.error('Failed to load admin users:', err);
+      setTeamError('Failed to load team members. Please refresh the page.');
+    } finally {
+      setLoadingTeamMembers(false);
+    }
+  };
+
+  // Load settings on component mount
+  useEffect(() => {
+    const loadSettings = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const settings = await settingsService.getSettings();
+        setFormData(settings);
+      } catch (err) {
+        console.error('Failed to load settings:', err);
+        setError('Failed to load settings. Please refresh the page.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadSettings();
+  }, []);
+
+  // Load admin users when team tab is selected
+  useEffect(() => {
+    if (activeTab === 'team' && adminUsers.length === 0) {
+      loadAdminUsers();
+    }
+  }, [activeTab, adminUsers.length]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission
-    console.log('Settings saved:', formData);
-    // Add your save logic here
+    setSaving(true);
+    setError(null);
+    
+    try {
+      // First upload logo if selected
+      let updatedSettings = formData;
+      if (logoFile) {
+        setUploadingLogo(true);
+        const logoResult = await settingsService.uploadLogo(logoFile);
+        updatedSettings = logoResult.settings;
+        setFormData(updatedSettings);
+        setLogoFile(null);
+        setLogoPreview(null);
+        setUploadingLogo(false);
+      }
+      
+      // Prepare settings data for update
+      const settingsInput: SettingsInput = {
+        siteName: formData.siteName,
+        siteUrl: formData.siteUrl,
+        timezone: formData.timezone,
+        dateFormat: formData.dateFormat,
+        emailNotifications: formData.emailNotifications,
+        marketingEmails: formData.marketingEmails,
+        securityAlerts: formData.securityAlerts,
+        twoFactorAuth: formData.twoFactorAuth,
+        currency: formData.currency,
+        paymentMethods: formData.paymentMethods
+      };
+      
+      // Update settings
+      const savedSettings = await settingsService.updateSettings(settingsInput);
+      setFormData(savedSettings);
+      
+      alert('Settings saved successfully!');
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      setError(error instanceof Error ? error.message : 'Failed to save settings. Please try again.');
+    } finally {
+      setSaving(false);
+      setUploadingLogo(false);
+    }
   };
 
   const tabs = [
@@ -44,12 +185,54 @@ const SettingsPage = () => {
     { id: 'team', label: 'Team', icon: <FiUsers className="mr-2" /> },
   ];
 
+  // Loading state
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+          <p className="mt-1 text-sm text-gray-500">Loading settings...</p>
+        </div>
+        <div className="flex items-center justify-center py-12">
+          <FiRefreshCw className="animate-spin h-8 w-8 text-indigo-600" />
+          <span className="ml-2 text-gray-600">Loading settings...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
         <p className="mt-1 text-sm text-gray-500">Manage your account settings and preferences</p>
       </div>
+
+      {/* Error Alert */}
+      {error && (
+        <div className="rounded-md bg-red-50 p-4">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <FiX className="h-5 w-5 text-red-400" />
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800">Error</h3>
+              <div className="mt-2 text-sm text-red-700">
+                <p>{error}</p>
+              </div>
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={() => setError(null)}
+                  className="text-sm font-medium text-red-800 hover:text-red-600"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="lg:grid lg:grid-cols-12 lg:gap-6">
         {/* Sidebar Navigation */}
@@ -146,6 +329,88 @@ const SettingsPage = () => {
                           <option>DD/MM/YYYY</option>
                           <option>YYYY-MM-DD</option>
                         </select>
+                      </div>
+                    </div>
+
+                    {/* Logo Upload Section */}
+                    <div className="border-t border-gray-200 pt-6 mt-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Site Logo
+                        </label>
+                        <p className="text-sm text-gray-500 mb-4">
+                          Upload your site logo. Recommended size: 100x100 pixels (square format). Maximum file size: 5MB.
+                        </p>
+                        
+                        {/* Current Logo Display */}
+                        <div className="flex items-center space-x-6">
+                          <div className="flex-shrink-0">
+                            <div className="relative">
+                              <Image
+                                src={logoPreview || formData.logoUrl}
+                                alt="Current logo"
+                                width={80}
+                                height={80}
+                                className="w-20 h-20 object-contain rounded-lg border border-gray-200 bg-white p-2"
+                              />
+                              {logoPreview && (
+                                <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                                  New
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-4">
+                              {/* Upload Button */}
+                              <label
+                                htmlFor="logo-upload"
+                                className="cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                <FiUpload className="mr-2 h-4 w-4" />
+                                {logoPreview ? 'Change Logo' : 'Upload Logo'}
+                              </label>
+                              <input
+                                id="logo-upload"
+                                type="file"
+                                accept="image/*"
+                                onChange={handleLogoChange}
+                                className="sr-only"
+                              />
+                              
+                              {/* Reset/Remove Buttons */}
+                              {logoPreview && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={resetToCurrentLogo}
+                                    className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                  >
+                                    Reset
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={removeLogo}
+                                    className="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                                  >
+                                    <FiX className="mr-1 h-4 w-4" />
+                                    Remove
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                            
+                            {/* Logo Preview Info */}
+                            {logoFile && (
+                              <div className="mt-2">
+                                <p className="text-sm text-gray-600">
+                                  <strong>Selected:</strong> {logoFile.name} ({(logoFile.size / 1024).toFixed(1)} KB)
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -376,42 +641,136 @@ const SettingsPage = () => {
                 <div className="px-4 py-5 sm:px-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-lg leading-6 font-medium text-gray-900">Team Members</h3>
-                      <p className="mt-1 max-w-2xl text-sm text-gray-500">Manage your team members and their permissions</p>
+                      <h3 className="text-lg leading-6 font-medium text-gray-900">Team Members (Admins Only)</h3>
+                      <p className="mt-1 max-w-2xl text-sm text-gray-500">
+                        {loadingTeamMembers 
+                          ? 'Loading admin users...' 
+                          : `${adminUsers.length} active admin${adminUsers.length !== 1 ? 's' : ''} found`
+                        }
+                      </p>
                     </div>
-                    <button
-                      type="button"
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      <FiUserPlus className="-ml-1 mr-2 h-5 w-5" />
-                      Add Team Member
-                    </button>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        type="button"
+                        onClick={loadAdminUsers}
+                        disabled={loadingTeamMembers}
+                        className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                      >
+                        <FiRefreshCw className={`-ml-1 mr-2 h-4 w-4 ${loadingTeamMembers ? 'animate-spin' : ''}`} />
+                        Refresh
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        <FiUserPlus className="-ml-1 mr-2 h-5 w-5" />
+                        Add Admin
+                      </button>
+                    </div>
                   </div>
                 </div>
+
+                {/* Error Alert for Team Members */}
+                {teamError && (
+                  <div className="border-t border-gray-200 px-4 py-4">
+                    <div className="rounded-md bg-red-50 p-4">
+                      <div className="flex">
+                        <div className="flex-shrink-0">
+                          <FiX className="h-5 w-5 text-red-400" />
+                        </div>
+                        <div className="ml-3">
+                          <h3 className="text-sm font-medium text-red-800">Error loading team members</h3>
+                          <div className="mt-2 text-sm text-red-700">
+                            <p>{teamError}</p>
+                          </div>
+                          <div className="mt-4">
+                            <button
+                              type="button"
+                              onClick={() => setTeamError(null)}
+                              className="text-sm font-medium text-red-800 hover:text-red-600"
+                            >
+                              Dismiss
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="border-t border-gray-200">
-                  <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                    <dt className="text-sm font-medium text-gray-500">Name</dt>
-                    <dt className="text-sm font-medium text-gray-500">Email</dt>
-                    <dt className="text-sm font-medium text-gray-500">Role</dt>
+                  {/* Table Header */}
+                  <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6">
+                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Name</dt>
+                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Email</dt>
+                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Role</dt>
+                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Last Login</dt>
                   </div>
-                  <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
-                    <dd className="text-sm text-gray-900">John Doe</dd>
-                    <dd className="text-sm text-gray-500">john@example.com</dd>
-                    <dd className="text-sm text-gray-500">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                        Admin
-                      </span>
-                    </dd>
-                  </div>
-                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
-                    <dd className="text-sm text-gray-900">Jane Smith</dd>
-                    <dd className="text-sm text-gray-500">jane@example.com</dd>
-                    <dd className="text-sm text-gray-500">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        Editor
-                      </span>
-                    </dd>
-                  </div>
+
+                  {/* Loading State */}
+                  {loadingTeamMembers && (
+                    <div className="bg-white px-4 py-8 text-center">
+                      <div className="flex items-center justify-center">
+                        <FiRefreshCw className="animate-spin h-6 w-6 text-indigo-600 mr-2" />
+                        <span className="text-sm text-gray-600">Loading admin users...</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Admin Users List */}
+                  {!loadingTeamMembers && adminUsers.length > 0 && (
+                    <>
+                      {adminUsers.map((user, index) => (
+                        <div
+                          key={user._id}
+                          className={`px-4 py-4 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-6 border-t border-gray-200 ${
+                            index % 2 === 0 ? 'bg-white' : 'bg-gray-50'
+                          }`}
+                        >
+                          <dd className="text-sm font-medium text-gray-900">{user.name}</dd>
+                          <dd className="text-sm text-gray-500">{user.email}</dd>
+                          <dd className="text-sm text-gray-500">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                              Admin
+                            </span>
+                          </dd>
+                          <dd className="text-sm text-gray-500">
+                            {user.lastLogin 
+                              ? new Date(user.lastLogin).toLocaleDateString('en-US', {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })
+                              : 'Never'
+                            }
+                          </dd>
+                        </div>
+                      ))}
+                    </>
+                  )}
+
+                  {/* Empty State */}
+                  {!loadingTeamMembers && adminUsers.length === 0 && !teamError && (
+                    <div className="bg-white px-4 py-8 text-center">
+                      <FiUsers className="mx-auto h-12 w-12 text-gray-400" />
+                      <h3 className="mt-2 text-sm font-medium text-gray-900">No admin users found</h3>
+                      <p className="mt-1 text-sm text-gray-500">
+                        No active admin users are currently available in the system.
+                      </p>
+                      <div className="mt-6">
+                        <button
+                          type="button"
+                          onClick={loadAdminUsers}
+                          className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                          <FiRefreshCw className="-ml-1 mr-2 h-5 w-5" />
+                          Refresh List
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -419,10 +778,19 @@ const SettingsPage = () => {
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                disabled={saving || uploadingLogo}
+                className={`inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                  saving || uploadingLogo
+                    ? 'bg-indigo-400 cursor-not-allowed'
+                    : 'bg-indigo-600 hover:bg-indigo-700'
+                }`}
               >
-                <FiSave className="-ml-1 mr-2 h-5 w-5" />
-                Save Changes
+                {saving || uploadingLogo ? (
+                  <FiRefreshCw className="animate-spin -ml-1 mr-2 h-5 w-5" />
+                ) : (
+                  <FiSave className="-ml-1 mr-2 h-5 w-5" />
+                )}
+                {uploadingLogo ? 'Uploading Logo...' : saving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           </form>
