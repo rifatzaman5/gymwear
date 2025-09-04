@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiFilter, FiEye, FiCalendar, FiUser, FiTag } from "react-icons/fi";
 
 export interface Blog {
   id: string;
@@ -27,17 +27,36 @@ interface AllBlogsProps {
   blogs: Blog[];
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
+  loading?: boolean;
+  error?: string | null;
 }
 
-export default function AllBlogs({ blogs, onEdit, onDelete }: AllBlogsProps) {
+export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, error = null }: AllBlogsProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const blogsPerPage = 5;
+  const blogsPerPage = 8;
 
-  const filteredBlogs = useMemo(
-    () => blogs.filter((b) => b.title.toLowerCase().includes(searchQuery.toLowerCase())),
-    [blogs, searchQuery]
-  );
+  // Get unique categories for filter dropdown
+  const availableCategories = useMemo(() => {
+    const categories = Array.from(new Set(blogs.map(b => b.category))).sort();
+    return categories;
+  }, [blogs]);
+
+  const filteredBlogs = useMemo(() => {
+    return blogs.filter((blog) => {
+      const matchesSearch = blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           blog.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           blog.author?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           blog.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      
+      const matchesStatus = statusFilter === "all" || blog.status === statusFilter;
+      const matchesCategory = categoryFilter === "all" || blog.category === categoryFilter;
+      
+      return matchesSearch && matchesStatus && matchesCategory;
+    });
+  }, [blogs, searchQuery, statusFilter, categoryFilter]);
 
   const indexOfLast = currentPage * blogsPerPage;
   const indexOfFirst = indexOfLast - blogsPerPage;

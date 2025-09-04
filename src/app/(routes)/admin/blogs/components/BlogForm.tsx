@@ -7,6 +7,7 @@ import blogService from "../services/blogService";
 import authorService, { Author } from "../services/authorService";
 import { toast } from "react-hot-toast";
 import type { Blog as BaseBlog } from "./AllBlogs";
+import RichTextEditor from "./RichTextEditor";
 
 // Extend the Blog interface to include author property from blogService
 interface Blog extends BaseBlog {
@@ -355,13 +356,13 @@ export default function BlogForm({
   const currentImageUrl = coverImage 
     ? coverImage.preview 
     : form.image 
-    ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${form.image}`
+    ? form.image.startsWith('/') ? `http://localhost:4000${form.image}` : form.image
     : '';
 
   const currentThumbnailUrl = thumbnailImage
     ? thumbnailImage.preview
     : form.thumbnail
-    ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${form.thumbnail}`
+    ? form.thumbnail.startsWith('/') ? `http://localhost:4000${form.thumbnail}` : form.thumbnail
     : '';
 
   return (
@@ -506,15 +507,13 @@ export default function BlogForm({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-gray-700">Content</label>
-              <textarea
-                rows={6}
+              <label className="block text-sm font-medium text-gray-700 mb-2">Content</label>
+              <RichTextEditor
+                value={form.content || ""}
+                onChange={(content) => setField("content", content)}
                 placeholder="Write your blog content here..."
-                className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                value={form.content}
-                onChange={(e) => setField("content", e.target.value)}
+                error={errors.content}
               />
-              {errors.content && <p className="mt-1 text-sm text-red-600">{errors.content}</p>}
             </div>
 
             <div className="sm:col-span-2">
