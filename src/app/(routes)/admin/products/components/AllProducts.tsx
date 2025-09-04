@@ -148,6 +148,10 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
                 <FiPackage className="h-4 w-4" />
                 <span>{products.length} Total</span>
               </div>
+              <div className="flex items-center space-x-2 text-sm text-blue-600">
+                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                <span>{products.filter(p => p.productType === 'variant').length} Variants</span>
+              </div>
               <div className="flex items-center space-x-2 text-sm text-green-600">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 <span>{products.filter(p => p.status === 'published').length} Published</span>
@@ -245,25 +249,28 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
       </div>
 
       <div className="flex flex-col">
-        <div className="-my-2">
+        <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
           <div className="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-0 w-1/3">
                       Product
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-32">
+                      Variants
+                    </th>
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
                       Category
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
                       Status
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
                       Price
                     </th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
                       Stock
                     </th>
                     <th scope="col" className="relative px-6 py-3">
@@ -275,60 +282,115 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
                   {currentProducts.length > 0 ? (
                     currentProducts.map((product) => (
                       <tr key={product.id} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 whitespace-nowrap">
+                        <td className="px-4 py-4 whitespace-nowrap">
                           <div className="flex items-center">
                             <div className="flex-shrink-0 h-12 w-12">
                               {(() => {
-                                const displayImage = product.thumbnailUrl || product.bannerUrls?.[0] || product.image || "/images/logo.png";
-                                return (
-                                  <Image
-                                    className="h-12 w-12 rounded-lg object-cover border border-gray-200"
-                                    src={displayImage}
-                                    alt={product.name}
-                                    width={48}
-                                    height={48}
-                                  />
-                                );
+                                // For variant products, show placeholder instead of first color thumbnail
+                                if (product.productType === "variant") {
+                                  return (
+                                    <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-indigo-100 to-blue-200 border border-gray-200 shadow-sm flex items-center justify-center">
+                                      <span className="text-sm font-semibold text-indigo-600">
+                                        {product.variants?.length || 0}
+                                      </span>
+                                    </div>
+                                  );
+                                } else {
+                                  // For single products, use thumbnailUrl or bannerUrls
+                                  const displayImage = product.thumbnailUrl || product.bannerUrls?.[0] || product.image || "/images/logo.png";
+                                  return (
+                                    <Image
+                                      className="h-12 w-12 rounded-lg object-cover border border-gray-200 shadow-sm"
+                                      src={displayImage.startsWith('/') ? `http://localhost:3001${displayImage}` : displayImage}
+                                      alt={product.name}
+                                      width={48}
+                                      height={48}
+                                    />
+                                  );
+                                }
                               })()}
                             </div>
-                            <div className="ml-4">
-                              <div className="text-sm font-medium text-gray-900">{product.name}</div>
+                            <div className="ml-3 min-w-0 flex-1">
+                              <div className="text-sm font-medium text-gray-900 truncate" title={product.name}>{product.name}</div>
                               {product.slug && (
-                                <div className="text-xs text-gray-500">/{product.slug}</div>
-                              )}
-                              {product.productType === "variant" && (
-                                <div className="mt-1">
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-                                    Variant Product
-                                  </span>
-                                </div>
+                                <div className="text-xs text-gray-500 truncate">/{product.slug}</div>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">{product.category}</div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(product.status)}`}>
-                            {formatStatus(product.status)}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          <div className="flex flex-col">
-                            <span>${product.price.toFixed(2)}</span>
-                            {product.discountedPrice && product.discountedPrice < product.price && (
-                              <span className="text-xs text-green-600">
-                                Sale: ${product.discountedPrice.toFixed(2)}
+                        <td className="px-3 py-4 whitespace-nowrap">
+                          <div className="flex flex-col space-y-1">
+                            {product.productType === "variant" ? (
+                              <>
+                                <div className="flex items-center space-x-2">
+                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                    Variant
+                                  </span>
+                                  <span className="text-xs font-semibold text-gray-600">
+                                    {product.variants?.length || 0} variants
+                                  </span>
+                                </div>
+                                {product.variants && product.variants.length > 0 && (
+                                  <div className="flex flex-wrap gap-1 mt-1">
+                                    {Array.from(new Set(product.variants.map(v => v.color))).slice(0, 4).map((color, idx) => (
+                                      <span key={idx} className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-700 border">
+                                        {color}
+                                      </span>
+                                    ))}
+                                    {Array.from(new Set(product.variants.map(v => v.color))).length > 4 && (
+                                      <span className="text-xs text-gray-400">+{Array.from(new Set(product.variants.map(v => v.color))).length - 4} more</span>
+                                    )}
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                Single
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        <td className="px-3 py-4 whitespace-nowrap">
+                          <div className="text-sm text-gray-900">{product.category}</div>
+                        </td>
+                        <td className="px-3 py-4 whitespace-nowrap">
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(product.status)}`}>
+                            {formatStatus(product.status)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900">
                           <div className="flex flex-col">
-                            <span className={`${product.stock <= 5 ? 'text-red-600' : 'text-gray-900'}`}>
+                            {product.productType === "variant" && product.variants && product.variants.length > 0 ? (
+                              <>
+                                <span className="font-medium">
+                                  ${Math.min(...product.variants.map(v => v.price)).toFixed(2)} - ${Math.max(...product.variants.map(v => v.price)).toFixed(2)}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {product.variants.length} price points
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="font-medium">${product.price.toFixed(2)}</span>
+                                {product.discountedPrice && product.discountedPrice < product.price && (
+                                  <span className="text-xs text-green-600">
+                                    Sale: ${product.discountedPrice.toFixed(2)}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-3 py-4 whitespace-nowrap text-sm">
+                          <div className="flex flex-col">
+                            <span className={`font-medium ${product.stock <= 5 ? 'text-red-600' : 'text-gray-900'}`}>
                               {product.stock} {product.stock === 1 ? "item" : "items"}
                             </span>
+                            {product.productType === "variant" && product.variants && product.variants.length > 0 && (
+                              <span className="text-xs text-gray-500">
+                                {product.variants.filter(v => v.stock > 0).length} of {product.variants.length} in stock
+                              </span>
+                            )}
                             {product.stock <= 5 && product.stock > 0 && (
                               <span className="text-xs text-red-500">Low Stock</span>
                             )}
@@ -337,7 +399,7 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
                             )}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <td className="px-3 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <div className="flex items-center justify-end space-x-2">
                             <button 
                               className="text-indigo-600 hover:text-indigo-900 p-1 rounded hover:bg-indigo-50" 
@@ -359,7 +421,7 @@ export default function AllProducts({ products, onEdit, onDelete, loading = fals
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="px-6 py-12 text-center">
+                      <td colSpan={7} className="px-4 py-12 text-center">
                         <div className="flex flex-col items-center">
                           <FiPackage className="h-12 w-12 text-gray-400 mb-4" />
                           <h3 className="text-sm font-medium text-gray-900 mb-1">No products found</h3>
