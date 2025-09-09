@@ -1,23 +1,53 @@
 "use client";
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
+import { productService, type ProductUI } from "../../admin/products/services/productService";
 
 const TheBest: React.FC = () => {
-  const [wishlistStates, setWishlistStates] = useState<{ [key: number]: boolean }>({});
+  const [wishlistStates, setWishlistStates] = useState<{ [key: string]: boolean }>({});
+  const [products, setProducts] = useState<ProductUI[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
 
-  const products = [
-    { id: 1, image: "images/gym-6.svg", alt: "Black Tank Top" },
-    { id: 2, image: "images/gym-2.svg", alt: "Black Hoodie" },
-    { id: 3, image: "images/gym-3.svg", alt: "Black Sweatshirt" },
-    { id: 4, image: "images/gym-4.svg", alt: "Black Shorts" },
-    { id: 5, image: "images/gym-5.svg", alt: "Black Tank Top" },
-    { id: 6, image: "images/gym-3.svg", alt: "Black Hoodie" },
-  ];
+  // Fetch latest 10 products
+  useEffect(() => {
+    const fetchLatestProducts = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const allProducts = await productService.listProducts();
+        
+        // Filter published products and sort by createdAt/updatedAt (latest first)
+        const publishedProducts = allProducts
+          .filter(product => product.status === 'published')
+          .sort((a, b) => {
+            // Sort by updatedAt if available, otherwise by creation order (assuming newer IDs are later)
+            if (a.id && b.id) {
+              return b.id.localeCompare(a.id);
+            }
+            return 0;
+          })
+          .slice(0, 10); // Get latest 10 products
+        
+        setProducts(publishedProducts);
+      } catch (err) {
+        console.error('Failed to fetch latest products:', err);
+        setError('Failed to load products');
+        // Fallback to empty array
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleWishlistClick = useCallback((productId: number, e: React.MouseEvent) => {
+    fetchLatestProducts();
+  }, []);
+
+  const handleWishlistClick = useCallback((productId: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -30,11 +60,11 @@ const TheBest: React.FC = () => {
     console.log(isWishlisted ? "Added to wishlist" : "Removed from wishlist");
   }, [wishlistStates]);
 
-  const handleAddToCart = useCallback((productName: string, e: React.MouseEvent) => {
+  const handleAddToCart = useCallback((productId: string, productName: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    console.log(`Added to cart: ${productName}`);
+    console.log(`Added to cart: ${productName} (ID: ${productId})`);
 
     const target = e.currentTarget as HTMLElement;
     target.style.transform = "scale(1.2)";
@@ -90,75 +120,105 @@ const TheBest: React.FC = () => {
 
         {/* Cards Container */}
         <div className="relative overflow-hidden">
-          <div
-            ref={cardsContainerRef}
-            className="section4-cards-container flex gap-4 sm:gap-6 overflow-x-auto pb-4 scroll-smooth hide-scrollbar"
-            style={{ scrollSnapType: "x mandatory" }}
-          >
-            {products.map((product) => (
-              <div
-                key={product.id}
-                className="section4-product-card flex-shrink-0 w-72 sm:w-80 lg:w-[290px] rounded-xl overflow-hidden group relative"
-                style={{ scrollSnapAlign: "start" }}
-              >
-                <article className="h-full flex flex-col">
-                  {/* Image Container */}
-                  <div className="relative overflow-hidden h-80 sm:h-96 bg-gray-100">
-                    <Link
-                      href="/product-detail"
-                      aria-label={`${product.alt} - view details`}
-                      className="block h-full"
-                    >
-                      <div className="relative w-full h-full">
-                        <Image
-                          src={`/${product.image}`}
-                          alt={product.alt}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          priority={product.id <= 3} // Load first 3 images with priority
-                        />
-                      </div>
-                    </Link>
-
-                    {/* Wishlist Button */}
-                    <button
-                      onClick={(e) => handleWishlistClick(product.id, e)}
-                      className="section4-wishlist-btn absolute top-4 right-4 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-400"
-                      aria-label="Add to wishlist"
-                    >
-                      <i
-                        className={`${wishlistStates[product.id] ? "fas" : "far"} fa-heart text-lg`}
-                        style={{
-                          color: wishlistStates[product.id] ? "#ef4444" : "#6b7280",
-                        }}
-                      ></i>
-                    </button>
-                  </div>
-
-                  {/* Brand Tag with Add Button */}
-                  <div className="relative">
-                    <div className="section4-brand-container px-4 py-3 flex items-center justify-between">
+          {loading ? (
+            <div className="flex items-center justify-center py-20">
+              <div className="flex items-center space-x-3">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-600"></div>
+                <span className="text-gray-600">Loading latest products...</span>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="text-center py-20">
+              <div className="text-red-500 mb-2">Error loading products</div>
+              <div className="text-gray-500 text-sm">{error}</div>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="text-center py-20">
+              <div className="text-gray-500">No products available</div>
+            </div>
+          ) : (
+            <div
+              ref={cardsContainerRef}
+              className="section4-cards-container flex gap-4 sm:gap-6 overflow-x-auto pb-4 scroll-smooth hide-scrollbar"
+              style={{ scrollSnapType: "x mandatory" }}
+            >
+              {products.map((product, index) => (
+                <div
+                  key={product.id}
+                  className="section4-product-card flex-shrink-0 w-72 sm:w-80 lg:w-[290px] rounded-xl overflow-hidden group relative"
+                  style={{ scrollSnapAlign: "start" }}
+                >
+                  <article className="h-full flex flex-col">
+                    {/* Image Container */}
+                    <div className="relative overflow-hidden h-80 sm:h-96 bg-gray-100">
                       <Link
                         href="/product-detail"
-                        className="section4-brand-tag text-black text-sm font-bold uppercase tracking-wide"
-                        aria-label={`${product.alt} - open product`}
+                        aria-label={`${product.name} - view details`}
+                        className="block h-full"
                       >
-                        Battle Box
+                        <div className="relative w-full h-full">
+                          <Image
+                            src={product.thumbnailUrl || "/images/gym-5.svg"}
+                            alt={product.name}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            priority={index < 3} // Load first 3 images with priority
+                          />
+                        </div>
                       </Link>
+
+                      {/* Wishlist Button */}
                       <button
-                        onClick={(e) => handleAddToCart(product.alt, e)}
-                        className="section4-add-btn w-8 h-8 bg-black hover:bg-gray-800 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-black group-hover:scale-110"
-                        aria-label="Add to cart"
+                        onClick={(e) => handleWishlistClick(product.id, e)}
+                        className="section4-wishlist-btn absolute top-4 right-4 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-400"
+                        aria-label="Add to wishlist"
                       >
-                        <i className="fas fa-plus text-white text-sm"></i>
+                        <i
+                          className={`${wishlistStates[product.id] ? "fas" : "far"} fa-heart text-lg`}
+                          style={{
+                            color: wishlistStates[product.id] ? "#ef4444" : "#6b7280",
+                          }}
+                        ></i>
                       </button>
                     </div>
-                  </div>
-                </article>
-              </div>
-            ))}
-          </div>
+
+                    {/* Product Info with Add Button */}
+                    <div className="relative">
+                      <div className="section4-brand-container px-4 py-3 flex items-center justify-between">
+                        <Link
+                          href="/product-detail"
+                          className="flex-1 mr-3"
+                          aria-label={`${product.name} - view details`}
+                        >
+                          <div className="section4-brand-tag text-black text-sm font-bold uppercase tracking-wide truncate">
+                            {product.name}
+                          </div>
+                          <div className="text-gray-600 text-xs mt-1">
+                            {product.discountedPrice ? (
+                              <>
+                                <span className="text-green-600 font-semibold">${product.discountedPrice}</span>
+                                <span className="text-gray-400 line-through ml-1">${product.price}</span>
+                              </>
+                            ) : (
+                              <span className="font-semibold">${product.price}</span>
+                            )}
+                          </div>
+                        </Link>
+                        <button
+                          onClick={(e) => handleAddToCart(product.id, product.name, e)}
+                          className="section4-add-btn w-8 h-8 bg-black hover:bg-gray-800 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-black group-hover:scale-110"
+                          aria-label="Add to cart"
+                        >
+                          <i className="fas fa-plus text-white text-sm"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
