@@ -142,12 +142,26 @@ const ProductsPage = () => {
 
   const categoriesWithCount: CategoryWithCount[] = useMemo(
     () =>
-      categories.map((cat) => ({
-        ...cat,
-        count: products.filter((p) => p.category === cat.name).length,
-      })),
+      categories.map((cat) => {
+        const categoryProducts = products.filter((p) => p.category === cat.name);
+        const activeCount = categoryProducts.filter(p => p.status === 'published').length;
+        const inactiveCount = categoryProducts.filter(p => p.status === 'draft').length;
+        return {
+          ...cat,
+          count: categoryProducts.length,
+          activeCount,
+          inactiveCount,
+        };
+      }),
     [categories, products]
   );
+
+  // Calculate active and inactive product counts
+  const productCounts = useMemo(() => {
+    const activeCount = products.filter(p => p.status === 'published').length;
+    const inactiveCount = products.filter(p => p.status === 'draft').length;
+    return { active: activeCount, inactive: inactiveCount, total: products.length };
+  }, [products]);
 
   
 
@@ -311,7 +325,12 @@ const ProductsPage = () => {
 
       <Tabs
         tabs={[
-          { key: 'all', label: 'All Products', count: products.length },
+          { 
+            key: 'all', 
+            label: 'All Products', 
+            count: productCounts.total,
+            additionalInfo: `${productCounts.active} Active • ${productCounts.inactive} Inactive`
+          },
           { key: 'categories', label: 'Categories', count: categories.length },
           { key: 'attributes', label: 'Colors & Sizes' },
           { key: 'create', label: 'Create Product' },

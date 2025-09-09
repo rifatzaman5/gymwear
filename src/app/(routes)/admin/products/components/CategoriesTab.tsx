@@ -1,5 +1,6 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
+import Image from "next/image";
 import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle, FiStar } from "react-icons/fi";
 
 export interface Category {
@@ -15,6 +16,8 @@ export interface Category {
 
 export interface CategoryWithCount extends Category {
   count: number;
+  activeCount: number;
+  inactiveCount: number;
 }
 
 interface CategoriesTabProps {
@@ -26,6 +29,18 @@ interface CategoriesTabProps {
 }
 
 export default function CategoriesTab({ categories, onEdit, onDelete, onToggleActive, onToggleFeatured }: CategoriesTabProps) {
+  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
+
+  const handleImageError = (categoryId: string) => {
+    setImageErrors(prev => new Set([...prev, categoryId]));
+  };
+
+  const getImageSrc = (thumbnailUrl: string) => {
+    return thumbnailUrl.startsWith('/') 
+      ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${thumbnailUrl}` 
+      : thumbnailUrl;
+  };
+
   return (
     <div className="bg-white shadow sm:rounded-lg">
       <div className="px-4 py-5 sm:p-6">
@@ -37,22 +52,22 @@ export default function CategoriesTab({ categories, onEdit, onDelete, onToggleAc
             {categories.map((cat) => (
               <li key={cat.id} className="py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
-                  {cat.thumbnailUrl ? (
-                    <img 
-                      src={cat.thumbnailUrl.startsWith('/') ? `http://localhost:3001${cat.thumbnailUrl}` : cat.thumbnailUrl}
-                      alt={cat.name}
-                      className="h-12 w-12 rounded-lg object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                        e.currentTarget.nextElementSibling!.style.display = 'flex';
-                      }}
-                    />
-                  ) : null}
-                  <span 
-                    className={`inline-flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 text-sm font-semibold ${cat.thumbnailUrl ? 'hidden' : 'flex'}`}
-                  >
-                    {cat.name.charAt(0).toUpperCase()}
-                  </span>
+                  {cat.thumbnailUrl && !imageErrors.has(cat.id) ? (
+                    <div className="relative h-12 w-12 rounded-lg overflow-hidden">
+                      <Image
+                        src={getImageSrc(cat.thumbnailUrl)}
+                        alt={cat.name}
+                        fill
+                        className="object-cover"
+                        sizes="48px"
+                        onError={() => handleImageError(cat.id)}
+                      />
+                    </div>
+                  ) : (
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 text-sm font-semibold">
+                      {cat.name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
                   <div className="truncate">
                     <p className="text-sm font-medium text-gray-900 truncate">{cat.name}</p>
                     <p className="text-xs text-gray-500 truncate">/{cat.slug}</p>
@@ -62,9 +77,19 @@ export default function CategoriesTab({ categories, onEdit, onDelete, onToggleAc
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                    {cat.count} {cat.count === 1 ? "product" : "products"}
-                  </span>
+                  <div className="flex flex-col items-end gap-1">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                        {cat.activeCount} Active
+                      </span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                        {cat.inactiveCount} Inactive
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                      {cat.count} {cat.count === 1 ? "product" : "products"} total
+                    </span>
+                  </div>
                   {cat.featured && (
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                       Featured

@@ -1,11 +1,14 @@
 "use client";
-import React, { useRef, useCallback } from "react";
+import React, { useRef, useCallback, useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
+import { collectionService, CollectionProduct } from "../services/collectionService";
 
 const Collection: React.FC = () => {
   const carouselRef = useRef<HTMLDivElement>(null);
+  const [products, setProducts] = useState<CollectionProduct[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const scrollCarousel = useCallback((direction: "left" | "right") => {
     if (carouselRef.current) {
@@ -26,14 +29,21 @@ const Collection: React.FC = () => {
     }
   }, []);
 
-  const cards = [
-    { id: 1, title: "Power Yoga", image: "/images/gym-2.svg" },
-    { id: 2, title: "Battle Box", image: "/images/gym-3.svg" },
-    { id: 3, title: "Boxing", image: "/images/gym-4.svg" },
-    { id: 4, title: "Cardio", image: "/images/gym-5.svg" },
-    { id: 5, title: "Strength", image: "/images/gym-6.svg" },
-    { id: 6, title: "HIIT", image: "/images/gym-7.svg" },
-  ];
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const randomProducts = await collectionService.getRandomProducts();
+        setProducts(randomProducts);
+      } catch (error) {
+        console.error('Failed to load collection products:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   return (
     <div className="section5-classes bg-black py-16 md:py-20 px-4 md:px-8 lg:px-20 relative overflow-hidden">
@@ -85,43 +95,70 @@ const Collection: React.FC = () => {
             className="section5-carousel-container flex gap-6 overflow-x-auto pb-4 scrollbar-hide"
             style={{ scrollSnapType: 'x mandatory' }}
           >
-            {cards.map((card) => (
-              <article 
-                key={card.id} 
-                className="section5-card flex-shrink-0 w-72 h-96 md:h-[420px] rounded-lg overflow-hidden"
-                style={{ scrollSnapAlign: 'start' }}
-              >
-                <div className="h-full flex flex-col">
-                  <div className="flex-1 relative">
-                    <Link href="/product-detail" className="block h-full w-full">
-                      <Image
-                        src={card.image}
-                        alt={`${card.title} Collection`}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        priority={card.id <= 3}
-                      />
-                    </Link>
-                  </div>
-                  <div className="section5-card-context p-3 flex items-center justify-between bg-gray-50">
-                    <Link 
-                      href="/product-detail" 
-                      className="section5-class-name text-lg font-bold hover:text-gray-700 transition-colors"
-                    >
-                      {card.title}
-                    </Link>
-                    <Link 
-                      href="/product-detail" 
-                      className="section5-plus-btn text-xl hover:text-gray-700 transition-colors" 
-                      aria-label={`View ${card.title}`}
-                    >
-                      <i className="fas fa-plus"></i>
-                    </Link>
+            {loading ? (
+              // Loading skeleton
+              Array.from({ length: 10 }).map((_, index) => (
+                <div 
+                  key={`skeleton-${index}`}
+                  className="flex-shrink-0 w-72 h-96 md:h-[420px] rounded-lg overflow-hidden bg-gray-200 animate-pulse"
+                  style={{ scrollSnapAlign: 'start' }}
+                >
+                  <div className="h-full flex flex-col">
+                    <div className="flex-1 bg-gray-300"></div>
+                    <div className="p-3 bg-gray-100">
+                      <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                      <div className="h-3 bg-gray-300 rounded w-1/2"></div>
+                    </div>
                   </div>
                 </div>
-              </article>
-            ))}
+              ))
+            ) : (
+              products.map((product, index) => (
+                <article 
+                  key={product.id} 
+                  className="section5-card flex-shrink-0 w-72 h-96 md:h-[420px] rounded-lg overflow-hidden"
+                  style={{ scrollSnapAlign: 'start' }}
+                >
+                  <div className="h-full flex flex-col">
+                    <div className="flex-1 relative">
+                      <Link href={product.slug ? `/products/${product.slug}` : "/product-detail"} className="block h-full w-full">
+                        <Image
+                          src={product.image}
+                          alt={product.name}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          priority={index < 3}
+                        />
+                      </Link>
+                    </div>
+                    <div className="section5-card-context p-3 bg-gray-50">
+                      <div className="flex items-start justify-between mb-2">
+                        <Link 
+                          href={product.slug ? `/products/${product.slug}` : "/product-detail"}
+                          className="section5-class-name text-lg font-bold hover:text-gray-700 transition-colors flex-1 mr-2"
+                        >
+                          {product.name}
+                        </Link>
+                        <Link 
+                          href={product.slug ? `/products/${product.slug}` : "/product-detail"}
+                          className="section5-plus-btn text-xl hover:text-gray-700 transition-colors" 
+                          aria-label={`View ${product.name}`}
+                        >
+                          <i className="fas fa-plus"></i>
+                        </Link>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-green-600 font-bold text-lg">{product.price}</span>
+                        {product.discountedPrice && (
+                          <span className="text-gray-500 line-through text-sm">{product.discountedPrice}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </div>
       </div>

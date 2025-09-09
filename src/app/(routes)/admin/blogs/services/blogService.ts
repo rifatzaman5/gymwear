@@ -13,6 +13,7 @@ interface BackendBlog {
   };
   categoryName?: string;
   status: 'published' | 'draft';
+  featured?: boolean;
   image: string;
   thumbnail?: string;
   slug: string;
@@ -34,6 +35,7 @@ export interface Blog {
   category: string;
   categoryId: string;
   status: 'published' | 'draft';
+  featured?: boolean;
   image: string;
   thumbnail?: string;
   slug: string;
@@ -63,6 +65,8 @@ export interface BlogService {
   createBlog(formData: FormData): Promise<Blog>;
   updateBlog(id: string, blogData: BlogInput | FormData): Promise<Blog>;
   deleteBlog(id: string): Promise<{ success: boolean; message: string }>;
+  toggleFeatured(id: string, featured: boolean): Promise<Blog>;
+  toggleStatus(id: string, status: 'published' | 'draft'): Promise<Blog>;
 }
 
 // API Response type
@@ -98,6 +102,7 @@ const blogService: BlogService = {
         category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
         categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
         status: blog.status,
+        featured: blog.featured || false,
         image: blog.image,
         thumbnail: blog.thumbnail,
         slug: blog.slug,
@@ -138,6 +143,7 @@ const blogService: BlogService = {
         category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
         categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
         status: blog.status,
+        featured: blog.featured || false,
         image: blog.image,
         thumbnail: blog.thumbnail,
         slug: blog.slug,
@@ -264,6 +270,106 @@ const blogService: BlogService = {
       return { success: true, message: response.data.message };
     } catch (error) {
       console.error(`Error deleting blog ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Toggle featured status of a blog
+   * @param id Blog ID
+   * @param featured New featured status
+   * @returns Promise with updated blog
+   */
+  toggleFeatured: async (id: string, featured: boolean): Promise<Blog> => {
+    try {
+      const response = await axios.patch<ApiResponse<BackendBlog>>(
+        `${API_URL}/blogs/${id}/featured`,
+        { featured },
+        {
+          headers: {
+            ...getAuthHeader(),
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to update blog featured status');
+      }
+      
+      const blog = response.data.data;
+      return {
+        id: blog._id,
+        title: blog.title,
+        content: blog.content,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
+        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        status: blog.status,
+        featured: blog.featured || false,
+        image: blog.image,
+        thumbnail: blog.thumbnail,
+        slug: blog.slug,
+        views: blog.views,
+        tags: blog.tags,
+        createdAt: blog.createdAt,
+        updatedAt: blog.updatedAt,
+        author: {
+          _id: blog.author?._id || '',
+          name: blog.author?.name || ''
+        }
+      };
+    } catch (error) {
+      console.error(`Error toggling blog featured status ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Toggle publish/draft status of a blog
+   * @param id Blog ID
+   * @param status New status ('published' or 'draft')
+   * @returns Promise with updated blog
+   */
+  toggleStatus: async (id: string, status: 'published' | 'draft'): Promise<Blog> => {
+    try {
+      const response = await axios.patch<ApiResponse<BackendBlog>>(
+        `${API_URL}/blogs/${id}/status`,
+        { status },
+        {
+          headers: {
+            ...getAuthHeader(),
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+      
+      if (!response.data.success) {
+        throw new Error(response.data.message || 'Failed to update blog status');
+      }
+      
+      const blog = response.data.data;
+      return {
+        id: blog._id,
+        title: blog.title,
+        content: blog.content,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
+        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        status: blog.status,
+        featured: blog.featured || false,
+        image: blog.image,
+        thumbnail: blog.thumbnail,
+        slug: blog.slug,
+        views: blog.views,
+        tags: blog.tags,
+        createdAt: blog.createdAt,
+        updatedAt: blog.updatedAt,
+        author: {
+          _id: blog.author?._id || '',
+          name: blog.author?.name || ''
+        }
+      };
+    } catch (error) {
+      console.error(`Error toggling blog status ${id}:`, error);
       throw error;
     }
   }

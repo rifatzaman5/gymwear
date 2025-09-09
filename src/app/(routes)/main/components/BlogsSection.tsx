@@ -3,45 +3,33 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import "@fortawesome/fontawesome-free/css/all.css";
 import Image from "next/image";
-import blogService, { type Blog } from "../../admin/blogs/services/blogService";
+import { blogsService, FeaturedBlog } from "../services/blogsService";
 
 const BlogsSection: React.FC = () => {
-  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [blogs, setBlogs] = useState<FeaturedBlog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch latest 3 blogs
+  // Fetch featured blogs
   useEffect(() => {
-    const fetchLatestBlogs = async () => {
+    const fetchFeaturedBlogs = async () => {
       try {
         setLoading(true);
         setError(null);
         
-        const allBlogs = await blogService.getAllBlogs();
-        
-        // Filter published blogs and sort by updatedAt/createdAt (latest first), then take first 3
-        const publishedBlogs = allBlogs
-          .filter(blog => blog.status === 'published')
-          .sort((a, b) => {
-            // Sort by updatedAt if available, otherwise by createdAt
-            const dateA = new Date(a.updatedAt || a.createdAt || '');
-            const dateB = new Date(b.updatedAt || b.createdAt || '');
-            return dateB.getTime() - dateA.getTime();
-          })
-          .slice(0, 3); // Get latest 3 blogs
-        
-        setBlogs(publishedBlogs);
+        const featuredBlogs = await blogsService.getFeaturedBlogs();
+        setBlogs(featuredBlogs);
       } catch (err) {
-        console.error('Failed to fetch latest blogs:', err);
+        console.error('Failed to fetch featured blogs:', err);
         setError('Failed to load blogs');
-        // Fallback to empty array
+        // Service already provides fallback, so we should still have data
         setBlogs([]);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchLatestBlogs();
+    fetchFeaturedBlogs();
   }, []);
 
   // Helper function to truncate text
@@ -51,7 +39,7 @@ const BlogsSection: React.FC = () => {
   };
 
   // Helper function to get absolute image URL
-  const getImageUrl = (imagePath: string) => {
+  const getImageUrl = (imagePath?: string) => {
     if (!imagePath) return '/images/hero.svg'; // fallback image
     if (imagePath.startsWith('http')) return imagePath;
     
@@ -97,8 +85,8 @@ const BlogsSection: React.FC = () => {
           ) : (
             <div className="section7-content">
               {blogs.map((blog, index) => (
-                <div key={blog.id} className={index === 0 ? "section7-blog-post-card" : "section7-blog-post-card2"}>
-                  <Link href={`/blogs-detail/${blog.slug || blog.id}`} className="flex flex-col h-full">
+                <div key={blog._id} className={index === 0 ? "section7-blog-post-card" : "section7-blog-post-card2"}>
+                  <Link href={`/blogs-detail/${blog.slug || blog._id}`} className="flex flex-col h-full">
                     <div className="section7-content2">
                       <div className="section7-heading-and-subheading">
                         <div className="section7-heading-and-text">
@@ -111,8 +99,8 @@ const BlogsSection: React.FC = () => {
                             </div>
                           </div>
                           <div className="section7-supporting-text">
-                            {blog.content 
-                              ? truncateText(blog.content.replace(/<[^>]*>/g, ''), 120) // Strip HTML tags and truncate
+                            {blog.excerpt || blog.content 
+                              ? truncateText((blog.excerpt || blog.content || '').replace(/<[^>]*>/g, ''), 120) // Strip HTML tags and truncate
                               : 'Read more about this fitness topic...'
                             }
                           </div>
@@ -128,7 +116,7 @@ const BlogsSection: React.FC = () => {
                     </div>
                     <Image
                       className={index === 0 ? "section7-image" : "section7-image2"}
-                      src={getImageUrl(blog.image || blog.thumbnail || '')}
+                      src={getImageUrl(blog.image || blog.thumbnail)}
                       alt={blog.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"

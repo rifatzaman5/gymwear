@@ -73,6 +73,30 @@ const BlogsPage = () => {
     }
   };
 
+  // Toggle featured handler
+  const handleToggleFeatured = async (id: string, featured: boolean) => {
+    try {
+      const updatedBlog = await blogService.toggleFeatured(id, featured);
+      setBlogs((prev) => prev.map(b => b.id === updatedBlog.id ? updatedBlog : b));
+      toast.success(`Blog ${featured ? 'marked as featured' : 'removed from featured'}`);
+    } catch (error) {
+      console.error('Error toggling blog featured status:', error);
+      toast.error('Failed to update blog featured status');
+    }
+  };
+
+  // Toggle status handler
+  const handleToggleStatus = async (id: string, status: 'published' | 'draft') => {
+    try {
+      const updatedBlog = await blogService.toggleStatus(id, status);
+      setBlogs((prev) => prev.map(b => b.id === updatedBlog.id ? updatedBlog : b));
+      toast.success(`Blog ${status === 'published' ? 'published' : 'saved as draft'} successfully`);
+    } catch (error) {
+      console.error('Error toggling blog status:', error);
+      toast.error('Failed to update blog status');
+    }
+  };
+
   return (
     <div className="space-y-6 overflow-x-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
@@ -122,6 +146,8 @@ const BlogsPage = () => {
           blogs={blogs}
           onDelete={handleDelete}
           onEdit={handleEdit}
+          onToggleFeatured={handleToggleFeatured}
+          onToggleStatus={handleToggleStatus}
           loading={isLoading}
           error={error}
         />

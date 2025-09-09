@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiEye } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiEye, FiStar } from "react-icons/fi";
 
 export interface Blog {
   id: string;
@@ -10,6 +10,7 @@ export interface Blog {
   category: string;
   categoryId: string;
   status: "published" | "draft";
+  featured?: boolean;
   image: string;
   thumbnail?: string;
   slug: string;
@@ -27,11 +28,13 @@ interface AllBlogsProps {
   blogs: Blog[];
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
+  onToggleFeatured?: (id: string, featured: boolean) => void;
+  onToggleStatus?: (id: string, status: 'published' | 'draft') => void;
   loading?: boolean;
   error?: string | null;
 }
 
-export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, error = null }: AllBlogsProps) {
+export default function AllBlogs({ blogs, onEdit, onDelete, onToggleFeatured, onToggleStatus, loading = false, error = null }: AllBlogsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -225,18 +228,14 @@ export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, err
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Category
                     </th>
-                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Author
-                    </th>
+                 
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Views
                     </th>
-                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Date
-                    </th>
+                    
                     <th scope="col" className="relative px-3 py-3">
                       <span className="sr-only">Actions</span>
                     </th>
@@ -265,6 +264,9 @@ export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, err
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">{blog.title}</div>
                               <div className="text-sm text-gray-500">{blog.slug}</div>
+                              <div className="text-xs text-gray-400 mt-1">
+                                {blog.author?.name || 'Unknown Author'} • {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString() : 'Unknown Date'}
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -272,20 +274,44 @@ export default function AllBlogs({ blogs, onEdit, onDelete, loading = false, err
                           <div className="text-sm text-gray-900">{blog.category}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">{blog.author?.name || 'Unknown'}</div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${blog.status === "published" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}`}>
-                            {blog.status}
-                          </span>
+                          {onToggleStatus ? (
+                            <button
+                              onClick={() => onToggleStatus(blog.id, blog.status === 'published' ? 'draft' : 'published')}
+                              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+                                blog.status === 'published' ? 'bg-green-600' : 'bg-red-600'
+                              }`}
+                              title={`Click to ${blog.status === 'published' ? 'unpublish (draft)' : 'publish'}`}
+                            >
+                              <span
+                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                  blog.status === 'published' ? 'translate-x-6' : 'translate-x-1'
+                                }`}
+                              />
+                            </button>
+                          ) : (
+                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${blog.status === "published" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}`}>
+                              {blog.status}
+                            </span>
+                          )}
+                          <div className="text-xs text-gray-500 mt-1">
+                            {blog.status === 'published' ? 'Published' : 'Draft'}
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {blog.views || 0}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString() : "Unknown"}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          {onToggleFeatured && (
+                            <button
+                              onClick={() => onToggleFeatured(blog.id, !blog.featured)}
+                              className={`mr-4 transition-colors ${
+                                blog.featured ? 'text-yellow-500 hover:text-yellow-600' : 'text-gray-400 hover:text-gray-600'
+                              }`}
+                              title={blog.featured ? 'Remove from featured' : 'Mark as featured'}
+                            >
+                              <FiStar className={`h-5 w-5 ${blog.featured ? 'fill-current' : ''}`} />
+                            </button>
+                          )}
                           <button className="text-indigo-600 hover:text-indigo-900 mr-4" onClick={() => onEdit?.(blog.id)}>
                             <FiEdit2 className="h-5 w-5" />
                           </button>
