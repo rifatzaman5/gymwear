@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { productDetailService, type ProductDetailResponse } from '../services/productDetailService';
 
 interface RecommendedProductsProps {
@@ -19,48 +20,23 @@ export default function RecommendedProductsNew({
 
   useEffect(() => {
     const fetchRecommendedProducts = async () => {
-      if (!currentProductId && !currentCategory) return;
+      if (!currentCategory) return;
 
       try {
         setLoading(true);
         setError(null);
 
-        let fetchedProducts: ProductDetailResponse[] = [];
-
-        if (currentProductId) {
-          // Try to get related products first
-          const relatedResponse = await productDetailService.getRelatedProducts(currentProductId, 4);
-          fetchedProducts = relatedResponse.products;
-        }
-
-        // If we don't have enough products and have category, fetch by category
-        if (fetchedProducts.length < 4 && currentCategory) {
-          const categoryResponse = await productDetailService.getProductsByCategory(
-            currentCategory, 
-            currentProductId, 
-            8 - fetchedProducts.length
-          );
-          
-          // Merge products avoiding duplicates
-          const existingIds = new Set(fetchedProducts.map(p => p._id));
-          const additionalProducts = categoryResponse.products.filter(p => !existingIds.has(p._id));
-          fetchedProducts = [...fetchedProducts, ...additionalProducts];
-        }
-
-        // If still not enough, get featured products
-        if (fetchedProducts.length < 4) {
-          const featuredResponse = await productDetailService.getFeaturedProducts(8);
-          const existingIds = new Set(fetchedProducts.map(p => p._id));
-          const additionalProducts = featuredResponse.products.filter(p => 
-            !existingIds.has(p._id) && p._id !== currentProductId
-          );
-          fetchedProducts = [...fetchedProducts, ...additionalProducts];
-        }
-
-        // Limit to 8 products max
-        setProducts(fetchedProducts.slice(0, 8));
+        // Get latest 4 products from the same category, excluding current product
+        const categoryResponse = await productDetailService.getProductsByCategory(
+          currentCategory, 
+          currentProductId, // This will be excluded
+          4
+        );
+        
+        console.log('Fetched category products:', categoryResponse.products);
+        setProducts(categoryResponse.products);
       } catch (err) {
-        console.error('Error fetching recommended products:', err);
+        console.error('Error fetching category products:', err);
         setError('Failed to load recommended products');
       } finally {
         setLoading(false);
@@ -113,32 +89,75 @@ export default function RecommendedProductsNew({
             return (
               <Link
                 key={product._id}
-                href={`/product-detail/${product.slug || product._id}`}
+                href={`/product-detail/${product._id}`}
                 className="group bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300"
               >
                 {/* Product Image */}
-                <div className="relative aspect-square overflow-hidden">
-                  <img
-                    src={productDetailService.getImageUrl(product.thumbnailUrl || '')}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+                <div className="relative aspect-square overflow-hidden bg-gray-100">
+                  {(() => {
+                    // For variant products, try to get image from first variant
+                    let imageUrl = '';
+                    
+                    // Check if it's a variant product and has variants
+                    if (product.productType === 'variant' && product.variants && product.variants.length > 0) {
+                      const firstVariant = product.variants[0];
+                      
+                      // Try to get image from colorMedia using first variant's color
+                      if (product.colorMedia && firstVariant.color && product.colorMedia[firstVariant.color]) {
+                        imageUrl = product.colorMedia[firstVariant.color].thumbnailUrl || '';
+                      }
+                    }
+                    
+                    // If no variant image found, try colorMedia (any color)
+                    if (!imageUrl && product.colorMedia && typeof product.colorMedia === 'object') {
+                      const colorKeys = Object.keys(product.colorMedia);
+                      if (colorKeys.length > 0) {
+                        const firstColor = product.colorMedia[colorKeys[0]];
+                        imageUrl = firstColor?.thumbnailUrl || '';
+                      }
+                    }
+                    
+                    // Fallback to main thumbnailUrl
+                    if (!imageUrl) {
+                      imageUrl = product.thumbnailUrl || '';
+                    }
+                    
+                    if (imageUrl) {
+                      return (
+                        <Image
+                          src={productDetailService.getImageUrl(imageUrl)}
+                          alt={product.name}
+                          fill
+                          sizes="(max-width: 768px) 50vw, 25vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          onError={(e) => {
+                            console.error('Image failed to load:', imageUrl);
+                          }}
+                        />
+                      );
+                    } else {
+                      return (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                          <div className="text-center p-4">
+                            <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 rounded-lg flex items-center justify-center">
+                              <svg className="w-8 h-8 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                            <p className="text-xs text-gray-500 font-medium truncate">{product.name}</p>
+                          </div>
+                        </div>
+                      );
+                    }
+                  })()}
                   
                   {/* Discount Badge */}
                   {isOnSale && (
-                    <div className="absolute top-3 left-3 bg-red-500 text-white px-2 py-1 rounded-md text-sm font-semibold">
+                    <div className="absolute top-3 left-3 bg-red-500 text-white px-2 py-1 rounded-md text-sm font-semibold z-10">
                       -{discountPercentage}% OFF
                     </div>
                   )}
                   
-                  {/* Stock Status */}
-                  {!product.inStock && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                      <span className="text-white font-semibold px-3 py-1 bg-red-500 rounded-md text-sm">
-                        Out of Stock
-                      </span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Product Details */}

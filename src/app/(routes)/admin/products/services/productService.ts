@@ -195,38 +195,17 @@ export const productService = {
     }
   },
   async toggleFeatured(id: string, featured: boolean): Promise<ProductUI> {
-    try {
-      // Try the PATCH endpoint first
-      const res = await axios.patch(`${API_BASE_URL}/products/${id}/featured`, 
-        { featured }, 
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            ...getAuthHeader(),
-          },
-        }
-      );
-      const data = res.data?.data ?? res.data;
-      if (!data || typeof data !== 'object') throw new Error('Unexpected toggleFeatured response');
-      return mapToUI(data as ProductDTO);
-    } catch (error: any) {
-      // If PATCH /featured endpoint doesn't exist, try using the general PUT update endpoint
-      if (error.response?.status === 404) {
-        console.log('Featured endpoint not found, trying general update endpoint');
-        const formData = new FormData();
-        formData.append('featured', featured.toString());
-        
-        const res = await axios.put(`${API_BASE_URL}/products/${id}`, formData, {
-          headers: {
-            ...getAuthHeader(),
-            'Content-Type': 'multipart/form-data',
-          },
-        });
-        const data = res.data?.data ?? res.data;
-        if (!data || typeof data !== 'object') throw new Error('Unexpected updateProduct response');
-        return mapToUI(data as ProductDTO);
-      }
-      throw error;
-    }
+    const formData = new FormData();
+    formData.append('featured', featured.toString());
+    
+    const res = await axios.put(`${API_BASE_URL}/products/${id}`, formData, {
+      headers: {
+        ...getAuthHeader(),
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    const data = res.data?.data ?? res.data;
+    if (!data || typeof data !== 'object') throw new Error('Unexpected toggleFeatured response');
+    return mapToUI(data as ProductDTO);
   },
 };

@@ -49,7 +49,7 @@ interface AllProductsProps {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onToggleStatus?: (id: string, newStatus: 'published' | 'draft') => Promise<void>;
-  onToggleFeatured?: (id: string, featured: boolean) => void;
+  onToggleFeatured?: (id: string) => void;
   loading?: boolean;
   error?: string | null;
 }

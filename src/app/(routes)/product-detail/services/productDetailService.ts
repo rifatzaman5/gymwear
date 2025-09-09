@@ -33,6 +33,7 @@ export interface ProductDetailResponse {
   bannerUrls?: string[];
   colorMedia?: Record<string, ColorMediaData>;
   variants?: ProductVariant[];
+  productType?: 'single' | 'variant';
   tags?: string[];
   features?: string[];
   specifications?: { [key: string]: string };
@@ -164,8 +165,7 @@ class ProductDetailService {
         headers: {
           'Content-Type': 'application/json',
         },
-        cache: 'force-cache',
-        next: { revalidate: 600 }
+        cache: 'no-store'
       });
 
       if (!response.ok) {

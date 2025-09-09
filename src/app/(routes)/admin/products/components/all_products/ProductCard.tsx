@@ -9,7 +9,7 @@ interface ProductCardProps {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onToggleStatus?: (id: string, newStatus: 'published' | 'draft') => Promise<void>;
-  onToggleFeatured?: (id: string, featured: boolean) => void;
+  onToggleFeatured?: (id: string) => void;
   togglingStatus: Set<string>;
   handleToggleStatus: (productId: string, currentStatus: 'published' | 'draft' | 'out_of_stock') => Promise<void>;
 }
@@ -19,6 +19,7 @@ export default function ProductCard({
   onEdit,
   onDelete,
   onToggleStatus,
+  onToggleFeatured,
   togglingStatus,
   handleToggleStatus
 }: ProductCardProps) {
@@ -212,14 +213,13 @@ export default function ProductCard({
           )}
 
           {/* Featured Toggle */}
-         
-            <button
-              title={product.featured ? "Remove from featured" : "Make featured"}
-              className={"text-sm " + (product.featured ? "text-yellow-600 hover:text-yellow-700" : "text-gray-400 hover:text-gray-500")}
-            >
-              <FiStar className={`h-5 w-5 ${product.featured ? 'fill-current' : ''}`} />
-            </button>
-        
+          <button
+            title={product.featured ? "Remove from featured" : "Make featured"}
+            onClick={() => onToggleFeatured?.(product.id)}
+            className={"text-sm " + (product.featured ? "text-yellow-600 hover:text-yellow-700" : "text-gray-400 hover:text-gray-500")}
+          >
+            <FiStar className={`h-5 w-5 ${product.featured ? 'fill-current' : ''}`} />
+          </button>
 
           {/* Edit Button */}
           <button 

@@ -279,6 +279,23 @@ const ProductsPage = () => {
     }
   };
 
+  // Toggle product featured handler
+  const handleToggleFeaturedProduct = async (id: string) => {
+    const target = products.find((p) => p.id === id);
+    if (!target) return;
+    const nextFeatured = !target.featured;
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, featured: nextFeatured } : p)));
+    try {
+      await productService.toggleFeatured(id, nextFeatured);
+      showToast(`Product ${nextFeatured ? 'marked as featured' : 'removed from featured'} successfully`, 'success');
+    } catch (e) {
+      console.error('Failed to toggle product featured status', e);
+      // revert on error
+      setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, featured: !nextFeatured } : p)));
+      showToast('Failed to update product featured status', 'error');
+    }
+  };
+
   return (
     <div className="space-y-6 overflow-x-hidden">
       {toast.show && (
@@ -351,6 +368,7 @@ const ProductsPage = () => {
           onEdit={handleEditProduct}
           onDelete={handleDeleteProduct}
           onToggleStatus={handleToggleProductStatus}
+          onToggleFeatured={handleToggleFeaturedProduct}
           loading={prodLoading}
           error={prodError}
         />
