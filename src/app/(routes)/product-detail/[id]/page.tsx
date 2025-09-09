@@ -1,12 +1,13 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import "@fortawesome/fontawesome-free/css/all.css";
-import { productService, type ProductUI } from "../../admin/products/services/productService";
+import { productDetailService, type ProductDetailResponse } from "../services/productDetailService";
+import { transformProductForUI, type ProductForUI } from "../types/product";
 import { useParams } from "next/navigation";
 import ProductImageGallery from "../components/ProductImageGallery";
 import ProductInfo from "../components/ProductInfo";
 import ProductHighlight from "../components/ProductHighlight";
-import RecommendedProducts from "../components/RecommendedProducts";
+import RecommendedProductsNew from "../components/RecommendedProductsNew";
 import { ColorOption } from "../components/ColorSelector";
 import Link from "next/link";
 const ProductDetail: React.FC = () => {
@@ -14,7 +15,7 @@ const ProductDetail: React.FC = () => {
   const productId = params.id as string;
 
   // Product data state
-  const [product, setProduct] = useState<ProductUI | null>(null);
+  const [product, setProduct] = useState<ProductForUI | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,19 +37,20 @@ const ProductDetail: React.FC = () => {
         setLoading(true);
         setError(null);
         
-        const productData = await productService.getProductById(productId);
-        setProduct(productData);
+        const productData = await productDetailService.getProductDetail(productId);
+        const transformedProduct = transformProductForUI(productData);
+        setProduct(transformedProduct);
 
         // Set up gallery images - prioritize colorMedia if available
         let images = [];
         
         // If product has colorMedia, use the first available color's images
-        if (productData.colorMedia && Object.keys(productData.colorMedia).length > 0) {
-          const firstColor = Object.keys(productData.colorMedia)[0];
-          const colorData = productData.colorMedia[firstColor];
+        if (transformedProduct.colorMedia && Object.keys(transformedProduct.colorMedia).length > 0) {
+          const firstColor = Object.keys(transformedProduct.colorMedia)[0];
+          const colorData = transformedProduct.colorMedia[firstColor];
           
           if (colorData.thumbnailUrl) {
-            images.push(productData.colorMedia[firstColor].thumbnailUrl);
+            images.push(transformedProduct.colorMedia[firstColor].thumbnailUrl);
           }
           if (colorData.bannerUrls && colorData.bannerUrls.length > 0) {
             images.push(...colorData.bannerUrls);
@@ -57,9 +59,9 @@ const ProductDetail: React.FC = () => {
         
         // Fallback to root level images if no colorMedia images
         if (images.length === 0) {
-          if (productData.thumbnailUrl) images.push(productData.thumbnailUrl);
-          if (productData.bannerUrls && productData.bannerUrls.length > 0) {
-            images.push(...productData.bannerUrls);
+          if (transformedProduct.thumbnailUrl) images.push(transformedProduct.thumbnailUrl);
+          if (transformedProduct.bannerUrls && transformedProduct.bannerUrls.length > 0) {
+            images.push(...transformedProduct.bannerUrls);
           }
         }
         
@@ -68,34 +70,28 @@ const ProductDetail: React.FC = () => {
           images.push("/images/gym-2.svg", "/images/gym-3.svg", "/images/gym-4.svg", "/images/gym-5.svg");
         }
         
-        // Convert relative paths to absolute URLs
-        images = images.filter(img => img !== undefined && img !== null).map(img => {
-          if (img.startsWith('http')) return img;
-          if (img.startsWith('/uploads/')) {
-            return `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${img}`;
-          }
-          return img.startsWith('/') ? img : `/${img}`;
-        });
+        // Convert relative paths to absolute URLs using service helper
+        images = images.filter(img => img !== undefined && img !== null).map(img => 
+          productDetailService.getImageUrl(img)
+        );
         
         setGalleryImages(images);
 
         // Set up variants if available
-        if (productData.variants && productData.variants.length > 0) {
+        if (transformedProduct.variants && transformedProduct.variants.length > 0) {
           // Extract unique colors and sizes from variants
-          const colors = [...new Set(productData.variants.map(v => v.color))];
-          const sizes = [...new Set(productData.variants.map(v => v.size))];
+          const colors = [...new Set(transformedProduct.variants.map(v => v.color))];
+          const sizes = [...new Set(transformedProduct.variants.map(v => v.size))];
           
           // Create color options using colorMedia if available
           const colorOpts: ColorOption[] = colors.map(color => {
             let colorImage = "/images/gym-2.svg"; // fallback
             
             // Try to get image from colorMedia
-            if (productData.colorMedia && productData.colorMedia[color]) {
-              const colorData = productData.colorMedia[color];
+            if (transformedProduct.colorMedia && transformedProduct.colorMedia[color]) {
+              const colorData = transformedProduct.colorMedia[color];
               if (colorData.thumbnailUrl) {
-                colorImage = colorData.thumbnailUrl.startsWith('/uploads/') 
-                  ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${colorData.thumbnailUrl}`
-                  : colorData.thumbnailUrl;
+                colorImage = productDetailService.getImageUrl(colorData.thumbnailUrl);
               }
             }
             
@@ -112,16 +108,14 @@ const ProductDetail: React.FC = () => {
           setSelectedSize(sizes[0] || "");
         } else {
           // Single product without variants - check if there's still colorMedia
-          if (productData.colorMedia && Object.keys(productData.colorMedia).length > 0) {
-            const colors = Object.keys(productData.colorMedia);
+          if (transformedProduct.colorMedia && Object.keys(transformedProduct.colorMedia).length > 0) {
+            const colors = Object.keys(transformedProduct.colorMedia);
             const colorOpts: ColorOption[] = colors.map(color => {
-              const colorData = productData.colorMedia![color];
+              const colorData = transformedProduct.colorMedia![color];
               let colorImage = "/images/gym-2.svg";
               
               if (colorData.thumbnailUrl) {
-                colorImage = colorData.thumbnailUrl.startsWith('/uploads/')
-                  ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${colorData.thumbnailUrl}`
-                  : colorData.thumbnailUrl;
+                colorImage = productDetailService.getImageUrl(colorData.thumbnailUrl);
               }
               
               return {
@@ -166,17 +160,12 @@ const ProductDetail: React.FC = () => {
         const newImages = [];
         
         if (colorMedia.thumbnailUrl) {
-          const thumbnailUrl = colorMedia.thumbnailUrl.startsWith('/uploads/')
-            ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${colorMedia.thumbnailUrl}`
-            : colorMedia.thumbnailUrl;
-          newImages.push(thumbnailUrl);
+          newImages.push(productDetailService.getImageUrl(colorMedia.thumbnailUrl));
         }
         
         if (colorMedia.bannerUrls && colorMedia.bannerUrls.length > 0) {
           const bannerUrls = colorMedia.bannerUrls.map(url => 
-            url.startsWith('/uploads/')
-              ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${url}`
-              : url
+            productDetailService.getImageUrl(url)
           );
           newImages.push(...bannerUrls);
         }
@@ -298,7 +287,10 @@ const ProductDetail: React.FC = () => {
         </div>
       </section>
 
-      <RecommendedProducts />
+      <RecommendedProductsNew 
+        currentProductId={product?._id}
+        currentCategory={product?.category}
+      />
     </main>
   );
 };
