@@ -9,11 +9,9 @@ interface ProductCardProps {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onToggleStatus?: (id: string, newStatus: 'published' | 'draft') => Promise<void>;
-  onToggleFeatured?: (id: string, featured: boolean) => Promise<void>;
+  onToggleFeatured?: (id: string, featured: boolean) => void;
   togglingStatus: Set<string>;
-  togglingFeatured: Set<string>;
   handleToggleStatus: (productId: string, currentStatus: 'published' | 'draft' | 'out_of_stock') => Promise<void>;
-  handleToggleFeatured: (productId: string, currentFeatured: boolean) => Promise<void>;
 }
 
 export default function ProductCard({
@@ -21,11 +19,8 @@ export default function ProductCard({
   onEdit,
   onDelete,
   onToggleStatus,
-  onToggleFeatured,
   togglingStatus,
-  togglingFeatured,
-  handleToggleStatus,
-  handleToggleFeatured
+  handleToggleStatus
 }: ProductCardProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -217,27 +212,14 @@ export default function ProductCard({
           )}
 
           {/* Featured Toggle */}
-          {onToggleFeatured && (
+         
             <button
-              onClick={() => handleToggleFeatured(product.id, product.featured || false)}
-              disabled={togglingFeatured.has(product.id)}
-              className={`
-                text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2
-                ${product.featured 
-                  ? 'text-yellow-600 hover:text-yellow-700' 
-                  : 'text-gray-400 hover:text-gray-500'
-                }
-                ${togglingFeatured.has(product.id) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-              `}
-              title={`Click to ${product.featured ? 'remove from featured' : 'mark as featured'}`}
+              title={product.featured ? "Remove from featured" : "Make featured"}
+              className={"text-sm " + (product.featured ? "text-yellow-600 hover:text-yellow-700" : "text-gray-400 hover:text-gray-500")}
             >
-              {togglingFeatured.has(product.id) ? (
-                <div className="h-5 w-5 animate-spin rounded-full border border-current border-t-transparent"></div>
-              ) : (
-                <FiStar className={`h-5 w-5 ${product.featured ? 'fill-current' : ''}`} />
-              )}
+              <FiStar className={`h-5 w-5 ${product.featured ? 'fill-current' : ''}`} />
             </button>
-          )}
+        
 
           {/* Edit Button */}
           <button 

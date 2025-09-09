@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import "@fortawesome/fontawesome-free/css/all.css";
-import { productDetailService, type ProductDetailResponse } from "../services/productDetailService";
+import { productDetailService } from "../services/productDetailService";
 import { transformProductForUI, type ProductForUI } from "../types/product";
 import { useParams } from "next/navigation";
 import ProductImageGallery from "../components/ProductImageGallery";

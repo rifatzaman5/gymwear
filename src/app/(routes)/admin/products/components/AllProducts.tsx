@@ -49,7 +49,7 @@ interface AllProductsProps {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onToggleStatus?: (id: string, newStatus: 'published' | 'draft') => Promise<void>;
-  onToggleFeatured?: (id: string, featured: boolean) => Promise<void>;
+  onToggleFeatured?: (id: string, featured: boolean) => void;
   loading?: boolean;
   error?: string | null;
 }
@@ -68,7 +68,6 @@ export default function AllProducts({
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [togglingStatus, setTogglingStatus] = useState<Set<string>>(new Set());
-  const [togglingFeatured, setTogglingFeatured] = useState<Set<string>>(new Set());
   const productsPerPage = 10;
 
   // Get unique categories for filter dropdown
@@ -114,23 +113,6 @@ export default function AllProducts({
     }
   };
 
-  const handleToggleFeatured = async (productId: string, currentFeatured: boolean) => {
-    if (!onToggleFeatured) return;
-    
-    setTogglingFeatured(prev => new Set([...prev, productId]));
-    
-    try {
-      await onToggleFeatured(productId, !currentFeatured);
-    } catch (error) {
-      console.error('Failed to toggle featured status:', error);
-    } finally {
-      setTogglingFeatured(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(productId);
-        return newSet;
-      });
-    }
-  };
 
   const resetCurrentPage = () => setCurrentPage(1);
 
@@ -213,9 +195,7 @@ export default function AllProducts({
                         onToggleStatus={onToggleStatus}
                         onToggleFeatured={onToggleFeatured}
                         togglingStatus={togglingStatus}
-                        togglingFeatured={togglingFeatured}
                         handleToggleStatus={handleToggleStatus}
-                        handleToggleFeatured={handleToggleFeatured}
                       />
                     ))
                   ) : (
