@@ -152,7 +152,7 @@ const TheBest: React.FC = () => {
                     {/* Image Container */}
                     <div className="relative overflow-hidden h-80 sm:h-96 bg-gray-100">
                       <Link
-                        href="/product-detail"
+                        href={`/product-detail/${product.id}`}
                         aria-label={`${product.name} - view details`}
                         className="block h-full"
                       >
@@ -187,7 +187,7 @@ const TheBest: React.FC = () => {
                     <div className="relative">
                       <div className="section4-brand-container px-4 py-3 flex items-center justify-between">
                         <Link
-                          href="/product-detail"
+                          href={`/product-detail/${product.id}`}
                           className="flex-1 mr-3"
                           aria-label={`${product.name} - view details`}
                         >

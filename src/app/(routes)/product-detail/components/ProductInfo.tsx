@@ -1,0 +1,159 @@
+"use client";
+import React, { useState } from "react";
+import Link from "next/link";
+import { ProductUI } from "../../admin/products/services/productService";
+import ColorSelector, { ColorOption } from "./ColorSelector";
+import SizeSelector from "./SizeSelector";
+import QuantitySelector from "./QuantitySelector";
+
+interface ProductInfoProps {
+  product: ProductUI;
+  colorOptions: ColorOption[];
+  selectedColor: string;
+  selectedSize: string;
+  availableSizes: string[];
+  quantity: number;
+  price: number;
+  discountedPrice: number | null;
+  onColorChange: (color: ColorOption) => void;
+  onSizeChange: (size: string) => void;
+  onQuantityChange: (quantity: number) => void;
+  onAddToCart: () => void;
+}
+
+const ProductInfo: React.FC<ProductInfoProps> = ({
+  product,
+  colorOptions,
+  selectedColor,
+  selectedSize,
+  availableSizes,
+  quantity,
+  price,
+  discountedPrice,
+  onColorChange,
+  onSizeChange,
+  onQuantityChange,
+  onAddToCart
+}) => {
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const handleAddToCart = async () => {
+    setIsAddingToCart(true);
+    await onAddToCart();
+    
+    setTimeout(() => {
+      setIsAddingToCart(false);
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }, 1000);
+  };
+
+  return (
+    <div className="lg:col-span-6 space-y-10">
+      {/* Product Info */}
+      <div className="product-info-container space-y-8">
+        {/* Header */}
+        <div className="product-header-section space-y-6">
+          <div className="product-title-section space-y-4">
+            <div className="product-name-brand space-y-1">
+              <h1 className="product-name text-black font-bold text-xl uppercase tracking-tight opacity-90">
+                {product.name}
+              </h1>
+              <p className="product-brand text-gray-600 text-sm font-normal">{product.category}</p>
+            </div>
+            <div className="product-price text-gray-600 font-semibold text-base">
+              {discountedPrice ? (
+                <>
+                  <span className="text-green-600 font-bold">${discountedPrice}</span>
+                  <span className="text-gray-400 line-through ml-2">${price}</span>
+                </>
+              ) : (
+                <span>${price}</span>
+              )}
+            </div>
+          </div>
+
+          {/* Actions header */}
+          <div className="product-actions-header flex items-center justify-between">
+            <div className="product-logo-points flex items-center gap-2">
+              <span className="product-logo text-black font-bold text-base tracking-tight">LOGO</span>
+              <span className="points-text text-black font-medium text-base tracking-tight">
+                EARN <span id="vipPoints">291</span> PACKVIP POINTS
+              </span>
+            </div>
+
+            <div className="product-rating-actions flex items-center gap-2">
+              <div className="rating-display flex items-center gap-1.5">
+                <span className="rating-number text-black text-sm">5.0</span>
+                <i className="fas fa-star text-yellow-400 text-xs"></i>
+              </div>
+              <div className="action-icons flex items-center gap-1.5">
+                <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Add to Wishlist">
+                  <i className="far fa-heart text-black text-lg"></i>
+                </button>
+                <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Download">
+                  <i className="fas fa-download text-black text-lg"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Color selection */}
+        <ColorSelector 
+          colorOptions={colorOptions}
+          selectedColor={selectedColor}
+          onColorChange={onColorChange}
+        />
+
+        {/* Size selection */}
+        <SizeSelector 
+          availableSizes={availableSizes}
+          selectedSize={selectedSize}
+          onSizeChange={onSizeChange}
+        />
+
+        {/* Quantity */}
+        <QuantitySelector 
+          quantity={quantity}
+          onQuantityChange={onQuantityChange}
+          maxQuantity={product.stock}
+        />
+
+        {/* Add to cart */}
+        <div className="add-to-cart-section">
+          <button
+            onClick={handleAddToCart}
+            disabled={isAddingToCart}
+            className="add-to-cart-btn text-black font-semibold text-sm py-3 px-6 rounded-lg w-full shadow-lg hover:bg-green-500 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+          >
+            {isAddingToCart ? (
+              <span className="btn-loading">
+                <i className="fas fa-spinner fa-spin mr-2"></i>
+                ADDING...
+              </span>
+            ) : (
+              <span className="btn-text">ADD TO CART</span>
+            )}
+          </button>
+        </div>
+
+        {/* Success message */}
+        {showSuccess && (
+          <div className="success-message bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
+            <div className="flex items-center">
+              <i className="fas fa-check-circle mr-2"></i>
+              <span>Product added to cart successfully!</span>
+              <Link href="/cart" className="ml-3 underline font-semibold">
+                View Cart
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ProductInfo;

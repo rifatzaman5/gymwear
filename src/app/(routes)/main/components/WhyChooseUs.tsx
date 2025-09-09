@@ -114,7 +114,7 @@ const WhyChooseUs: React.FC = () => {
                           {category.products.map((product) => (
                             <Link
                               key={product._id}
-                              href="/product-detail"
+                              href={`/product-detail/${product._id}`}
                               className="section3-card overflow-hidden"
                               onClick={() => handleProductClick(product._id)}
                               aria-label={`${product.name} - view details`}
