@@ -213,6 +213,21 @@ const ProductsPage = () => {
     }
   };
 
+  const handleToggleFeaturedCategory = async (id: string) => {
+    const target = categories.find((c) => c.id === id);
+    if (!target) return;
+    const nextFeatured = !target.featured;
+    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, featured: nextFeatured } : c)));
+    try {
+      await categoryService.setFeatured(id, nextFeatured);
+    } catch (e) {
+      console.error('Failed to update category featured status', e);
+      // revert on error
+      setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, featured: !nextFeatured } : c)));
+      alert('Failed to update category featured status');
+    }
+  };
+
   // Edit product handler
   const handleEditProduct = (id: string) => {
     setEditingProductId(id);
@@ -330,6 +345,7 @@ const ProductsPage = () => {
             onEdit={openEditCategory}
             onDelete={handleDeleteCategory}
             onToggleActive={handleToggleActiveCategory}
+            onToggleFeatured={handleToggleFeaturedCategory}
           />
         )
       )}

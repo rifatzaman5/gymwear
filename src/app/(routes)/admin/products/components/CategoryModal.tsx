@@ -8,6 +8,7 @@ export interface CategoryInput {
   slug: string;
   description: string;
   active: boolean;
+  featured?: boolean;
   thumbnailUrl?: string;
   bannerUrl?: string;
 }
@@ -32,6 +33,7 @@ export default function CategoryModal({ open, mode, initial, onClose, onSubmit }
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [active, setActive] = useState(initial?.active ?? true);
+  const [featured, setFeatured] = useState(initial?.featured ?? false);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(initial?.thumbnailUrl || null);
@@ -42,6 +44,7 @@ export default function CategoryModal({ open, mode, initial, onClose, onSubmit }
       setName(initial?.name ?? "");
       setDescription(initial?.description ?? "");
       setActive(initial?.active ?? true);
+      setFeatured(initial?.featured ?? false);
       setThumbnailFile(null);
       setBannerFile(null);
       setThumbnailPreview(initial?.thumbnailUrl || null);
@@ -103,6 +106,7 @@ export default function CategoryModal({ open, mode, initial, onClose, onSubmit }
               formData.append('slug', slug);
               formData.append('description', description.trim());
               formData.append('active', active.toString());
+              formData.append('featured', featured.toString());
               
               if (thumbnailFile) {
                 formData.append('thumbnail', thumbnailFile);
@@ -119,6 +123,7 @@ export default function CategoryModal({ open, mode, initial, onClose, onSubmit }
                 slug, 
                 description: description.trim(), 
                 active,
+                featured,
                 thumbnailUrl: thumbnailPreview || undefined,
                 bannerUrl: bannerPreview || undefined
               });
@@ -255,15 +260,27 @@ export default function CategoryModal({ open, mode, initial, onClose, onSubmit }
               )}
             </div>
 
-            <div className="flex items-center gap-2">
-              <input
-                id="active"
-                type="checkbox"
-                className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
-                checked={active}
-                onChange={(e) => setActive(e.target.checked)}
-              />
-              <label htmlFor="active" className="text-sm text-gray-700">Active</label>
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2">
+                <input
+                  id="active"
+                  type="checkbox"
+                  className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                  checked={active}
+                  onChange={(e) => setActive(e.target.checked)}
+                />
+                <label htmlFor="active" className="text-sm text-gray-700">Active</label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="featured"
+                  type="checkbox"
+                  className="h-4 w-4 text-yellow-600 border-gray-300 rounded"
+                  checked={featured}
+                  onChange={(e) => setFeatured(e.target.checked)}
+                />
+                <label htmlFor="featured" className="text-sm text-gray-700">Featured</label>
+              </div>
             </div>
           </div>
 

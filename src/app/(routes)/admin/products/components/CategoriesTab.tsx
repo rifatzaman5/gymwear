@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle, FiStar } from "react-icons/fi";
 
 export interface Category {
   id: string;
@@ -10,6 +10,7 @@ export interface Category {
   thumbnailUrl?: string;
   bannerUrl?: string;
   active: boolean;
+  featured?: boolean;
 }
 
 export interface CategoryWithCount extends Category {
@@ -21,9 +22,10 @@ interface CategoriesTabProps {
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   onToggleActive: (id: string) => void;
+  onToggleFeatured: (id: string) => void;
 }
 
-export default function CategoriesTab({ categories, onEdit, onDelete, onToggleActive }: CategoriesTabProps) {
+export default function CategoriesTab({ categories, onEdit, onDelete, onToggleActive, onToggleFeatured }: CategoriesTabProps) {
   return (
     <div className="bg-white shadow sm:rounded-lg">
       <div className="px-4 py-5 sm:p-6">
@@ -63,6 +65,18 @@ export default function CategoriesTab({ categories, onEdit, onDelete, onToggleAc
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                     {cat.count} {cat.count === 1 ? "product" : "products"}
                   </span>
+                  {cat.featured && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                      Featured
+                    </span>
+                  )}
+                  <button
+                    title={cat.featured ? "Remove from featured" : "Make featured"}
+                    onClick={() => onToggleFeatured(cat.id)}
+                    className={"text-sm " + (cat.featured ? "text-yellow-600 hover:text-yellow-700" : "text-gray-400 hover:text-gray-500")}
+                  >
+                    <FiStar className={`h-5 w-5 ${cat.featured ? 'fill-current' : ''}`} />
+                  </button>
                   <button
                     title={cat.active ? "Set inactive" : "Set active"}
                     onClick={() => onToggleActive(cat.id)}

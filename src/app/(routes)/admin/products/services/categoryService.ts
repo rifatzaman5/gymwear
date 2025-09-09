@@ -11,6 +11,7 @@ export interface CategoryDTO {
   thumbnailUrl?: string;
   bannerUrl?: string;
   active: boolean;
+  featured?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -22,6 +23,7 @@ export interface CategoryInput {
   thumbnailUrl?: string;
   bannerUrl?: string;
   active: boolean;
+  featured?: boolean;
 }
 
 // Map backend category to frontend shape used in UI
@@ -42,6 +44,7 @@ function mapCategory(dto: CategoryDTO) {
     thumbnailUrl: absolutize(dto.thumbnailUrl),
     bannerUrl: absolutize(dto.bannerUrl),
     active: dto.active,
+    featured: dto.featured ?? false,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
   };
@@ -135,5 +138,10 @@ export const categoryService = {
   // Set active flag (helper around update)
   async setActive(id: string, active: boolean): Promise<ReturnType<typeof mapCategory>> {
     return this.updateCategory(id, { active });
+  },
+
+  // Set featured flag (helper around update)
+  async setFeatured(id: string, featured: boolean): Promise<ReturnType<typeof mapCategory>> {
+    return this.updateCategory(id, { featured });
   },
 };
