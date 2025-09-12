@@ -20,8 +20,8 @@ export default function WishlistItemList({
   onRemove,
   onMoveToCart,
 }: WishlistItemListProps) {
-  const slugify = (text: string) =>
-    text.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+  const slugify = (text: string | undefined) =>
+    (text || '').toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
 
   return (
     <div className="bg-white rounded-xl border-2 border-gray-200 hover:border-custom-green transition-all duration-300 hover:shadow-xl p-4 sm:p-6">
@@ -36,7 +36,7 @@ export default function WishlistItemList({
 
         {/* Product Image */}
         <div className="relative w-full sm:w-24 md:w-32 lg:w-40 aspect-square flex-shrink-0 order-2 sm:order-none">
-          <Link href="/product-detail" className="block">
+          <Link href={`/product-detail/${item.productId || item.id}`} className="block">
             <Image src={item.image} alt={item.name} fill style={{ objectFit: "cover" }} className="rounded-lg" />
           </Link>
 
@@ -70,7 +70,7 @@ export default function WishlistItemList({
               </Link>
 
               <Link
-                href="/product-detail"
+                href={`/product-detail/${item.productId || item.id}`}
                 className="font-bold text-custom-gray-900 text-base sm:text-lg leading-tight font-sora break-words hover:underline"
               >
                 {item.name}

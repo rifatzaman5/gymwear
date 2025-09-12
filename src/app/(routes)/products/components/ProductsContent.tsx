@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { publicProductService, type PublicProduct } from "../../main/services/publicProductService";
+import { addToCart, type AddToCartParams } from "../../../../helper/cartHelper";
 
 export default function ProductsContent() {
   const searchParams = useSearchParams();
@@ -68,6 +69,22 @@ export default function ProductsContent() {
     setSortBy(newSortBy);
     setSortOrder(newSortOrder);
     setCurrentPage(1);
+  };
+
+  const handleAddToCart = async (product: PublicProduct) => {
+    const cartParams: AddToCartParams = {
+      productId: product._id,
+      productName: product.name,
+      price: product.price,
+      discountedPrice: product.discountedPrice,
+      quantity: 1,
+      thumbnailUrl: product.productType === 'variant' && product.colorMedia
+        ? Object.values(product.colorMedia)[0]?.thumbnailUrl
+        : product.thumbnailUrl,
+      stock: product.stock,
+    };
+
+    await addToCart(cartParams);
   };
 
   return (
@@ -215,6 +232,20 @@ export default function ProductsContent() {
                     </p>
                   </div>
                 )}
+
+                {/* Add to Cart Button */}
+                <div className="mt-4">
+                  <button
+                    onClick={() => handleAddToCart(product)}
+                    disabled={product.stock === 0}
+                    className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6.01" />
+                    </svg>
+                    {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                  </button>
+                </div>
               </div>
             </div>
           ))}

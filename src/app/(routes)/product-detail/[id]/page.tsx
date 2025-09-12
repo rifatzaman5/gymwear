@@ -10,6 +10,7 @@ import ProductHighlight from "../components/ProductHighlight";
 import RecommendedProductsNew from "../components/RecommendedProductsNew";
 import { ColorOption } from "../components/ColorSelector";
 import Link from "next/link";
+import { addToCart, type AddToCartParams } from "../../../../helper/cartHelper";
 const ProductDetail: React.FC = () => {
   const params = useParams();
   const productId = params.id as string;
@@ -185,13 +186,8 @@ const ProductDetail: React.FC = () => {
     setQuantity(newQuantity);
   }, []);
 
-  const handleAddToCart = useCallback(async () => {
-    console.log(`Added to cart: ${product?.name}, Color: ${selectedColor}, Size: ${selectedSize}, Quantity: ${quantity}`);
-    // Add your cart logic here
-  }, [product?.name, selectedColor, selectedSize, quantity]);
-
   // Helper function to get current variant price
-  const getCurrentPrice = () => {
+  const getCurrentPrice = useCallback(() => {
     if (!product) return { price: 0, discountedPrice: null };
     
     if (product.variants && product.variants.length > 0 && selectedColor && selectedSize) {
@@ -211,7 +207,62 @@ const ProductDetail: React.FC = () => {
       price: product.price,
       discountedPrice: product.discountedPrice || null
     };
-  };
+  }, [product, selectedColor, selectedSize]);
+
+  const handleAddToCart = useCallback(async () => {
+    if (!product) {
+      console.error('No product data available');
+      return;
+    }
+
+    console.log(`Adding to cart: ${product.name}, Color: ${selectedColor}, Size: ${selectedSize}, Quantity: ${quantity}`);
+    
+    try {
+      const { price: currentPrice, discountedPrice } = getCurrentPrice();
+      
+      // Get the current variant stock if applicable
+      let currentStock = product.stock;
+      if (product.variants && product.variants.length > 0 && selectedColor && selectedSize) {
+        const currentVariant = product.variants.find(v => 
+          v.color.toLowerCase() === selectedColor.toLowerCase() && 
+          v.size.toLowerCase() === selectedSize.toLowerCase()
+        );
+        if (currentVariant) {
+          currentStock = currentVariant.stock || 0;
+        }
+      }
+
+      // Get thumbnail URL for cart display
+      let thumbnailUrl = product.thumbnailUrl;
+      if (product.colorMedia && selectedColor) {
+        const colorKey = Object.keys(product.colorMedia).find(
+          key => key.toLowerCase() === selectedColor.toLowerCase()
+        );
+        if (colorKey && product.colorMedia[colorKey]?.thumbnailUrl) {
+          thumbnailUrl = product.colorMedia[colorKey].thumbnailUrl;
+        }
+      }
+
+      const cartParams: AddToCartParams = {
+        productId: product._id,
+        productName: product.name,
+        price: currentPrice,
+        discountedPrice: discountedPrice || undefined,
+        quantity: quantity,
+        variant: (selectedColor || selectedSize) ? {
+          color: selectedColor || undefined,
+          size: selectedSize || undefined,
+          price: currentPrice !== product.price ? currentPrice : undefined
+        } : undefined,
+        thumbnailUrl: thumbnailUrl,
+        stock: currentStock,
+      };
+
+      await addToCart(cartParams);
+    } catch (error) {
+      console.error('Error adding product to cart:', error);
+    }
+  }, [product, selectedColor, selectedSize, quantity, getCurrentPrice]);
 
   // Helper function to get available sizes for selected color
   const getAvailableSizesForColor = () => {

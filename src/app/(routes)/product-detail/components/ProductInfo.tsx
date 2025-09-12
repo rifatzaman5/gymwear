@@ -1,10 +1,11 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ProductUI } from "../../admin/products/services/productService";
 import ColorSelector, { ColorOption } from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
 import QuantitySelector from "./QuantitySelector";
+import { toggleWishlist, isInWishlist } from "../../../../helper/wishlistHelper";
 
 interface ProductInfoProps {
   product: ProductUI;
@@ -37,6 +38,24 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
 }) => {
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isInWishlistState, setIsInWishlistState] = useState(false);
+  const [isWishlistLoading, setIsWishlistLoading] = useState(false);
+
+  // Check wishlist status on component mount
+  useEffect(() => {
+    setIsInWishlistState(isInWishlist(product.id));
+
+    // Listen for wishlist updates
+    const handleWishlistUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent<{productId: string, isAdded: boolean}>;
+      if (customEvent.detail.productId === product.id) {
+        setIsInWishlistState(customEvent.detail.isAdded);
+      }
+    };
+
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate as EventListener);
+    return () => window.removeEventListener('wishlistUpdated', handleWishlistUpdate as EventListener);
+  }, [product.id]);
 
   const handleAddToCart = async () => {
     setIsAddingToCart(true);
@@ -47,6 +66,36 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
     }, 1000);
+  };
+
+  const handleWishlistToggle = async () => {
+    setIsWishlistLoading(true);
+    
+    try {
+      // Get thumbnail URL for wishlist display
+      let thumbnailUrl = product.thumbnailUrl;
+      if (product.colorMedia && selectedColor) {
+        const colorKey = Object.keys(product.colorMedia).find(
+          key => key.toLowerCase() === selectedColor.toLowerCase()
+        );
+        if (colorKey && product.colorMedia[colorKey]?.thumbnailUrl) {
+          thumbnailUrl = product.colorMedia[colorKey].thumbnailUrl;
+        }
+      }
+
+      await toggleWishlist({
+        productId: product.id,
+        productName: product.name,
+        price: price,
+        discountedPrice: discountedPrice || undefined,
+        thumbnailUrl: thumbnailUrl,
+        category: product.category
+      });
+    } catch (error) {
+      console.error('Error toggling wishlist:', error);
+    } finally {
+      setIsWishlistLoading(false);
+    }
   };
 
   return (
@@ -89,8 +138,17 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
                 <i className="fas fa-star text-yellow-400 text-xs"></i>
               </div>
               <div className="action-icons flex items-center gap-1.5">
-                <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Add to Wishlist">
-                  <i className="far fa-heart text-black text-lg"></i>
+                <button 
+                  onClick={handleWishlistToggle}
+                  disabled={isWishlistLoading}
+                  className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" 
+                  title={isInWishlistState ? "Remove from Wishlist" : "Add to Wishlist"}
+                >
+                  {isWishlistLoading ? (
+                    <i className="fas fa-spinner fa-spin text-black text-lg"></i>
+                  ) : (
+                    <i className={`${isInWishlistState ? 'fas' : 'far'} fa-heart ${isInWishlistState ? 'text-red-500' : 'text-black'} text-lg`}></i>
+                  )}
                 </button>
                 <button className="action-btn p-2 rounded-full hover:bg-gray-100 transition-colors" title="Download">
                   <i className="fas fa-download text-black text-lg"></i>

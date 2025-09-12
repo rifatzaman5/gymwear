@@ -4,6 +4,7 @@ import HeroCarousel from "../main/components/HeroCarousel";
 import AllCategories from "./components/AllCategories";
 import ProductsContent from "./components/ProductsContent";
 import Collection from "../main/components/Collection";
+import CartDebug from "./components/CartDebug";
 
 export default function ProductsPage() {
   return (
@@ -26,6 +27,9 @@ export default function ProductsPage() {
       {/* Collection */}
       <Collection />
       <br />
+      
+      {/* Temporary Debug Panel - Remove after testing */}
+      <CartDebug />
     </div>
   );
 }

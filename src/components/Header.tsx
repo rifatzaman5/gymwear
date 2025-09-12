@@ -7,16 +7,43 @@ import { usePathname, useRouter } from "next/navigation";
 import { FaShoppingCart, FaHeart, FaArrowRight, FaBars, FaTimes } from "react-icons/fa";
 import "@fortawesome/fontawesome-free/css/all.css";
 import { getCurrentUser, removeToken } from "@/helper/helper";
+import { cartService } from "../app/(routes)/cart/services/cartService";
+import { wishlistService } from "../app/(routes)/wishlist/services/wishlistService";
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [mounted, setMounted] = useState(false);
+  const [cartCount, setCartCount] = useState<number>(0);
+  const [wishlistCount, setWishlistCount] = useState<number>(0);
   const pathname = usePathname();
   const router = useRouter();
 
   const toggleMobileMenu = () => setIsMobileMenuOpen((s) => !s);
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+  // Fetch cart and wishlist counts
+  const updateCounts = async () => {
+    if (!mounted || !isLoggedIn) {
+      setCartCount(0);
+      setWishlistCount(0);
+      return;
+    }
+
+    try {
+      // Get cart count
+      const cartData = await cartService.getCart();
+      const cartTotal = cartService.calculateCartTotals(cartData?.items || []);
+      setCartCount(cartTotal.itemCount);
+
+      // Get wishlist count
+      const wishlistData = await wishlistService.getWishlist();
+      setWishlistCount(wishlistData.length);
+    } catch (error) {
+      console.error('Error fetching counts:', error);
+      // Keep existing counts on error
+    }
+  };
 
   const handleLogout = () => {
     try {
@@ -36,6 +63,11 @@ const Header = () => {
     setIsLoggedIn(!!getCurrentUser());
   }, []);
 
+  // Update counts when auth state changes
+  useEffect(() => {
+    updateCounts();
+  }, [mounted, isLoggedIn]);
+
   // Keep auth state in sync across tabs and navigations
   useEffect(() => {
     if (!mounted) return;
@@ -46,6 +78,33 @@ const Header = () => {
     return () => {
       window.removeEventListener("focus", update);
       window.removeEventListener("storage", update);
+    };
+  }, [mounted]);
+
+  // Listen for cart and wishlist updates
+  useEffect(() => {
+    if (!mounted) return;
+
+    const handleCartUpdate = () => {
+      console.log('🔄 Header: Cart update event received');
+      updateCounts();
+    };
+
+    const handleWishlistUpdate = () => {
+      console.log('❤️ Header: Wishlist update event received');
+      updateCounts();
+    };
+
+    window.addEventListener('cartUpdated', handleCartUpdate);
+    window.addEventListener('cartCleared', handleCartUpdate);
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate);
+    window.addEventListener('wishlistCleared', handleWishlistUpdate);
+
+    return () => {
+      window.removeEventListener('cartUpdated', handleCartUpdate);
+      window.removeEventListener('cartCleared', handleCartUpdate);
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate);
+      window.removeEventListener('wishlistCleared', handleWishlistUpdate);
     };
   }, [mounted]);
 
@@ -117,9 +176,11 @@ const Header = () => {
             onClick={closeMobileMenu}
           >
             <FaHeart size={20} aria-hidden="true" />
-            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
-              0
-            </span>
+            {wishlistCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
+                {wishlistCount}
+              </span>
+            )}
           </Link>
 
           <Link
@@ -130,9 +191,11 @@ const Header = () => {
             onClick={closeMobileMenu}
           >
             <FaShoppingCart size={20} aria-hidden="true" />
-            <span className="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
-              2
-            </span>
+            {cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-green-500 text-black text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
+                {cartCount}
+              </span>
+            )}
           </Link>
 
           {!mounted ? (
