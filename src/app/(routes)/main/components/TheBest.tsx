@@ -3,11 +3,11 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
-import { productService, type ProductUI } from "../../admin/products/services/productService";
+import { publicProductService, type PublicProduct } from "../services/publicProductService";
 
 const TheBest: React.FC = () => {
   const [wishlistStates, setWishlistStates] = useState<{ [key: string]: boolean }>({});
-  const [products, setProducts] = useState<ProductUI[]>([]);
+  const [products, setProducts] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
@@ -19,21 +19,8 @@ const TheBest: React.FC = () => {
         setLoading(true);
         setError(null);
         
-        const allProducts = await productService.listProducts();
-        
-        // Filter published products and sort by createdAt/updatedAt (latest first)
-        const publishedProducts = allProducts
-          .filter(product => product.status === 'published')
-          .sort((a, b) => {
-            // Sort by updatedAt if available, otherwise by creation order (assuming newer IDs are later)
-            if (a.id && b.id) {
-              return b.id.localeCompare(a.id);
-            }
-            return 0;
-          })
-          .slice(0, 10); // Get latest 10 products
-        
-        setProducts(publishedProducts);
+        const response = await publicProductService.getLatestProducts(10);
+        setProducts(response.data || []);
       } catch (err) {
         console.error('Failed to fetch latest products:', err);
         setError('Failed to load products');
@@ -144,7 +131,7 @@ const TheBest: React.FC = () => {
             >
               {products.map((product, index) => (
                 <div
-                  key={product.id}
+                  key={product._id}
                   className="section4-product-card flex-shrink-0 w-72 sm:w-80 lg:w-[290px] rounded-xl overflow-hidden group relative"
                   style={{ scrollSnapAlign: "start" }}
                 >
@@ -152,13 +139,17 @@ const TheBest: React.FC = () => {
                     {/* Image Container */}
                     <div className="relative overflow-hidden h-80 sm:h-96 bg-gray-100">
                       <Link
-                        href={`/product-detail/${product.id}`}
+                        href={`/product-detail/${product._id}`}
                         aria-label={`${product.name} - view details`}
                         className="block h-full"
                       >
                         <div className="relative w-full h-full">
                           <Image
-                            src={product.thumbnailUrl || "/images/gym-5.svg"}
+                            src={`${process.env.NEXT_PUBLIC_BACKEND_URL || ''}${(
+                              product.productType === 'variant' && product.colorMedia
+                                ? Object.values(product.colorMedia)[0]?.thumbnailUrl
+                                : product.thumbnailUrl
+                            ) || '/public/images/placeholder.png'}`}
                             alt={product.name}
                             fill
                             className="object-cover"
@@ -170,14 +161,14 @@ const TheBest: React.FC = () => {
 
                       {/* Wishlist Button */}
                       <button
-                        onClick={(e) => handleWishlistClick(product.id, e)}
+                        onClick={(e) => handleWishlistClick(product._id, e)}
                         className="section4-wishlist-btn absolute top-4 right-4 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-gray-400"
                         aria-label="Add to wishlist"
                       >
                         <i
-                          className={`${wishlistStates[product.id] ? "fas" : "far"} fa-heart text-lg`}
+                          className={`${wishlistStates[product._id] ? "fas" : "far"} fa-heart text-lg`}
                           style={{
-                            color: wishlistStates[product.id] ? "#ef4444" : "#6b7280",
+                            color: wishlistStates[product._id] ? "#ef4444" : "#6b7280",
                           }}
                         ></i>
                       </button>
@@ -187,7 +178,7 @@ const TheBest: React.FC = () => {
                     <div className="relative">
                       <div className="section4-brand-container px-4 py-3 flex items-center justify-between">
                         <Link
-                          href={`/product-detail/${product.id}`}
+                          href={`/product-detail/${product._id}`}
                           className="flex-1 mr-3"
                           aria-label={`${product.name} - view details`}
                         >
@@ -206,7 +197,7 @@ const TheBest: React.FC = () => {
                           </div>
                         </Link>
                         <button
-                          onClick={(e) => handleAddToCart(product.id, product.name, e)}
+                          onClick={(e) => handleAddToCart(product._id, product.name, e)}
                           className="section4-add-btn w-8 h-8 bg-black hover:bg-gray-800 rounded-full flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-black group-hover:scale-110"
                           aria-label="Add to cart"
                         >
