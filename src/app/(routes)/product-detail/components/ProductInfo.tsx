@@ -20,6 +20,9 @@ interface ProductInfoProps {
   onSizeChange: (size: string) => void;
   onQuantityChange: (quantity: number) => void;
   onAddToCart: () => void;
+  isValidSelection: boolean;
+  hasVariants: boolean;
+  hasColorMedia: boolean;
 }
 
 const ProductInfo: React.FC<ProductInfoProps> = ({
@@ -34,7 +37,10 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
   onColorChange,
   onSizeChange,
   onQuantityChange,
-  onAddToCart
+  onAddToCart,
+  isValidSelection,
+  hasVariants,
+  hasColorMedia
 }) => {
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -58,14 +64,36 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
   }, [product.id]);
 
   const handleAddToCart = async () => {
+    if (!isValidSelection) {
+      return;
+    }
+
     setIsAddingToCart(true);
     await onAddToCart();
-    
+
     setTimeout(() => {
       setIsAddingToCart(false);
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 3000);
     }, 1000);
+  };
+
+  // Get validation message for button
+  const getValidationMessage = () => {
+    if (hasVariants) {
+      if (!selectedColor && !selectedSize) {
+        return 'Select color and size';
+      }
+      if (!selectedColor) {
+        return 'Select color';
+      }
+      if (!selectedSize) {
+        return 'Select size';
+      }
+    } else if (hasColorMedia && !selectedColor) {
+      return 'Select color';
+    }
+    return 'ADD TO CART';
   };
 
   const handleWishlistToggle = async () => {
@@ -183,8 +211,12 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
         <div className="add-to-cart-section">
           <button
             onClick={handleAddToCart}
-            disabled={isAddingToCart}
-            className="add-to-cart-btn text-black font-semibold text-sm py-3 px-6 rounded-lg w-full shadow-lg hover:bg-green-500 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+            disabled={isAddingToCart || !isValidSelection}
+            className={`add-to-cart-btn font-semibold text-sm py-3 px-6 rounded-lg w-full shadow-lg transition-all duration-200 transform ${
+              isValidSelection && !isAddingToCart
+                ? 'text-black bg-green-400 hover:bg-green-500 hover:scale-[1.02] active:scale-[0.98] cursor-pointer'
+                : 'text-gray-500 bg-gray-200 cursor-not-allowed'
+            }`}
           >
             {isAddingToCart ? (
               <span className="btn-loading">
@@ -192,9 +224,33 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
                 ADDING...
               </span>
             ) : (
-              <span className="btn-text">ADD TO CART</span>
+              <span className="btn-text">{getValidationMessage()}</span>
             )}
           </button>
+
+          {/* Validation message below button */}
+          {!isValidSelection && !isAddingToCart && (
+            <div className="validation-message mt-2 text-center">
+              <p className="text-red-500 text-sm">
+                {hasVariants && (!selectedColor || !selectedSize) && (
+                  <>
+                    <i className="fas fa-exclamation-circle mr-1"></i>
+                    {!selectedColor && !selectedSize
+                      ? 'Please select both color and size'
+                      : !selectedColor
+                      ? 'Please select a color'
+                      : 'Please select a size'}
+                  </>
+                )}
+                {!hasVariants && hasColorMedia && !selectedColor && (
+                  <>
+                    <i className="fas fa-exclamation-circle mr-1"></i>
+                    Please select a color
+                  </>
+                )}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Success message */}

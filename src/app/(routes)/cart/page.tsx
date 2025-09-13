@@ -146,7 +146,7 @@ const CartPage = () => {
                       item={item} 
                       onUpdateQuantity={updateQuantity}
                       onRemove={removeItem}
-                      getImageUrl={(imagePath) => cartService.getImageUrl(imagePath)}
+                      getImageUrl={(imagePath, variantThumbnailUrl, colorMedia, color) => cartService.getImageUrl(imagePath, variantThumbnailUrl, colorMedia, color)}
                     />
                   ))}
 

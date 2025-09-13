@@ -7,7 +7,7 @@ interface CartItemProps {
   item: CartItemResponse;
   onUpdateQuantity: (itemId: string, newQuantity: number) => void;
   onRemove: (itemId: string) => void;
-  getImageUrl: (imagePath?: string) => string;
+  getImageUrl: (imagePath?: string, variantThumbnailUrl?: string, colorMedia?: {[colorName: string]: {thumbnailUrl: string}}, color?: string) => string;
 }
 
 export const CartItem = ({ item, onUpdateQuantity, onRemove, getImageUrl }: CartItemProps) => {
@@ -29,7 +29,9 @@ export const CartItem = ({ item, onUpdateQuantity, onRemove, getImageUrl }: Cart
     setIsRemoving(false);
   };
 
-  const itemPrice = item.variant?.price || item.productId.discountedPrice || item.productId.price;
+  // Get variant details from the specific variant (only one variant is sent per item)
+  const specificVariant = item.productId.variants?.[0];
+  const itemPrice = specificVariant?.discountedPrice || specificVariant?.price || item.productId.discountedPrice || item.productId.price;
   const totalPrice = itemPrice * item.quantity;
 
   return (
@@ -38,8 +40,13 @@ export const CartItem = ({ item, onUpdateQuantity, onRemove, getImageUrl }: Cart
         <div className="flex gap-3 sm:gap-4 flex-1">
           <div className="flex-shrink-0">
             <Link href={`/product-detail/${item.productId._id}`} className="block">
-              <Image 
-                src={getImageUrl(item.productId.thumbnailUrl)} 
+              <Image
+                src={getImageUrl(
+                  item.productId.thumbnailUrl,
+                  item.variantThumbnailUrl,
+                  item.productId.colorMedia,
+                  specificVariant?.color
+                )}
                 alt={item.productId.name}
                 width={96}
                 height={96}
@@ -55,19 +62,19 @@ export const CartItem = ({ item, onUpdateQuantity, onRemove, getImageUrl }: Cart
               </Link>
               <p className="gym-cart-product-size text-black">
                 {item.productId.category}
-                {item.variant && (
+                {specificVariant && (
                   <>
-                    {item.variant.size && ` • SIZE: ${item.variant.size}`}
-                    {item.variant.color && ` • COLOR: ${item.variant.color}`}
+                    {specificVariant.size && ` • SIZE: ${specificVariant.size}`}
+                    {specificVariant.color && ` • COLOR: ${specificVariant.color}`}
                   </>
                 )}
               </p>
             </div>
             <div className="gym-cart-product-price">
-              {item.productId.discountedPrice && item.productId.discountedPrice !== item.productId.price ? (
+              {specificVariant?.discountedPrice ? (
                 <>
-                  <span className="text-green-600 font-semibold">${item.productId.discountedPrice}</span>
-                  <span className="text-gray-400 line-through ml-2">${item.productId.price}</span>
+                  <span className="text-green-600 font-semibold">${specificVariant.discountedPrice}</span>
+                  <span className="text-gray-400 line-through ml-2">${specificVariant.price}</span>
                 </>
               ) : (
                 <span className="font-semibold">${itemPrice}</span>
@@ -96,7 +103,7 @@ export const CartItem = ({ item, onUpdateQuantity, onRemove, getImageUrl }: Cart
             <button
               className="gym-cart-quantity-btn increase-btn"
               onClick={() => handleQuantityChange(1)}
-              disabled={isUpdating || item.quantity >= item.productId.stock}
+              disabled={isUpdating || item.quantity >= (specificVariant?.stock || item.productId.stock)}
               aria-label="Increase quantity"
               type="button"
             >

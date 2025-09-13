@@ -8,9 +8,12 @@ export interface CartItem {
   discountedPrice?: number;
   quantity: number;
   variant?: {
+    variantId?: string;  // Unique variant identifier
     color?: string;
     size?: string;
     price?: number;
+    variantSku?: string;
+    originalVariantStock?: number;
   };
   thumbnailUrl?: string;
   stock?: number;
@@ -23,9 +26,12 @@ export interface AddToCartParams {
   discountedPrice?: number;
   quantity?: number;
   variant?: {
+    variantId?: string;  // Unique variant identifier
     color?: string;
     size?: string;
     price?: number;
+    variantSku?: string;
+    originalVariantStock?: number;
   };
   thumbnailUrl?: string;
   stock?: number;
@@ -118,7 +124,7 @@ class CartHelper {
         try {
           const jsonData = JSON.parse(responseData);
           console.log('- Response data (parsed JSON):', jsonData);
-        } catch (parseError) {
+        } catch {
           console.log('- Response data is not valid JSON');
         }
       } catch (textError) {
@@ -135,11 +141,15 @@ class CartHelper {
       return true;
     } catch (error) {
       console.error('❌ Error adding to cart in database:', error);
-      console.error('❌ Error details:', {
-        message: error.message,
-        stack: error.stack,
-        name: error.name
-      });
+      if (error instanceof Error) {
+        console.error('❌ Error details:', {
+          message: error.message,
+          stack: error.stack,
+          name: error.name
+        });
+      } else {
+        console.error('❌ Unknown error occurred:', error);
+      }
       return false;
     }
   }

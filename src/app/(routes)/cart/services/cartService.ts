@@ -10,13 +10,33 @@ export interface CartItemResponse {
     discountedPrice?: number;
     thumbnailUrl?: string;
     stock: number;
+    status: string;
+    featured: boolean;
+    bannerUrls: string[];
+    productType: string;
+    variants: Array<{
+      variantId: string;
+      color: string;
+      size: string;
+      price: number;
+      stock: number;
+      sku: string;
+      discountedPrice?: number;
+      _id: string;
+    }>;
+    colorMedia: {
+      [colorName: string]: {
+        thumbnailUrl: string;
+        bannerUrls: string[];
+      };
+    };
   };
   quantity: number;
   variant?: {
-    color?: string;
-    size?: string;
-    price?: number;
+    variantId?: string;
+    variantSku?: string;
   };
+  variantThumbnailUrl?: string;
   addedAt: string;
 }
 
@@ -174,21 +194,47 @@ class CartService {
     }
   }
 
-  // Helper to get image URL
-  getImageUrl(imagePath?: string): string {
-    if (!imagePath) return '/images/gym-2.svg';
-    
-    if (imagePath.startsWith('http')) {
-      return imagePath;
+  // Helper to get image URL - prioritizes variant thumbnail over product thumbnail
+  getImageUrl(imagePath?: string, variantThumbnailUrl?: string, colorMedia?: {[colorName: string]: {thumbnailUrl: string}}, color?: string): string {
+    // Priority: 1. variantThumbnailUrl 2. color-specific thumbnail 3. product thumbnail
+    let imageToUse = variantThumbnailUrl;
+
+    // If no variantThumbnailUrl, try to get color-specific image
+    if (!imageToUse && colorMedia && color) {
+      const colorSpecificMedia = colorMedia[color];
+      if (colorSpecificMedia && colorSpecificMedia.thumbnailUrl) {
+        imageToUse = colorSpecificMedia.thumbnailUrl;
+      }
     }
-    
-    return `${this.baseUrl}${imagePath}`;
+
+    // Fallback to product thumbnail
+    if (!imageToUse) {
+      imageToUse = imagePath;
+    }
+
+    console.log('🖼️ Image URL selection:', {
+      variantThumbnailUrl,
+      productThumbnailUrl: imagePath,
+      colorMedia: colorMedia ? Object.keys(colorMedia) : 'none',
+      color,
+      selectedImage: imageToUse
+    });
+
+    if (!imageToUse) return '/images/gym-2.svg';
+
+    if (imageToUse.startsWith('http')) {
+      return imageToUse;
+    }
+
+    return `${this.baseUrl}${imageToUse}`;
   }
 
   // Calculate cart totals
   calculateCartTotals(items: CartItemResponse[]) {
     const subtotal = items.reduce((total, item) => {
-      const itemPrice = item.variant?.price || item.productId.discountedPrice || item.productId.price;
+      // Get variant details from the specific variant (only one variant is sent per item)
+      const specificVariant = item.productId.variants?.[0];
+      const itemPrice = specificVariant?.discountedPrice || specificVariant?.price || item.productId.discountedPrice || item.productId.price;
       return total + (itemPrice * item.quantity);
     }, 0);
 
