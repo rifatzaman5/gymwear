@@ -130,7 +130,7 @@ export default function RecommendedProductsNew({
                           fill
                           sizes="(max-width: 768px) 50vw, 25vw"
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
-                          onError={(e) => {
+                          onError={() => {
                             console.error('Image failed to load:', imageUrl);
                           }}
                         />
