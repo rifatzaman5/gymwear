@@ -121,7 +121,9 @@ const Collection: React.FC = () => {
                 >
                   <div className="h-full flex flex-col">
                     <div className="flex-1 relative">
-                      <Link href={product.slug ? `/products/${product.slug}` : "/product-detail"} className="block h-full w-full">
+                      <Link 
+                       href={`/product-detail/${product.id}`}
+                      className="block h-full w-full">
                         <Image
                           src={product.image}
                           alt={product.name}
@@ -135,13 +137,13 @@ const Collection: React.FC = () => {
                     <div className="section5-card-context p-3 bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <Link 
-                          href={product.slug ? `/products/${product.slug}` : "/product-detail"}
+                          href={`/product-detail/${product.id}`}
                           className="section5-class-name text-lg font-bold hover:text-gray-700 transition-colors flex-1 mr-2"
                         >
                           {product.name}
                         </Link>
                         <Link 
-                          href={product.slug ? `/products/${product.slug}` : "/product-detail"}
+                          href={`/product-detail/${product.id}`}
                           className="section5-plus-btn text-xl hover:text-gray-700 transition-colors" 
                           aria-label={`View ${product.name}`}
                         >

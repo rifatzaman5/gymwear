@@ -157,7 +157,7 @@ const PopularCategories: React.FC = () => {
                 style={{ scrollSnapType: "x mandatory" }}
               >
                 {categories.map((category) => {
-                  const href = `/main?category=${category.slug}`;
+                  const href = `/products?category=${category.slug}`;
                   return (
                     <Link
                       key={category._id}

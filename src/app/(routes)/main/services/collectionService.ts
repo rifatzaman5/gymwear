@@ -74,9 +74,7 @@ export const collectionService = {
       }));
     } catch (error) {
       console.error('Error fetching random products:', error);
-      
-      // Return fallback products if API fails
-      return this.getFallbackProducts();
+      return [];
     }
   },
 
@@ -114,28 +112,6 @@ export const collectionService = {
     return `${API_BASE_URL}${imageUrl}`;
   },
 
-  /**
-   * Fallback products when API is not available
-   */
-  getFallbackProducts(): CollectionProduct[] {
-    const fallbackProducts = [
-      { id: '1', name: 'Power Tank Top', price: '$45', image: '/images/gym-2.svg' },
-      { id: '2', name: 'Battle Shorts', price: '$55', image: '/images/gym-3.svg' },
-      { id: '3', name: 'Boxing Gloves', price: '$85', image: '/images/gym-4.svg' },
-      { id: '4', name: 'Cardio Leggings', price: '$65', image: '/images/gym-5.svg' },
-      { id: '5', name: 'Strength T-Shirt', price: '$40', image: '/images/gym-6.svg' },
-      { id: '6', name: 'HIIT Hoodie', price: '$75', image: '/images/gym-7.svg' },
-      { id: '7', name: 'Yoga Mat', price: '$30', image: '/images/gym-2.svg' },
-      { id: '8', name: 'Training Shoes', price: '$120', image: '/images/gym-3.svg' },
-      { id: '9', name: 'Gym Bag', price: '$50', image: '/images/gym-4.svg' },
-      { id: '10', name: 'Resistance Bands', price: '$25', image: '/images/gym-5.svg' },
-    ];
-
-    // Shuffle and return 10
-    return fallbackProducts
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 10);
-  }
 };
 
 export default collectionService;
