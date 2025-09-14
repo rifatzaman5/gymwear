@@ -8,21 +8,46 @@ import CheckoutForm from "./components/CheckoutForm";
 import OrderSummary from "./components/OrderSummary";
 import { isAuthenticated } from "../../../helper/helper";
 import { toast } from "../../../helper/toastHelper";
+import { cartService, type CartItemResponse } from "../cart/services/cartService";
 
 const CheckoutPage = () => {
   const router = useRouter();
   const [discountCode, setDiscountCode] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [cartItems, setCartItems] = useState<CartItemResponse[]>([]);
+  const [loadingCart, setLoadingCart] = useState(true);
 
   useEffect(() => {
-    // Check if user is authenticated
-    if (!isAuthenticated()) {
-      toast.error('Please login to continue with checkout');
-      router.push('/login?redirect=/checkout');
-      return;
-    }
-    setLoading(false);
+    const initCheckout = async () => {
+      // Check if user is authenticated
+      if (!isAuthenticated()) {
+        toast.error('Please login to continue with checkout');
+        router.push('/login?redirect=/checkout');
+        return;
+      }
+
+      // Fetch cart items
+      try {
+        setLoadingCart(true);
+        const cartData = await cartService.getCart();
+
+        if (cartData && cartData.items) {
+          setCartItems(cartData.items);
+        } else {
+          setCartItems([]);
+        }
+      } catch (error) {
+        console.error('Error fetching cart items:', error);
+        toast.error('Failed to load cart items');
+        setCartItems([]);
+      } finally {
+        setLoadingCart(false);
+        setLoading(false);
+      }
+    };
+
+    initCheckout();
   }, [router]);
 
   const handleDiscountApply = (code: string, discount: number) => {
@@ -56,7 +81,7 @@ const handleOrderCreate = (orderData: OrderData) => {
     // Additional order creation logic can be added here
   };
 
-  if (loading) {
+  if (loading || loadingCart) {
     return (
       <main className="pt-24">
         <section className="px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20 bg-white">
@@ -90,10 +115,12 @@ const handleOrderCreate = (orderData: OrderData) => {
               onOrderCreate={handleOrderCreate}
               discountCode={discountCode}
               discountAmount={discountAmount}
+              cartItems={cartItems}
             />
             <OrderSummary
               discountCode={discountCode}
               onDiscountApply={handleDiscountApply}
+              cartItems={cartItems}
             />
           </div>
         </div>

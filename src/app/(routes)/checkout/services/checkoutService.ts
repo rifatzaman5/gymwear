@@ -1,14 +1,19 @@
 import { getAuthToken } from "../../../../helper/helper";
+import { loadStripe } from '@stripe/stripe-js';
 
 export interface ShippingAddress {
   email: string;
   country: string;
   firstName: string;
   lastName: string;
+  fullName?: string;
   address: string;
   city: string;
+  state?: string;
   postalCode?: string;
+  zipCode?: string;
   phoneNumber: string;
+  phone?: string;
 }
 
 export interface PaymentMethod {
@@ -67,9 +72,21 @@ export interface ApiResponse<T> {
 
 class CheckoutService {
   private baseUrl: string;
+  private stripePromise: ReturnType<typeof loadStripe> | null = null;
 
   constructor() {
     this.baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+  }
+
+  private async getStripe() {
+    if (!this.stripePromise) {
+      const response = await fetch(`${this.baseUrl}/api/payment/stripe-public-key`);
+      const data = await response.json();
+      if (data.success && data.publicKey) {
+        this.stripePromise = loadStripe(data.publicKey);
+      }
+    }
+    return this.stripePromise;
   }
 
   private getAuthHeaders(): Record<string, string> {
@@ -78,6 +95,104 @@ class CheckoutService {
       'Content-Type': 'application/json',
       ...(token && { 'Authorization': `Bearer ${token}` }),
     };
+  }
+
+  // Create Stripe checkout session
+  async createStripeCheckout(cartItems: any[], shippingAddress: ShippingAddress, billingAddress?: ShippingAddress) {
+    try {
+      console.log('💳 Creating Stripe checkout session...');
+
+      // Format address for Stripe
+      const formattedShipping = {
+        fullName: shippingAddress.fullName || `${shippingAddress.firstName} ${shippingAddress.lastName}`,
+        email: shippingAddress.email,
+        phone: shippingAddress.phone || shippingAddress.phoneNumber,
+        address: shippingAddress.address,
+        city: shippingAddress.city,
+        state: shippingAddress.state || '',
+        zipCode: shippingAddress.zipCode || shippingAddress.postalCode || '',
+        country: shippingAddress.country || 'United States'
+      };
+
+      const formattedBilling = billingAddress ? {
+        fullName: billingAddress.fullName || `${billingAddress.firstName} ${billingAddress.lastName}`,
+        email: billingAddress.email,
+        phone: billingAddress.phone || billingAddress.phoneNumber,
+        address: billingAddress.address,
+        city: billingAddress.city,
+        state: billingAddress.state || '',
+        zipCode: billingAddress.zipCode || billingAddress.postalCode || '',
+        country: billingAddress.country || 'United States'
+      } : formattedShipping;
+
+      const response = await fetch(`${this.baseUrl}/api/payment/create-checkout-session`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({
+          cartItems,
+          shippingAddress: formattedShipping,
+          billingAddress: formattedBilling
+        }),
+      });
+
+      const result = await response.json();
+      console.log('- Checkout session result:', result);
+
+      if (result.success) {
+        const stripe = await this.getStripe();
+        if (!stripe) {
+          throw new Error('Stripe not initialized');
+        }
+
+        // Redirect to Stripe checkout
+        const { error } = await stripe.redirectToCheckout({
+          sessionId: result.sessionId
+        });
+
+        if (error) {
+          throw new Error(error.message);
+        }
+
+        return result;
+      }
+
+      throw new Error(result.message || 'Failed to create checkout session');
+    } catch (error) {
+      console.error('❌ Error creating Stripe checkout:', error);
+      throw error;
+    }
+  }
+
+  // Verify payment after redirect from Stripe
+  async verifyPayment(sessionId: string) {
+    try {
+      console.log('✅ Verifying payment for session:', sessionId);
+
+      const response = await fetch(`${this.baseUrl}/api/payment/verify/${sessionId}`, {
+        method: 'GET',
+        headers: this.getAuthHeaders(),
+      });
+
+      const result = await response.json();
+      console.log('- Verification result:', result);
+
+      return result;
+    } catch (error) {
+      console.error('❌ Error verifying payment:', error);
+      throw error;
+    }
+  }
+
+  // Get Stripe public key
+  async getStripePublicKey() {
+    try {
+      const response = await fetch(`${this.baseUrl}/api/payment/stripe-public-key`);
+      const data = await response.json();
+      return data.publicKey;
+    } catch (error) {
+      console.error('❌ Error getting Stripe public key:', error);
+      return null;
+    }
   }
 
   // Create order

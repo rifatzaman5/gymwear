@@ -7,42 +7,21 @@ import { toast } from '../../../../helper/toastHelper';
 interface OrderSummaryProps {
   discountCode?: string;
   onDiscountApply?: (code: string, discount: number) => void;
+  cartItems: CartItemResponse[];
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
   discountCode,
-  onDiscountApply
+  onDiscountApply,
+  cartItems
 }) => {
-  const [cartItems, setCartItems] = useState<CartItemResponse[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [discount, setDiscount] = useState(0);
   const [discountInput, setDiscountInput] = useState('');
   const [applyingDiscount, setApplyingDiscount] = useState(false);
 
-  useEffect(() => {
-    fetchCartData();
-  }, []);
-
-  const fetchCartData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const cartData = await cartService.getCart();
-
-      if (cartData && cartData.items) {
-        setCartItems(cartData.items);
-      } else {
-        setCartItems([]);
-      }
-    } catch (err) {
-      console.error('Failed to fetch cart:', err);
-      setError('Failed to load cart items');
-      setCartItems([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Cart items are now passed as props from parent component
 
   const handleApplyDiscount = async () => {
     if (!discountInput.trim()) {

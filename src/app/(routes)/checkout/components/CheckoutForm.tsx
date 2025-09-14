@@ -1,21 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 import { checkoutService, type ShippingAddress, type PaymentMethod, type OrderRequest } from "../services/checkoutService";
 import { toast } from "../../../../helper/toastHelper";
+import { cartService, type CartItemResponse } from "../../cart/services/cartService";
+import { getCurrentUser } from "../../../../helper/helper";
 
 interface CheckoutFormProps {
   onOrderCreate?: (orderData: any) => void;
   discountCode?: string;
   discountAmount?: number;
+  cartItems: CartItemResponse[];
 }
 
-const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode, discountAmount }) => {
+const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode, discountAmount, cartItems }) => {
   const router = useRouter();
-  const [paymentMethod, setPaymentMethod] = useState("card");
+  const [paymentMethod, setPaymentMethod] = useState("stripe");
   const [dutiesTaxes, setDutiesTaxes] = useState("pay_now");
   const [useShippingAddress, setUseShippingAddress] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,6 +32,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
     lastName: '',
     address: '',
     city: '',
+    state: '',
     postalCode: '',
     phoneNumber: ''
   });
@@ -60,6 +64,21 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
     }
   };
 
+  // Auto-fill user data if logged in
+  useEffect(() => {
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+      setShippingData(prev => ({
+        ...prev,
+        email: currentUser.email || prev.email,
+        firstName: currentUser.firstName || prev.firstName,
+        lastName: currentUser.lastName || prev.lastName
+      }));
+    }
+  }, []);
+
+  // Cart items are now passed as props from parent component
+
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +89,13 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
     setErrors({});
 
     try {
+      // Check if cart is empty
+      if (!cartItems || cartItems.length === 0) {
+        toast.error('Your cart is empty. Please add items to your cart before checking out.');
+        setIsSubmitting(false);
+        return;
+      }
+
       // Validate shipping address
       const shippingValidation = checkoutService.validateShippingAddress(shippingData);
       if (!shippingValidation.valid) {
@@ -86,48 +112,110 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
         });
         setErrors(newErrors);
         toast.error('Please fix the form errors');
+        setIsSubmitting(false);
         return;
       }
 
-      // Validate payment if card method
-      if (paymentMethod === 'card') {
-        const paymentValidation = checkoutService.validatePaymentDetails({
-          ...paymentData,
-          type: 'card'
-        });
-        if (!paymentValidation.valid) {
-          const newErrors: Record<string, string> = {};
-          paymentValidation.errors.forEach(error => {
-            if (error.includes('Card number')) newErrors.cardNumber = error;
-            if (error.includes('Expiration')) newErrors.expirationDate = error;
-            if (error.includes('Security')) newErrors.securityCode = error;
-            if (error.includes('Card holder')) newErrors.cardHolderName = error;
+      // If payment method is Stripe, create checkout session
+      if (paymentMethod === 'stripe') {
+        try {
+          // Add state field to shipping data
+          const shippingWithState = {
+            ...shippingData,
+            state: shippingData.state || 'N/A'
+          };
+
+          // Transform cart items to format expected by Stripe
+          console.log('🔍 FRONTEND DEBUG: Original cart items:', JSON.stringify(cartItems, null, 2));
+
+          const stripeCartItems = cartItems.map(item => {
+            console.log('🔍 FRONTEND DEBUG: Processing cart item:', JSON.stringify(item, null, 2));
+
+            // Find the variant details from product variants
+            let variantId = item.variant?.variantId || '';
+            let sku = item.variant?.variantSku || '';
+            let size = 'N/A';
+            let color = 'N/A';
+            let price = item.productId.discountedPrice || item.productId.price;
+
+            console.log('🔍 FRONTEND DEBUG: Initial values - variantId:', variantId, 'sku:', sku);
+
+            // Find specific variant in product variants array
+            if (item.productId.variants && variantId) {
+              console.log('🔍 FRONTEND DEBUG: Searching in product variants:', item.productId.variants.length, 'variants');
+              const variant = item.productId.variants.find(v => v.variantId === variantId);
+              if (variant) {
+                console.log('🔍 FRONTEND DEBUG: Found variant:', JSON.stringify(variant, null, 2));
+                size = variant.size;
+                color = variant.color;
+                price = variant.discountedPrice || variant.price;
+                sku = variant.sku;
+              } else {
+                console.log('❌ FRONTEND DEBUG: Variant not found for variantId:', variantId);
+              }
+            } else {
+              console.log('❌ FRONTEND DEBUG: No variants or variantId');
+            }
+
+            const transformedItem = {
+              productId: item.productId._id,
+              variantId: variantId,
+              sku: sku,
+              product: {
+                _id: item.productId._id,
+                name: item.productId.name,
+                images: item.productId.bannerUrls || []
+              },
+              quantity: item.quantity,
+              price: price,
+              size: size,
+              color: color
+            };
+
+            console.log('🔍 FRONTEND DEBUG: Transformed item:', JSON.stringify(transformedItem, null, 2));
+            return transformedItem;
           });
-          setErrors(prev => ({ ...prev, ...newErrors }));
-          toast.error('Please fix the payment details');
-          return;
+
+          console.log('🔍 FRONTEND DEBUG: Final stripe cart items:', JSON.stringify(stripeCartItems, null, 2));
+
+          // Create Stripe checkout session
+          await checkoutService.createStripeCheckout(
+            stripeCartItems,
+            shippingWithState,
+            useShippingAddress ? shippingWithState : undefined
+          );
+
+          // The user will be redirected to Stripe checkout
+          // No need to handle success here as Stripe will redirect back
+        } catch (error: any) {
+          console.error('Stripe checkout error:', error);
+          toast.error(error.message || 'Failed to initialize payment. Please try again.');
+          setIsSubmitting(false);
         }
+        return;
       }
 
-      // Prepare order data
-      const orderData: OrderRequest = {
-        shippingAddress: shippingData,
-        paymentMethod: {
-          ...paymentData,
-          type: paymentMethod === 'card' ? 'card' : paymentMethod === 'more_options' ? 'other' : 'cod'
-        },
-        dutiesTaxes: dutiesTaxes as 'pay_now' | 'pay_on_delivery',
-        discountCode
-      };
+      // For non-Stripe payment methods (if any)
+      if (paymentMethod === 'cod') {
+        // Handle cash on delivery or other payment methods
+        const orderData: OrderRequest = {
+          shippingAddress: shippingData,
+          paymentMethod: {
+            type: 'cod'
+          },
+          dutiesTaxes: dutiesTaxes as 'pay_now' | 'pay_on_delivery',
+          discountCode
+        };
 
-      // Create order
-      const order = await checkoutService.createOrder(orderData);
-      if (order) {
-        toast.success('Order placed successfully!');
-        onOrderCreate?.(order);
+        // Create order
+        const order = await checkoutService.createOrder(orderData);
+        if (order) {
+          toast.success('Order placed successfully!');
+          onOrderCreate?.(order);
 
-        // Redirect to order success page
-        router.push(`/order-success?orderId=${order._id}&orderNumber=${order.orderNumber}`);
+          // Redirect to order success page
+          router.push(`/order-success?orderId=${order._id}&orderNumber=${order.orderNumber}`);
+        }
       }
     } catch (error) {
       console.error('Order creation error:', error);
@@ -141,12 +229,21 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
     <div className="space-y-12">
       <div className="text-center lg:text-left">
         <h1 className="checkout-section-title text-2xl font-bold">Checkout Form</h1>
+        <p className="text-gray-600 mt-2">Cart items: {cartItems.length}</p>
       </div>
 
       <form className="space-y-6" onSubmit={handleSubmit}>
         {/* Email Section */}
         <div className="space-y-2">
-          <label className="checkout-label block font-medium">Email</label>
+          <label className="checkout-label block font-medium">
+            Email
+            {getCurrentUser() && (
+              <span className="text-sm text-green-600 font-normal ml-2">
+                <i className="fas fa-check-circle mr-1"></i>
+                Auto-filled from your account
+              </span>
+            )}
+          </label>
           <input
             type="email"
             placeholder="Enter your email"
@@ -190,7 +287,15 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
           {/* Name Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="checkout-label block font-medium">First Name</label>
+              <label className="checkout-label block font-medium">
+                First Name
+                {getCurrentUser()?.firstName && (
+                  <span className="text-sm text-green-600 font-normal ml-2">
+                    <i className="fas fa-check-circle mr-1"></i>
+                    Auto-filled
+                  </span>
+                )}
+              </label>
               <input
                 type="text"
                 placeholder="First Name"
@@ -204,7 +309,15 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
               {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName}</p>}
             </div>
             <div className="space-y-2">
-              <label className="checkout-label block font-medium">Last Name</label>
+              <label className="checkout-label block font-medium">
+                Last Name
+                {getCurrentUser()?.lastName && (
+                  <span className="text-sm text-green-600 font-normal ml-2">
+                    <i className="fas fa-check-circle mr-1"></i>
+                    Auto-filled
+                  </span>
+                )}
+              </label>
               <input
                 type="text"
                 placeholder="Last Name"
@@ -235,7 +348,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
             {errors.address && <p className="text-red-500 text-sm">{errors.address}</p>}
           </div>
 
-          {/* City and Postal Code */}
+          {/* City and State */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="checkout-label block font-medium">City</label>
@@ -252,15 +365,27 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
               {errors.city && <p className="text-red-500 text-sm">{errors.city}</p>}
             </div>
             <div className="space-y-2">
-              <label className="checkout-label block font-medium">Postal Code (optional)</label>
+              <label className="checkout-label block font-medium">State/Province</label>
               <input
                 type="text"
-                placeholder="Postal Code"
-                value={shippingData.postalCode}
-                onChange={(e) => updateShippingData('postalCode', e.target.value)}
+                placeholder="State/Province"
+                value={shippingData.state}
+                onChange={(e) => updateShippingData('state', e.target.value)}
                 className="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
               />
             </div>
+          </div>
+
+          {/* Postal Code */}
+          <div className="space-y-2">
+            <label className="checkout-label block font-medium">Postal Code (optional)</label>
+            <input
+              type="text"
+              placeholder="Postal Code"
+              value={shippingData.postalCode}
+              onChange={(e) => updateShippingData('postalCode', e.target.value)}
+              className="checkout-input w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+            />
           </div>
 
           {/* Phone Number */}
@@ -345,7 +470,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
           <div className="space-y-4">
             <label className="checkout-label block font-medium">Payment Method</label>
 
-            {/* Credit/Debit Card Option */}
+            {/* Stripe Payment Option */}
             <label className="bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm cursor-pointer block">
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
@@ -353,17 +478,17 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
                     <input
                       type="radio"
                       name="payment_method"
-                      value="card"
+                      value="stripe"
                       className="checkout-radio mt-1"
-                      checked={paymentMethod === "card"}
+                      checked={paymentMethod === "stripe"}
                       onChange={() => {
-                        setPaymentMethod("card");
+                        setPaymentMethod("stripe");
                         updatePaymentData('type', 'card');
                       }}
                     />
                     <div>
-                      <p className="checkout-label font-medium">Credit or Debit Card</p>
-                      <p className="checkout-input text-sm text-gray-600">No additional fees on delivery</p>
+                      <p className="checkout-label font-medium">Pay with Credit/Debit Card (Stripe)</p>
+                      <p className="checkout-input text-sm text-gray-600">Secure payment via Stripe Checkout</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
@@ -382,110 +507,34 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ onOrderCreate, discountCode
                   </div>
                 </div>
 
-                {/* Card Details */}
-                {paymentMethod === "card" && (
-                  <div className="space-y-5" id="card-details">
-                    <div className="space-y-2">
-                      <label className="checkout-label block font-medium">Card number</label>
-                      <input
-                        type="text"
-                        placeholder="1234 5678 9012 3456"
-                        value={checkoutService.formatCardNumber(paymentData.cardNumber || '')}
-                        onChange={(e) => {
-                          const formatted = e.target.value.replace(/\D/g, '');
-                          updatePaymentData('cardNumber', formatted);
-                        }}
-                        maxLength={19}
-                        className={`checkout-input w-full px-4 py-3 bg-white border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                          errors.cardNumber ? 'border-red-500' : 'border-gray-300'
-                        }`}
-                        required={paymentMethod === 'card'}
-                      />
-                      {errors.cardNumber && <p className="text-red-500 text-sm">{errors.cardNumber}</p>}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <label className="checkout-label block font-medium">Expiration</label>
-                        <input
-                          type="text"
-                          placeholder="MM/YYYY"
-                          value={checkoutService.formatExpirationDate(paymentData.expirationDate || '')}
-                          onChange={(e) => {
-                            updatePaymentData('expirationDate', e.target.value);
-                          }}
-                          maxLength={7}
-                          className={`checkout-input w-full px-4 py-3 bg-white border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                            errors.expirationDate ? 'border-red-500' : 'border-gray-300'
-                          }`}
-                          required={paymentMethod === 'card'}
-                        />
-                        {errors.expirationDate && <p className="text-red-500 text-sm">{errors.expirationDate}</p>}
-                      </div>
-                      <div className="space-y-2">
-                        <label className="checkout-label block font-medium">Security code</label>
-                        <input
-                          type="text"
-                          placeholder="123"
-                          value={paymentData.securityCode || ''}
-                          onChange={(e) => {
-                            const code = e.target.value.replace(/\D/g, '').substring(0, 4);
-                            updatePaymentData('securityCode', code);
-                          }}
-                          maxLength={4}
-                          className={`checkout-input w-full px-4 py-3 bg-white border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                            errors.securityCode ? 'border-red-500' : 'border-gray-300'
-                          }`}
-                          required={paymentMethod === 'card'}
-                        />
-                        {errors.securityCode && <p className="text-red-500 text-sm">{errors.securityCode}</p>}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="checkout-label block font-medium">Card holder name</label>
-                      <input
-                        type="text"
-                        placeholder="Full Name on Card"
-                        value={paymentData.cardHolderName || ''}
-                        onChange={(e) => updatePaymentData('cardHolderName', e.target.value)}
-                        className={`checkout-input w-full px-4 py-3 bg-white border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                          errors.cardHolderName ? 'border-red-500' : 'border-gray-300'
-                        }`}
-                        required={paymentMethod === 'card'}
-                      />
-                      {errors.cardHolderName && <p className="text-red-500 text-sm">{errors.cardHolderName}</p>}
-                    </div>
-
-                    <label className="flex items-start space-x-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        className="checkout-checkbox mt-1"
-                        checked={useShippingAddress}
-                        onChange={(e) => {
-                          setUseShippingAddress(e.target.checked);
-                          updatePaymentData('useShippingAddress', e.target.checked);
-                        }}
-                      />
-                      <p className="checkout-label font-medium">Use shipping address as billing</p>
-                    </label>
+                {/* Stripe Information */}
+                {paymentMethod === "stripe" && (
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <p className="text-sm text-blue-800">
+                      <i className="fas fa-info-circle mr-2"></i>
+                      You will be securely redirected to Stripe to complete your payment.
+                      Your card details are never stored on our servers.
+                    </p>
                   </div>
                 )}
               </div>
             </label>
 
-            {/* More Payment Options */}
+            {/* Cash on Delivery Option */}
             <label className="bg-gray-50 border border-gray-300 rounded-lg p-4 shadow-sm cursor-pointer hover:bg-gray-100 transition-colors duration-200 block">
               <div className="flex items-start space-x-3">
                 <input
                   type="radio"
                   name="payment_method"
-                  value="more_options"
+                  value="cod"
                   className="checkout-radio mt-1"
-                  checked={paymentMethod === "more_options"}
-                  onChange={() => setPaymentMethod("more_options")}
+                  checked={paymentMethod === "cod"}
+                  onChange={() => setPaymentMethod("cod")}
                 />
-                <p className="checkout-label font-medium">More payment options</p>
+                <div>
+                  <p className="checkout-label font-medium">Cash on Delivery</p>
+                  <p className="checkout-input text-sm text-gray-600">Pay when you receive your order</p>
+                </div>
               </div>
             </label>
           </div>

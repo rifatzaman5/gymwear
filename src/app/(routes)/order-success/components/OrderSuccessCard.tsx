@@ -147,7 +147,15 @@ export default function OrderSuccessCard({
             </Link>
 
             <Link
-              href="/main"
+              href="/user-detail?tab=orders"
+              className="px-5 py-3 rounded-lg border-2 border-gray-300 text-gray-900 font-semibold hover:border-gray-500 bg-white"
+            >
+              <i className="fas fa-list mr-2" />
+              View Order History
+            </Link>
+
+            <Link
+              href="/products"
               className="px-5 py-3 rounded-lg border-2 border-gray-300 text-gray-900 font-semibold hover:border-gray-500 bg-white"
             >
               <i className="fas fa-shopping-bag mr-2" />

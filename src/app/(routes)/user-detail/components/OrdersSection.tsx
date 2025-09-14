@@ -1,37 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-
-export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "processing"
-  | "shipped"
-  | "delivered"
-  | "cancelled"
-  | "returned";
-
-interface OrderItem {
-  id: string;
-  name: string;
-  image: string;
-  color: string;
-  size: string;
-  quantity: number;
-  price: number;
-}
-
-interface Order {
-  id: string;
-  orderNumber: string;
-  date: string;
-  status: OrderStatus;
-  items: OrderItem[];
-  discount: number;
-  total: number;
-  estimatedDelivery?: string;
-  deliveredDate?: string;
-}
+import { Order, OrderStatus } from "../service/userDetailService";
 
 export interface OrdersSectionProps {
   filteredOrders: Order[];
@@ -56,7 +26,7 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
             onChange={(e) => setOrderFilter(e.target.value)}
             className="appearance-none bg-white border-2 border-gray-200 rounded-lg px-4 py-2 pr-10 focus:outline-none focus:border-primary"
           >
-            {["all", "pending", "confirmed", "processing", "shipped", "delivered", "cancelled"].map((s) => (
+            {["all", "pending", "processing", "shipped", "delivered", "cancelled", "refunded"].map((s) => (
               <option key={s} value={s}>
                 {s[0].toUpperCase() + s.slice(1)}
               </option>
@@ -68,47 +38,72 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
 
       {filteredOrders.map((order) => (
         <div
-          key={order.id}
+          key={order._id}
           className="bg-white border-2 border-gray-200 rounded-xl p-4 hover:border-primary transition-colors"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <h3 className="text-lg font-bold text-black">#{order.orderNumber}</h3>
-              <span className={`px-3 py-1 rounded-full text-sm font-semibold border ${statusStyles[order.status]}`}>
-                {order.status[0].toUpperCase() + order.status.slice(1)}
+              <span className={`px-3 py-1 rounded-full text-sm font-semibold border ${statusStyles[order.orderStatus]}`}>
+                {order.orderStatus[0].toUpperCase() + order.orderStatus.slice(1)}
               </span>
             </div>
             <div className="text-sm text-gray-500">
               <i className="fas fa-calendar mr-2" />
-              {new Date(order.date).toLocaleDateString()}
+              {new Date(order.createdAt).toLocaleDateString()}
             </div>
           </div>
 
           <div className="mt-4 space-y-3">
-            {order.items.map((item) => (
-              <div key={item.id} className="flex items-center gap-3">
-                <Link href="/product-detail" className="block">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={48}
-                    height={48}
-                    className="w-12 h-12 rounded-lg object-cover"
-                  />
-                </Link>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <Link href="/product-detail" className="font-semibold text-gray-900 text-sm truncate hover:underline">
-                      {item.name}
-                    </Link>
-                    <span className="text-sm font-bold text-black">Rs {item.price.toLocaleString()}</span>
+            {order.items.map((item, index) => {
+              const product = typeof item.product === 'object' ? item.product : null;
+              const productName = product?.name || `Product ${index + 1}`;
+
+              // Try to get variant-specific image first, fallback to general product images
+              let productImage = '/images/gym1.svg'; // Default fallback
+
+              if (product?.primaryImageUrl) {
+                // Use the variant-specific image set by backend
+                productImage = product.primaryImageUrl;
+              } else if (product?.thumbnailUrl) {
+                // Use product thumbnail
+                productImage = product.thumbnailUrl;
+              } else if (product?.images?.[0]) {
+                // Fallback to first product image
+                productImage = product.images[0];
+              } else if (product?.bannerUrls?.[0]) {
+                // Fallback to first banner
+                productImage = product.bannerUrls[0];
+              }
+
+              const productId = product?._id;
+
+              return (
+                <div key={item._id || index} className="flex items-center gap-3">
+                  <Link href={productId ? `/product-detail/${productId}` : "/products"} className="block">
+                    <Image
+                      src={process.env.NEXT_PUBLIC_BACKEND_URL + productImage}
+                      alt={productName}
+                      width={48}
+                      height={48}
+                      className="w-12 h-12 rounded-lg object-cover"
+                    />
+                  </Link>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <Link href={productId ? `/product-detail/${productId}` : "/products"} className="font-semibold text-gray-900 text-sm truncate hover:underline">
+                        {productName}
+                      </Link>
+                      <span className="text-sm font-bold text-black">Rs {item.price.toLocaleString()}</span>
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      {item.color} • {item.size} • Qty: {item.quantity}
+                    </p>
+                
                   </div>
-                  <p className="text-xs text-gray-500">
-                    {item.color} • {item.size} • Qty: {item.quantity}
-                  </p>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -120,13 +115,13 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
             </div>
             <div className="flex gap-2">
               <Link
-                href={{ pathname: "/order-detail", query: { id: order.id } }}
+                href={{ pathname: "/order-detail", query: { id: order._id } }}
                 className="px-3 py-2 border-2 border-gray-300 rounded-lg hover:border-primary hover:text-primary text-sm"
               >
                 <i className="fas fa-eye mr-2" />
                 Details
               </Link>
-              {order.status === "delivered" && (
+              {order.orderStatus === "delivered" && (
                 <Link href="/cart" className="px-3 py-2 bg-primary text-black rounded-lg text-sm hover:opacity-90">
                   <i className="fas fa-redo mr-2" />
                   Reorder
@@ -136,16 +131,22 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
           </div>
 
           <div className="mt-2 text-sm text-gray-500">
-            {order.estimatedDelivery && (
+            {order.shippedAt && !order.deliveredAt && (
               <span className="mr-4">
-                <i className="fas fa-clock mr-2" />
-                Est: {new Date(order.estimatedDelivery).toLocaleDateString()}
+                <i className="fas fa-shipping-fast mr-2" />
+                Shipped: {new Date(order.shippedAt).toLocaleDateString()}
               </span>
             )}
-            {order.deliveredDate && (
+            {order.deliveredAt && (
               <span className="text-green-600">
                 <i className="fas fa-check mr-2" />
-                Delivered: {new Date(order.deliveredDate).toLocaleDateString()}
+                Delivered: {new Date(order.deliveredAt).toLocaleDateString()}
+              </span>
+            )}
+            {order.trackingNumber && (
+              <span className="mr-4">
+                <i className="fas fa-route mr-2" />
+                Tracking: {order.trackingNumber}
               </span>
             )}
           </div>
@@ -170,7 +171,7 @@ export const OrdersSection: React.FC<OrdersSectionProps> = ({
                 Clear Filters
               </button>
             )}
-            <Link href="/main" className="px-5 py-3 bg-black text-white rounded-lg hover:opacity-90">
+            <Link href="/products" className="px-5 py-3 bg-black text-white rounded-lg hover:opacity-90">
               <i className="fas fa-shopping-bag mr-2" />
               Start Shopping
             </Link>
