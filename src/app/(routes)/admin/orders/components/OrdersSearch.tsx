@@ -1,11 +1,7 @@
 "use client";
 import React from "react";
 import { FiSearch } from "react-icons/fi";
-
-interface OrdersSearchProps {
-  value: string;
-  onChange: (value: string) => void;
-}
+import { OrdersSearchProps } from "../types";
 
 export default function OrdersSearch({ value, onChange }: OrdersSearchProps) {
   return (

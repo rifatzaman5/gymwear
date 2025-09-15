@@ -1,19 +1,8 @@
 "use client";
 import React from "react";
+import { TabItem, OrdersTabsProps } from "../types";
 
-export interface TabItem {
-  key: string;
-  label: string;
-  count?: number;
-}
-
-interface TabsProps {
-  tabs: TabItem[];
-  activeKey: string;
-  onChange: (key: string) => void;
-}
-
-export default function OrdersTabs({ tabs, activeKey, onChange }: TabsProps) {
+export default function OrdersTabs({ tabs, activeKey, onChange }: OrdersTabsProps) {
   return (
     <div className="bg-white shadow sm:rounded-lg">
       <nav className="flex -mb-px" aria-label="Tabs">

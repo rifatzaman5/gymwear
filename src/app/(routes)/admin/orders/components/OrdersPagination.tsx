@@ -1,15 +1,7 @@
 "use client";
 import React from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-
-interface OrdersPaginationProps {
-  currentPage: number;
-  totalPages: number;
-  indexOfFirstOrder: number;
-  indexOfLastOrder: number;
-  totalCount: number;
-  setCurrentPage: (page: number) => void;
-}
+import { OrdersPaginationProps } from "../types";
 
 export default function OrdersPagination({ currentPage, totalPages, indexOfFirstOrder, indexOfLastOrder, totalCount, setCurrentPage }: OrdersPaginationProps) {
   if (totalCount === 0) return null;
