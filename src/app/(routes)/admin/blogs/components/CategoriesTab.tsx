@@ -77,22 +77,34 @@ export default function CategoriesTab() {
     setCategoryModalOpen(true);
   };
 
-  const handleSubmitCategory = async (data: CategoryInput) => {
+  const handleSubmitCategory = async (data: CategoryInput | FormData) => {
+    // If it's FormData, convert it to CategoryInput
+    let categoryData: CategoryInput;
+    if (data instanceof FormData) {
+      categoryData = {
+        name: data.get('name') as string,
+        slug: data.get('slug') as string,
+        description: data.get('description') as string,
+        active: data.get('active') === 'true',
+      };
+    } else {
+      categoryData = data;
+    }
     try {
       if (categoryModalMode === 'create') {
         await blogCategoryService.createCategory({
-          name: data.name,
-          slug: data.slug || blogCategoryService.slugify(data.name),
-          description: data.description,
-          active: data.active,
+          name: categoryData.name,
+          slug: categoryData.slug || blogCategoryService.slugify(categoryData.name),
+          description: categoryData.description,
+          active: categoryData.active,
         });
         toast.success('Category created successfully');
       } else if (editingCategory) {
         await blogCategoryService.updateCategory(editingCategory.id, {
-          name: data.name,
-          slug: data.slug || blogCategoryService.slugify(data.name),
-          description: data.description,
-          active: data.active,
+          name: categoryData.name,
+          slug: categoryData.slug || blogCategoryService.slugify(categoryData.name),
+          description: categoryData.description,
+          active: categoryData.active,
         });
         toast.success('Category updated successfully');
       }

@@ -40,7 +40,7 @@ export default function WishlistItemCard({
 
       {/* Product Image */}
       <div className="relative aspect-square">
-        <Link href={`/product-detail/${item.productId || item.id}`} className="block">
+        <Link href={`/product-detail/${(item as any).productId || item.id}`} className="block">
           <Image src={item.image} alt={item.name} fill style={{ objectFit: "cover" }} />
         </Link>
 
@@ -69,7 +69,7 @@ export default function WishlistItemCard({
         </Link>
 
         <div>
-          <Link href={`/product-detail/${item.productId || item.id}`} className="font-bold text-custom-gray-900 text-sm leading-tight font-sora line-clamp-2 hover:underline">
+          <Link href={`/product-detail/${(item as any).productId || item.id}`} className="font-bold text-custom-gray-900 text-sm leading-tight font-sora line-clamp-2 hover:underline">
             {item.name}
           </Link>
           <p className="text-custom-gray-500 font-medium font-manrope text-sm mt-1">{item.brand}</p>

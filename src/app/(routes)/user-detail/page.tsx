@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Header } from "./components/Header";
 import { Tabs } from "./components/Tabs";
@@ -23,7 +23,7 @@ type BackendUserPayload = Partial<UserProfile> & {
   avatarUrl?: string | null;
 };
 
-const UserProfilePage: React.FC = () => {
+const UserProfilePageContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<"profile" | "orders">("profile");
@@ -281,6 +281,14 @@ const UserProfilePage: React.FC = () => {
         loyaltyPoints={userProfile.loyaltyPoints}
       />
     </main>
+  );
+};
+
+const UserProfilePage: React.FC = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <UserProfilePageContent />
+    </Suspense>
   );
 };
 

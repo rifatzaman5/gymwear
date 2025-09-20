@@ -95,7 +95,7 @@ const SettingsPage = () => {
     try {
       const allUsers = await userService.getUsers();
       // Filter only admin users
-      const admins = allUsers.filter(user => user.role === 'admin' && user.isActive);
+      const admins = allUsers.filter((user: any) => user.role === 'admin' && user.isActive);
       setAdminUsers(admins);
     } catch (err) {
       console.error('Failed to load admin users:', err);

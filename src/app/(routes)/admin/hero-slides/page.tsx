@@ -144,7 +144,7 @@ const HeroSlidesPage = () => {
 
       {(activeView === 'create' || activeView === 'edit') && (
         <HeroSlideForm
-          slide={editingSlide}
+          slide={editingSlide || undefined}
           onSubmit={handleFormSubmit}
           onCancel={handleFormCancel}
           loading={formLoading}

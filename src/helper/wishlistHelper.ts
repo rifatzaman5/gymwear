@@ -142,9 +142,9 @@ class WishlistHelper {
     } catch (error) {
       console.error('❌ Error adding to wishlist in database:', error);
       console.error('❌ Error details:', {
-        message: error.message,
-        stack: error.stack,
-        name: error.name
+        message: (error as any)?.message,
+        stack: (error as any)?.stack,
+        name: (error as any)?.name
       });
       return false;
     }

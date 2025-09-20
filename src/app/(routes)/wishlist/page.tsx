@@ -292,7 +292,8 @@ const WishlistPage: React.FC = () => {
                 reviews: 0, // Default reviews
                 addedDate: new Date(item.addedAt).toLocaleDateString(),
                 isFavorite: true,
-                sizes: ['S', 'M', 'L', 'XL'] // Default sizes
+                sizes: ['S', 'M', 'L', 'XL'], // Default sizes
+                color: 'Default' // Default color
               };
               
               return (
@@ -332,7 +333,8 @@ const WishlistPage: React.FC = () => {
                 reviews: 0, // Default reviews
                 addedDate: new Date(item.addedAt).toLocaleDateString(),
                 isFavorite: true,
-                sizes: ['S', 'M', 'L', 'XL'] // Default sizes
+                sizes: ['S', 'M', 'L', 'XL'], // Default sizes
+                color: 'Default' // Default color
               };
               
               return (

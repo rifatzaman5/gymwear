@@ -63,7 +63,7 @@ export default function RichTextEditor({
           resize: true,
           statusbar: true,
           elementpath: false,
-          setup: (editor) => {
+          setup: (editor: any) => {
             // Custom styles for better UX
             editor.on('init', () => {
               const container = editor.getContainer();

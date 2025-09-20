@@ -307,3 +307,16 @@ class DashboardService {
 }
 
 export const dashboardService = new DashboardService();
+
+// Export types for use in other files
+export type {
+  DashboardData,
+  DashboardStats,
+  QuickStats,
+  Order,
+  SalesTrendPoint,
+  Product,
+  Activity,
+  CustomerDistribution,
+  DashboardAnalytics
+};

@@ -36,7 +36,7 @@ export default function WishlistItemList({
 
         {/* Product Image */}
         <div className="relative w-full sm:w-24 md:w-32 lg:w-40 aspect-square flex-shrink-0 order-2 sm:order-none">
-          <Link href={`/product-detail/${item.productId || item.id}`} className="block">
+          <Link href={`/product-detail/${(item as any).productId || item.id}`} className="block">
             <Image src={item.image} alt={item.name} fill style={{ objectFit: "cover" }} className="rounded-lg" />
           </Link>
 
@@ -70,7 +70,7 @@ export default function WishlistItemList({
               </Link>
 
               <Link
-                href={`/product-detail/${item.productId || item.id}`}
+                href={`/product-detail/${(item as any).productId || item.id}`}
                 className="font-bold text-custom-gray-900 text-base sm:text-lg leading-tight font-sora break-words hover:underline"
               >
                 {item.name}
