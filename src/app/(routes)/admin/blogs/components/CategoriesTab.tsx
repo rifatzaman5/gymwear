@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle, FiStar } from 'react-icons/fi';
 import CategoryModal, { type CategoryInput } from '../../products/components/CategoryModal';
 import blogCategoryService  from '../services/blogCategoryService';
 import { toast } from 'react-hot-toast';
@@ -15,6 +15,7 @@ export interface Category {
   slug: string;
   description: string;
   active: boolean;
+  featured?: boolean;
 }
 
 // Extended interface that includes the count
@@ -151,41 +152,41 @@ export default function CategoriesTab() {
 
   const handleToggleActiveCategory = async (id: string) => {
     console.log('Toggle active called with ID:', id);
-    
+
     if (!id || id === undefined || id === 'undefined') {
       console.error('No category ID provided or ID is undefined');
       toast.error('Error: No category selected');
       return;
     }
-    
+
     // Optimistically update the UI
-    setCategories(prevCategories => 
-      prevCategories.map(cat => 
+    setCategories(prevCategories =>
+      prevCategories.map(cat =>
         cat.id === id ? { ...cat, active: !cat.active } : cat
       )
     );
-    
+
     try {
       const updatedCategory = await blogCategoryService.toggleCategoryActive(id);
-      
+
       if (!updatedCategory) {
         throw new Error('No response from server');
       }
-      
+
       // Verify the server's response matches our optimistic update
       if (updatedCategory.active !== !categories.find(c => c.id === id)?.active) {
         // If not, refetch to ensure consistency
         fetchCategories();
       }
-      
+
       toast.success(`Category ${updatedCategory.active ? 'activated' : 'deactivated'} successfully`);
     } catch (error: unknown) {
       // Revert optimistic update on error
       fetchCategories();
-      
+
       console.error('Error toggling category active status:', error);
       let errorMessage = 'Failed to update category status';
-      
+
       if (error && typeof error === 'object') {
         const axiosError = error as { response?: { data?: { message?: string } } };
         if (axiosError.response?.data?.message) {
@@ -194,7 +195,49 @@ export default function CategoriesTab() {
           errorMessage = error.message;
         }
       }
-      
+
+      toast.error(`Error: ${errorMessage}`);
+    }
+  };
+
+  const handleToggleFeaturedCategory = async (id: string) => {
+    if (!id || id === undefined || id === 'undefined') {
+      console.error('No category ID provided or ID is undefined');
+      toast.error('Error: No category selected');
+      return;
+    }
+
+    // Optimistically update the UI
+    setCategories(prevCategories =>
+      prevCategories.map(cat =>
+        cat.id === id ? { ...cat, featured: !cat.featured } : cat
+      )
+    );
+
+    try {
+      const updatedCategory = await blogCategoryService.toggleCategoryFeatured(id);
+
+      if (!updatedCategory) {
+        throw new Error('No response from server');
+      }
+
+      toast.success(`Category ${updatedCategory.featured ? 'marked as featured' : 'removed from featured'} successfully`);
+    } catch (error: unknown) {
+      // Revert optimistic update on error
+      fetchCategories();
+
+      console.error('Error toggling category featured status:', error);
+      let errorMessage = 'Failed to update category featured status';
+
+      if (error && typeof error === 'object') {
+        const axiosError = error as { response?: { data?: { message?: string } } };
+        if (axiosError.response?.data?.message) {
+          errorMessage = axiosError.response.data.message;
+        } else if (error instanceof Error) {
+          errorMessage = error.message;
+        }
+      }
+
       toast.error(`Error: ${errorMessage}`);
     }
   };
@@ -245,6 +288,13 @@ export default function CategoriesTab() {
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                       {cat.count} {cat.count === 1 ? "blog" : "blogs"}
                     </span>
+                    <button
+                      title={cat.featured ? "Remove from featured" : "Mark as featured"}
+                      onClick={() => handleToggleFeaturedCategory(cat.id)}
+                      className={cat.featured ? "text-yellow-500 hover:text-yellow-600" : "text-gray-400 hover:text-gray-500"}
+                    >
+                      <FiStar className={`h-5 w-5 ${cat.featured ? 'fill-current' : ''}`} />
+                    </button>
                     <button
                       title={cat.active ? "Set inactive" : "Set active"}
                       onClick={() => {

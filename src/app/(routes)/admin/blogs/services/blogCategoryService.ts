@@ -9,6 +9,7 @@ interface BackendBlogCategory {
   slug: string;
   description: string;
   active: boolean;
+  featured?: boolean;
   count?: number; // Added count property
   createdAt?: string;
   updatedAt?: string;
@@ -21,6 +22,7 @@ export interface BlogCategory {
   slug: string;
   description: string;
   active: boolean;
+  featured?: boolean;
 }
 
 export interface BlogCategoryInput {
@@ -43,6 +45,7 @@ export interface BlogCategoryService {
   updateCategory(id: string, category: BlogCategoryInput): Promise<BlogCategory>;
   deleteCategory(id: string): Promise<{ success: boolean; message: string }>;
   toggleCategoryActive(id: string): Promise<BlogCategory>;
+  toggleCategoryFeatured(id: string): Promise<BlogCategory>;
   slugify(text: string): string;
 }
 
@@ -99,6 +102,7 @@ const blogCategoryService: BlogCategoryService = {
         slug: category.slug,
         description: category.description,
         active: category.active,
+        featured: category.featured || false,
         count: category.count || 0 // Ensure count is always a number
       }));
     } catch (error) {
@@ -224,21 +228,75 @@ const blogCategoryService: BlogCategoryService = {
         name: updatedCategory.name,
         slug: updatedCategory.slug,
         description: updatedCategory.description,
-        active: updatedCategory.active
+        active: updatedCategory.active,
+        featured: updatedCategory.featured
       };
-      
+
     } catch (error) {
       console.error('Error in toggleCategoryActive:', error);
-      
+
       // If we have a response with an error message, use that
       if (axios.isAxiosError(error) && error.response) {
         const errorMessage = error.response.data?.message || 'Failed to toggle category active status';
         console.error('Server error:', error.response.data);
         throw new Error(errorMessage);
       }
-      
+
       // For other types of errors, rethrow with a generic message
       throw error instanceof Error ? error : new Error('An unexpected error occurred while toggling category status');
+    }
+  },
+
+  /**
+   * Toggle the featured status of a blog category
+   * @param id Category ID
+   * @returns Promise with updated blog category
+   */
+  toggleCategoryFeatured: async (id: string): Promise<BlogCategory> => {
+    try {
+      console.log(`Toggling featured status for category ${id}...`);
+
+      const response = await axios.patch(
+        `${API_URL}/blog-categories/${id}/toggle-featured`,
+        {},
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+          }
+        }
+      );
+
+      console.log('Toggle featured response:', response.data);
+
+      if (!response.data.success) {
+        console.error('Error in toggle featured response:', response.data);
+        throw new Error(response.data.message || 'Failed to toggle category featured status');
+      }
+
+      // Transform the backend response to match our frontend type
+      const updatedCategory = response.data.data;
+      return {
+        id: updatedCategory._id,
+        name: updatedCategory.name,
+        slug: updatedCategory.slug,
+        description: updatedCategory.description,
+        active: updatedCategory.active,
+        featured: updatedCategory.featured
+      };
+
+    } catch (error) {
+      console.error('Error in toggleCategoryFeatured:', error);
+
+      // If we have a response with an error message, use that
+      if (axios.isAxiosError(error) && error.response) {
+        const errorMessage = error.response.data?.message || 'Failed to toggle category featured status';
+        console.error('Server error:', error.response.data);
+        throw new Error(errorMessage);
+      }
+
+      // For other types of errors, rethrow with a generic message
+      throw error instanceof Error ? error : new Error('An unexpected error occurred while toggling category featured status');
     }
   },
 
