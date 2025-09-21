@@ -1,14 +1,55 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { heroSectionService, HeroSectionData } from "../services/heroSectionService";
 
 const HeroSection: React.FC = () => {
+  const [heroData, setHeroData] = useState<HeroSectionData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchHeroData = async () => {
+      try {
+        setIsLoading(true);
+        const data = await heroSectionService.getActiveHeroSection();
+
+        if (data) {
+          setHeroData(data);
+        } else {
+          // Use default hero data if no active hero found
+          const defaultData = await heroSectionService.getDefaultHeroSection();
+          setHeroData(defaultData);
+        }
+      } catch (error) {
+        console.error('Error fetching hero data:', error);
+        // Fallback to default data on error
+        const defaultData = await heroSectionService.getDefaultHeroSection();
+        setHeroData(defaultData);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchHeroData();
+  }, []);
+
+  if (isLoading || !heroData) {
+    return (
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden text-white">
+        <div className="absolute inset-0 bg-gray-900"></div>
+        <div className="relative z-10 text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden text-white">
       <div className="absolute inset-0">
         <Image
-          src="/images/hero.svg"
+          src={heroData.backgroundImage}
           alt="Fitness Hero"
           fill
           className="object-cover"
@@ -19,24 +60,23 @@ const HeroSection: React.FC = () => {
 
       <div className="relative z-10 text-center max-w-4xl mx-auto px-4">
         <h1 className="font-montserrat font-black text-4xl sm:text-5xl lg:text-7xl uppercase tracking-wider mb-6 gym-blog-text-shadow">
-          OUR COMMUNITY
+          {heroData.title}
         </h1>
         <p className="text-xl sm:text-2xl lg:text-3xl font-light mb-8 text-gray-200 max-w-2xl mx-auto">
-          Join thousands of fitness enthusiasts sharing their journey, tips,
-          and transformations
+          {heroData.subtitle}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a
-            href="#featured"
+            href={heroData.primaryButtonLink}
             className="gym-blog-custom-gradient-green text-black font-bold px-8 py-4 rounded-full text-lg hover:scale-105 transition-all duration-300"
           >
-            Explore Stories
+            {heroData.primaryButtonText}
           </a>
           <a
-            href="#guides"
+            href={heroData.secondaryButtonLink}
             className="gym-blog-glass-effect text-white font-semibold px-8 py-4 rounded-full text-lg hover:scale-105 transition-all duration-300"
           >
-            Training Guides
+            {heroData.secondaryButtonText}
           </a>
         </div>
       </div>
