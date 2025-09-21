@@ -1,13 +1,6 @@
-// src/app/(routes)/admin/settings/services/settingsService.ts
-
-import axios from 'axios';
-import { getAuthHeader } from '@/helper/helper';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
-
-// Types for the backend response
-interface BackendSettings {
-  _id: string;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
+import { getAuthHeader } from "@/helper/helper";
+interface SettingsData {
   siteName: string;
   siteUrl: string;
   logoUrl: string;
@@ -17,209 +10,117 @@ interface BackendSettings {
   marketingEmails: boolean;
   securityAlerts: boolean;
   twoFactorAuth: boolean;
-  currency: string;
-  paymentMethods: string[];
   isActive: boolean;
   version: string;
-  createdAt: string;
-  updatedAt: string;
 }
 
-// Frontend types
-export interface Settings {
-  id: string;
-  siteName: string;
-  siteUrl: string;
-  logoUrl: string;
-  timezone: string;
-  dateFormat: string;
-  emailNotifications: boolean;
-  marketingEmails: boolean;
-  securityAlerts: boolean;
-  twoFactorAuth: boolean;
-  currency: string;
-  paymentMethods: string[];
-  isActive: boolean;
-  version: string;
-  createdAt: string;
-  updatedAt: string;
-}
+class SettingsService {
 
-export interface SettingsInput {
-  siteName: string;
-  siteUrl: string;
-  timezone: string;
-  dateFormat: string;
-  emailNotifications: boolean;
-  marketingEmails: boolean;
-  securityAlerts: boolean;
-  twoFactorAuth: boolean;
-  currency: string;
-  paymentMethods: string[];
-}
+  private getAuthHeadersForFormData() {
+    const token = localStorage.getItem('token');
+    return {
+      'Authorization': `Bearer ${token}`,
+    };
+  }
 
-// API Response type
-interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-}
-
-/**
- * Transform backend settings to frontend format
- */
-const transformSettings = (backendSettings: BackendSettings): Settings => {
-  const absolutize = (url?: string) => {
-    if (!url) return url;
-    if (/^https?:\/\//i.test(url)) return url;
-    const base = (API_BASE_URL || '').replace(/\/$/, '');
-    const path = url.startsWith('/') ? url : `/${url}`;
-    return `${base}${path}`;
-  };
-
-  return {
-    id: backendSettings._id,
-    siteName: backendSettings.siteName,
-    siteUrl: backendSettings.siteUrl,
-    logoUrl: absolutize(backendSettings.logoUrl) || backendSettings.logoUrl,
-    timezone: backendSettings.timezone,
-    dateFormat: backendSettings.dateFormat,
-    emailNotifications: backendSettings.emailNotifications,
-    marketingEmails: backendSettings.marketingEmails,
-    securityAlerts: backendSettings.securityAlerts,
-    twoFactorAuth: backendSettings.twoFactorAuth,
-    currency: backendSettings.currency,
-    paymentMethods: backendSettings.paymentMethods,
-    isActive: backendSettings.isActive,
-    version: backendSettings.version,
-    createdAt: backendSettings.createdAt,
-    updatedAt: backendSettings.updatedAt
-  };
-};
-
-/**
- * Service for managing application settings
- */
-const settingsService = {
-  /**
-   * Get current settings
-   */
-  getSettings: async (): Promise<Settings> => {
+  async getSettings(): Promise<SettingsData> {
     try {
-      const response = await axios.get<ApiResponse<BackendSettings>>(`${API_BASE_URL}/settings`, {
-        headers: getAuthHeader()
+      const response = await fetch(`${API_BASE_URL}/settings`, {
+        method: 'GET',
+        headers: getAuthHeader(),
       });
-      
-      if (!response.data.success) {
-        throw new Error(response.data.message || 'Failed to fetch settings');
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch settings: ${response.statusText}`);
       }
-      
-      return transformSettings(response.data.data);
+
+      const data = await response.json();
+      return data.data || data;
     } catch (error) {
       console.error('Error fetching settings:', error);
       throw error;
     }
-  },
+  }
 
-  /**
-   * Update settings
-   */
-  updateSettings: async (settingsData: SettingsInput): Promise<Settings> => {
+  async updateSettings(updateData: Partial<SettingsData>): Promise<SettingsData> {
     try {
-      const response = await axios.put<ApiResponse<BackendSettings>>(
-        `${API_BASE_URL}/settings`,
-        settingsData,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            ...getAuthHeader()
-          }
-        }
-      );
-      
-      if (!response.data.success) {
-        throw new Error(response.data.message || 'Failed to update settings');
+      const response = await fetch(`${API_BASE_URL}/settings`, {
+        method: 'PUT',
+        headers: getAuthHeader(),
+        body: JSON.stringify(updateData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to update settings: ${response.statusText}`);
       }
-      
-      return transformSettings(response.data.data);
+
+      const data = await response.json();
+      return data.data || data;
     } catch (error) {
       console.error('Error updating settings:', error);
       throw error;
     }
-  },
+  }
 
-  /**
-   * Upload logo
-   */
-  uploadLogo: async (logoFile: File): Promise<{ logoUrl: string; settings: Settings }> => {
+  async uploadLogo(file: File): Promise<{ logoUrl: string }> {
     try {
       const formData = new FormData();
-      formData.append('logo', logoFile);
-      
-      const response = await axios.post<ApiResponse<{ logoUrl: string; settings: BackendSettings }>>(
-        `${API_BASE_URL}/settings/logo`,
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-            ...getAuthHeader()
-          }
-        }
-      );
-      
-      if (!response.data.success) {
-        throw new Error(response.data.message || 'Failed to upload logo');
+      formData.append('logo', file);
+
+      const response = await fetch(`${API_BASE_URL}/settings/logo`, {
+        method: 'POST',
+        headers: getAuthHeader(),
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to upload logo: ${response.statusText}`);
       }
-      
-      return {
-        logoUrl: response.data.data.logoUrl,
-        settings: transformSettings(response.data.data.settings)
-      };
+
+      const data = await response.json();
+      return data;
     } catch (error) {
       console.error('Error uploading logo:', error);
       throw error;
     }
-  },
+  }
 
-  /**
-   * Remove logo (reset to default)
-   */
-  removeLogo: async (): Promise<Settings> => {
+  async removeLogo(): Promise<void> {
     try {
-      const response = await axios.delete<ApiResponse<BackendSettings>>(`${API_BASE_URL}/settings/logo`, {
-        headers: getAuthHeader()
+      const response = await fetch(`${API_BASE_URL}/settings/logo`, {
+        method: 'DELETE',
+        headers: getAuthHeader(),
       });
-      
-      if (!response.data.success) {
-        throw new Error(response.data.message || 'Failed to remove logo');
+
+      if (!response.ok) {
+        throw new Error(`Failed to remove logo: ${response.statusText}`);
       }
-      
-      return transformSettings(response.data.data);
     } catch (error) {
       console.error('Error removing logo:', error);
       throw error;
     }
-  },
+  }
 
-  /**
-   * Reset all settings to default
-   */
-  resetSettings: async (): Promise<Settings> => {
+  async resetSettings(): Promise<SettingsData> {
     try {
-      const response = await axios.post<ApiResponse<BackendSettings>>(`${API_BASE_URL}/settings/reset`, {}, {
-        headers: getAuthHeader()
+      const response = await fetch(`${API_BASE_URL}/settings/reset`, {
+        method: 'POST',
+        headers: getAuthHeader(),
       });
-      
-      if (!response.data.success) {
-        throw new Error(response.data.message || 'Failed to reset settings');
+
+      if (!response.ok) {
+        throw new Error(`Failed to reset settings: ${response.statusText}`);
       }
-      
-      return transformSettings(response.data.data);
+
+      const data = await response.json();
+      return data.data || data;
     } catch (error) {
       console.error('Error resetting settings:', error);
       throw error;
     }
   }
-};
+}
 
-export default settingsService;
+// Export a singleton instance
+export const settingsService = new SettingsService();
+export type { SettingsData };
