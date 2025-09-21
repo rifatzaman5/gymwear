@@ -38,6 +38,8 @@ export interface FeaturedCategoryWithBlog {
   name: string;
   slug: string;
   description?: string;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
   blog: BlogData | null;
 }
 
@@ -46,6 +48,8 @@ export interface FeaturedCategoryWithBlogs {
   name: string;
   slug: string;
   description?: string;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
   blogs: BlogData[];
 }
 
@@ -153,6 +157,12 @@ class HeroSectionService {
         name: category.name,
         slug: category.slug,
         description: category.description,
+        thumbnailUrl: category.thumbnailUrl?.startsWith('/uploads/')
+          ? `${API_BASE_URL}${category.thumbnailUrl}`
+          : category.thumbnailUrl,
+        bannerUrl: category.bannerUrl?.startsWith('/uploads/')
+          ? `${API_BASE_URL}${category.bannerUrl}`
+          : category.bannerUrl,
         blogs: (category.blogs || []).map((blog: any) => ({
           ...blog,
           // Ensure image URLs have full path if relative
@@ -197,6 +207,12 @@ class HeroSectionService {
         name: category.name,
         slug: category.slug,
         description: category.description,
+        thumbnailUrl: category.thumbnailUrl?.startsWith('/uploads/')
+          ? `${API_BASE_URL}${category.thumbnailUrl}`
+          : category.thumbnailUrl,
+        bannerUrl: category.bannerUrl?.startsWith('/uploads/')
+          ? `${API_BASE_URL}${category.bannerUrl}`
+          : category.bannerUrl,
         blogs: (category.blogs || []).map((blog: any) => ({
           ...blog,
           // Ensure image URLs have full path if relative

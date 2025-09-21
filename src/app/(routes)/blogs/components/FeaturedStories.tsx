@@ -61,16 +61,16 @@ const FeaturedStories: React.FC = () => {
           </div>
         )}
 
-        {/* Large Featured Card - Display first blog from first category */}
-        {!isLoading && featuredCategories.length > 0 && featuredCategories[0].blogs?.length > 0 && (
+        {/* Large Featured Card - Display category banner image */}
+        {!isLoading && featuredCategories.length > 0 && (
           <div className="mb-16">
             <article className="relative overflow-hidden rounded-2xl gym-blog-hover-lift transition-all duration-500 group">
               <div className="relative h-96 lg:h-[500px]">
                 <Image
-                  src={featuredCategories[0].blogs[0].image?.startsWith('/uploads/')
-                    ? `${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000'}${featuredCategories[0].blogs[0].image}`
-                    : featuredCategories[0].blogs[0].image || "/images/gym-large.svg"}
-                  alt={featuredCategories[0].blogs[0].title}
+                  src={featuredCategories[0].bannerUrl ||
+                       featuredCategories[0].thumbnailUrl ||
+                       "/images/gym-large.svg"}
+                  alt={featuredCategories[0].name}
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-700"
                   priority
@@ -81,33 +81,27 @@ const FeaturedStories: React.FC = () => {
                     {featuredCategories[0].name}
                   </span>
                   <h3 className="font-montserrat font-bold text-3xl lg:text-5xl mb-4 text-white">
-                    {featuredCategories[0].blogs[0].title}
+                    {featuredCategories[0].description || featuredCategories[0].name}
                   </h3>
-                  <div
-                    className="text-lg lg:text-xl text-gray-200 mb-6 max-w-3xl line-clamp-3"
-                    dangerouslySetInnerHTML={{
-                      __html: featuredCategories[0].blogs[0].content?.substring(0, 200) + '...'
-                    }}
-                  />
+                  <div className="text-lg lg:text-xl text-gray-200 mb-6 max-w-3xl">
+                    <p>Explore our {featuredCategories[0].name.toLowerCase()} collection with {featuredCategories[0].blogs?.length || 0} featured articles</p>
+                  </div>
                   <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 text-gray-300">
                     <div className="flex items-center gap-2">
-                      <i className="far fa-user gym-blog-custom-text-green"></i>
+                      <i className="far fa-folder gym-blog-custom-text-green"></i>
                       <span className="text-sm sm:text-base md:text-lg lg:text-xl">
-                        {featuredCategories[0].blogs[0].author?.name || 'Unknown'}
+                        {featuredCategories[0].blogs?.length || 0} Articles
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <i className="far fa-eye gym-blog-custom-text-green"></i>
+                      <i className="far fa-star gym-blog-custom-text-green"></i>
                       <span className="text-sm sm:text-base md:text-lg lg:text-xl">
-                        {featuredCategories[0].blogs[0].views || 0} views
+                        Featured Category
                       </span>
                     </div>
-                    <Link
-                      href={`/blogs/${featuredCategories[0].blogs[0].slug}`}
-                      className="gym-blog-custom-text-green font-semibold hover:underline flex items-center gap-2 text-sm sm:text-base md:text-lg lg:text-xl"
-                    >
-                      Read Story <i className="fas fa-arrow-right"></i>
-                    </Link>
+                    <span className="gym-blog-custom-text-green font-semibold text-sm sm:text-base md:text-lg lg:text-xl">
+                      Scroll down to explore <i className="fas fa-arrow-down"></i>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -120,18 +114,58 @@ const FeaturedStories: React.FC = () => {
           <>
             {featuredCategories.map((category, categoryIndex) => (
               <div key={category.id} className="mb-16">
-                {/* Category Header */}
-                <div className="mb-8">
-                  <h3 className="font-montserrat font-bold text-2xl sm:text-3xl uppercase text-white mb-2">
-                    {category.name}
-                  </h3>
-                  <p className="text-gray-300 mb-4">{category.description}</p>
-                  <div className="w-16 h-1 gym-blog-custom-bg-green"></div>
-                </div>
+                {/* Category Banner */}
+                {category.bannerUrl && (
+                  <div className="mb-8">
+                    <div className="relative h-48 sm:h-64 overflow-hidden rounded-xl">
+                      <Image
+                        src={category.bannerUrl}
+                        alt={`${category.name} banner`}
+                        fill
+                        className="object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black bg-opacity-40"></div>
+                      <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6">
+                        <span className="gym-blog-custom-bg-green text-black px-4 py-2 rounded-full text-sm font-bold uppercase mb-2 inline-block">
+                          Featured Category
+                        </span>
+                        <h3 className="font-montserrat font-bold text-2xl sm:text-3xl text-white">
+                          {category.name}
+                        </h3>
+                        <p className="text-gray-200 text-sm sm:text-base">{category.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Category Header (when no banner) */}
+                {!category.bannerUrl && (
+                  <div className="mb-8 flex items-center gap-4">
+                    {/* Category Thumbnail */}
+                    {category.thumbnailUrl && (
+                      <div className="flex-shrink-0">
+                        <Image
+                          src={category.thumbnailUrl}
+                          alt={category.name}
+                          width={64}
+                          height={64}
+                          className="rounded-full object-cover border-2 border-gray-600"
+                        />
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="font-montserrat font-bold text-2xl sm:text-3xl uppercase text-white mb-2">
+                        {category.name}
+                      </h3>
+                      <p className="text-gray-300 mb-4">{category.description}</p>
+                      <div className="w-16 h-1 gym-blog-custom-bg-green"></div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Category Blogs Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {category.blogs?.slice(0, 6).map((blog, blogIndex) => (
+                  {category.blogs?.slice(0, 6).map((blog) => (
                     <Link href={`/blogs/${blog.slug}`} key={blog._id} className="block">
                       <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                         <div className="relative h-48 overflow-hidden">

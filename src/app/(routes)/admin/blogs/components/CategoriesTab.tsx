@@ -280,65 +280,94 @@ export default function CategoriesTab() {
           ) : (
             <ul role="list" className="divide-y divide-gray-200">
               {categories.map((cat) => (
-                <li key={cat.id} className="py-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3 min-w-0">
-                    {cat.thumbnailUrl ? (
-                      <img
-                        src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${cat.thumbnailUrl}`}
-                        alt={cat.name}
-                        className="h-8 w-8 rounded-full object-cover"
-                      />
-                    ) : (
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-sm font-semibold">
-                        {cat.name.charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                    <div className="truncate">
-                      <p className="text-sm font-medium text-gray-900 truncate">{cat.name}</p>
-                      <p className="text-xs text-gray-500 truncate">/{cat.slug}</p>
-                      {cat.bannerUrl && <p className="text-xs text-gray-400">Has banner</p>}
+                <li key={cat.id} className="py-4">
+                  <div className="flex items-start gap-4">
+                    {/* Thumbnail */}
+                    <div className="flex-shrink-0">
+                      {cat.thumbnailUrl ? (
+                        <img
+                          src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${cat.thumbnailUrl}`}
+                          alt={cat.name}
+                          className="h-12 w-12 rounded-full object-cover border-2 border-gray-200"
+                        />
+                      ) : (
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-lg font-semibold border-2 border-gray-200">
+                          {cat.name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                      {cat.count} {cat.count === 1 ? "blog" : "blogs"}
-                    </span>
-                    <button
-                      title={cat.featured ? "Remove from featured" : "Mark as featured"}
-                      onClick={() => handleToggleFeaturedCategory(cat.id)}
-                      className={cat.featured ? "text-yellow-500 hover:text-yellow-600" : "text-gray-400 hover:text-gray-500"}
-                    >
-                      <FiStar className={`h-5 w-5 ${cat.featured ? 'fill-current' : ''}`} />
-                    </button>
-                    <button
-                      title={cat.active ? "Set inactive" : "Set active"}
-                      onClick={() => {
-                        console.log('Button clicked for category:', cat); // Debug log
-                        if (cat.id) {
-                          handleToggleActiveCategory(cat.id);
-                        } else {
-                          console.error('Category has no ID:', cat);
-                          toast.error('Error: Category ID is missing');
-                        }
-                      }}
-                      className={"text-sm " + (cat.active ? "text-green-600 hover:text-green-700" : "text-gray-400 hover:text-gray-500")}
-                    >
-                      {cat.active ? <FiCheckCircle className="h-5 w-5" /> : <FiXCircle className="h-5 w-5" />}
-                    </button>
-                    <button 
-                      title="Edit" 
-                      onClick={() => openEditCategory(cat.id)} 
-                      className="text-indigo-600 hover:text-indigo-800"
-                    >
-                      <FiEdit2 className="h-5 w-5" />
-                    </button>
-                    <button 
-                      title="Delete" 
-                      onClick={() => handleDeleteCategory(cat.id)} 
-                      className="text-red-600 hover:text-red-800"
-                    >
-                      <FiTrash2 className="h-5 w-5" />
-                    </button>
+
+                    {/* Content */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <div className="truncate">
+                          <p className="text-sm font-medium text-gray-900 truncate">{cat.name}</p>
+                          <p className="text-xs text-gray-500 truncate">/{cat.slug}</p>
+                          {cat.description && (
+                            <p className="text-xs text-gray-600 mt-1 line-clamp-2">{cat.description}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3 ml-4">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            {cat.count} {cat.count === 1 ? "blog" : "blogs"}
+                          </span>
+                          <button
+                            title={cat.featured ? "Remove from featured" : "Mark as featured"}
+                            onClick={() => handleToggleFeaturedCategory(cat.id)}
+                            className={cat.featured ? "text-yellow-500 hover:text-yellow-600" : "text-gray-400 hover:text-gray-500"}
+                          >
+                            <FiStar className={`h-5 w-5 ${cat.featured ? 'fill-current' : ''}`} />
+                          </button>
+                          <button
+                            title={cat.active ? "Set inactive" : "Set active"}
+                            onClick={() => {
+                              console.log('Button clicked for category:', cat); // Debug log
+                              if (cat.id) {
+                                handleToggleActiveCategory(cat.id);
+                              } else {
+                                console.error('Category has no ID:', cat);
+                                toast.error('Error: Category ID is missing');
+                              }
+                            }}
+                            className={"text-sm " + (cat.active ? "text-green-600 hover:text-green-700" : "text-gray-400 hover:text-gray-500")}
+                          >
+                            {cat.active ? <FiCheckCircle className="h-5 w-5" /> : <FiXCircle className="h-5 w-5" />}
+                          </button>
+                          <button
+                            title="Edit"
+                            onClick={() => openEditCategory(cat.id)}
+                            className="text-indigo-600 hover:text-indigo-800"
+                          >
+                            <FiEdit2 className="h-5 w-5" />
+                          </button>
+                          <button
+                            title="Delete"
+                            onClick={() => handleDeleteCategory(cat.id)}
+                            className="text-red-600 hover:text-red-800"
+                          >
+                            <FiTrash2 className="h-5 w-5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Banner Image */}
+                      {cat.bannerUrl && (
+                        <div className="mt-3">
+                          <div className="relative">
+                            <img
+                              src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${cat.bannerUrl}`}
+                              alt={`${cat.name} banner`}
+                              className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                            />
+                            <div className="absolute top-2 left-2">
+                              <span className="bg-black bg-opacity-50 text-white px-2 py-1 rounded text-xs">
+                                Banner
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </li>
               ))}

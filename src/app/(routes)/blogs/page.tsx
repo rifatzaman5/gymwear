@@ -4,7 +4,6 @@ import React from "react";
 import {
   HeroSection,
   FeaturedStories,
-  GearReviews,
   Newsletter,
   StatsSection,
   LatestArticles,
@@ -15,7 +14,6 @@ const Blogs: React.FC = () => {
     <main className="pt-14">
       <HeroSection />
       <FeaturedStories />
-      <GearReviews />
       <Newsletter />
       <StatsSection />
       <LatestArticles />
