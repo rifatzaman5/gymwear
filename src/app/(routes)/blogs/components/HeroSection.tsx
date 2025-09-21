@@ -13,19 +13,10 @@ const HeroSection: React.FC = () => {
       try {
         setIsLoading(true);
         const data = await heroSectionService.getActiveHeroSection();
-
-        if (data) {
-          setHeroData(data);
-        } else {
-          // Use default hero data if no active hero found
-          const defaultData = await heroSectionService.getDefaultHeroSection();
-          setHeroData(defaultData);
-        }
+        setHeroData(data);
       } catch (error) {
         console.error('Error fetching hero data:', error);
-        // Fallback to default data on error
-        const defaultData = await heroSectionService.getDefaultHeroSection();
-        setHeroData(defaultData);
+        setHeroData(null);
       } finally {
         setIsLoading(false);
       }
@@ -34,12 +25,28 @@ const HeroSection: React.FC = () => {
     fetchHeroData();
   }, []);
 
-  if (isLoading || !heroData) {
+  if (isLoading) {
     return (
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden text-white">
         <div className="absolute inset-0 bg-gray-900"></div>
         <div className="relative z-10 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!heroData) {
+    return (
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden text-white">
+        <div className="absolute inset-0 bg-gray-900"></div>
+        <div className="relative z-10 text-center max-w-2xl mx-auto px-4">
+          <h1 className="font-montserrat font-black text-4xl sm:text-5xl lg:text-7xl uppercase tracking-wider mb-6">
+            NO HERO SET
+          </h1>
+          <p className="text-xl sm:text-2xl lg:text-3xl font-light mb-8 text-gray-200">
+            Please configure a hero section in the admin panel
+          </p>
         </div>
       </section>
     );
