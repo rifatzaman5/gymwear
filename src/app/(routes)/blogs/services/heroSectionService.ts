@@ -32,25 +32,20 @@ class HeroSectionService {
       }
 
       const data = await response.json();
-      return data.data || data;
+      const heroData = data.data || data;
+
+      // Ensure background image has full URL if it's a relative path
+      if (heroData && heroData.backgroundImage && heroData.backgroundImage.startsWith('/uploads/')) {
+        heroData.backgroundImage = `${API_BASE_URL}${heroData.backgroundImage}`;
+      }
+
+      return heroData;
     } catch (error) {
       console.error('Error fetching hero section:', error);
       throw error;
     }
   }
 
-  async getDefaultHeroSection(): HeroSectionData {
-    return {
-      title: 'OUR COMMUNITY',
-      subtitle: 'Join thousands of fitness enthusiasts sharing their journey, tips, and transformations',
-      backgroundImage: '/images/hero.svg',
-      primaryButtonText: 'Explore Stories',
-      primaryButtonLink: '#featured',
-      secondaryButtonText: 'Training Guides',
-      secondaryButtonLink: '#guides',
-      isActive: true,
-    };
-  }
 }
 
 // Export a singleton instance
