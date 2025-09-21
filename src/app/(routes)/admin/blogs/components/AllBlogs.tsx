@@ -24,6 +24,15 @@ export interface Blog {
   };
 }
 
+interface PaginationInfo {
+  total: number;
+  page: number;
+  pages: number;
+  limit: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
 interface AllBlogsProps {
   blogs: Blog[];
   onEdit?: (id: string) => void;
@@ -32,14 +41,24 @@ interface AllBlogsProps {
   onToggleStatus?: (id: string, status: 'published' | 'draft') => void;
   loading?: boolean;
   error?: string | null;
+  pagination?: PaginationInfo;
+  onPageChange?: (page: number) => void;
 }
 
-export default function AllBlogs({ blogs, onEdit, onDelete, onToggleFeatured, onToggleStatus, loading = false, error = null }: AllBlogsProps) {
+export default function AllBlogs({
+  blogs,
+  onEdit,
+  onDelete,
+  onToggleFeatured,
+  onToggleStatus,
+  loading = false,
+  error = null,
+  pagination,
+  onPageChange
+}: AllBlogsProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [currentPage, setCurrentPage] = useState(1);
-  const blogsPerPage = 8;
 
   // Get unique categories for filter dropdown
   const availableCategories = useMemo(() => {
@@ -47,24 +66,26 @@ export default function AllBlogs({ blogs, onEdit, onDelete, onToggleFeatured, on
     return categories;
   }, [blogs]);
 
+  // For now, we'll do client-side filtering but display all blogs from current page
+  // In a production app, you'd want to send these filters to the API
   const filteredBlogs = useMemo(() => {
     return blogs.filter((blog) => {
       const matchesSearch = blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            blog.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            blog.author?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            blog.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-      
+
       const matchesStatus = statusFilter === "all" || blog.status === statusFilter;
       const matchesCategory = categoryFilter === "all" || blog.category === categoryFilter;
-      
+
       return matchesSearch && matchesStatus && matchesCategory;
     });
   }, [blogs, searchQuery, statusFilter, categoryFilter]);
 
-  const indexOfLast = currentPage * blogsPerPage;
-  const indexOfFirst = indexOfLast - blogsPerPage;
-  const currentBlogs = filteredBlogs.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(filteredBlogs.length / blogsPerPage) || 1;
+  // Use pagination data from API if available
+  const currentPage = pagination?.page || 1;
+  const totalPages = pagination?.pages || 1;
+  const totalItems = pagination?.total || blogs.length;
 
   // Loading state
   if (loading) {
@@ -112,13 +133,13 @@ export default function AllBlogs({ blogs, onEdit, onDelete, onToggleFeatured, on
             <div>
               <h3 className="text-lg leading-6 font-medium text-gray-900">Blog Management</h3>
               <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                {filteredBlogs.length} of {blogs.length} blogs
+                {filteredBlogs.length} of {totalItems} blogs
               </p>
             </div>
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2 text-sm text-gray-500">
                 <FiEye className="h-4 w-4" />
-                <span>{blogs.length} Total</span>
+                <span>{totalItems} Total</span>
               </div>
               <div className="flex items-center space-x-2 text-sm text-green-600">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -242,8 +263,8 @@ export default function AllBlogs({ blogs, onEdit, onDelete, onToggleFeatured, on
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {currentBlogs.length > 0 ? (
-                    currentBlogs.map((blog) => (
+                  {filteredBlogs.length > 0 ? (
+                    filteredBlogs.map((blog) => (
                       <tr key={blog.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
@@ -339,16 +360,16 @@ export default function AllBlogs({ blogs, onEdit, onDelete, onToggleFeatured, on
         <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
           <div className="flex-1 flex justify-between sm:hidden">
             <button
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+              onClick={() => onPageChange?.(Math.max(currentPage - 1, 1))}
+              disabled={!pagination?.hasPreviousPage}
+              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Previous
             </button>
             <button
-              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+              onClick={() => onPageChange?.(Math.min(currentPage + 1, totalPages))}
+              disabled={!pagination?.hasNextPage}
+              className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
             </button>
@@ -356,38 +377,103 @@ export default function AllBlogs({ blogs, onEdit, onDelete, onToggleFeatured, on
           <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-gray-700">
-                Showing <span className="font-medium">{filteredBlogs.length === 0 ? 0 : indexOfFirst + 1}</span> to {" "}
-                <span className="font-medium">{Math.min(indexOfLast, filteredBlogs.length)}</span> of {" "}
-                <span className="font-medium">{filteredBlogs.length}</span> results
+                Showing <span className="font-medium">{blogs.length === 0 ? 0 : ((currentPage - 1) * (pagination?.limit || 10)) + 1}</span> to {" "}
+                <span className="font-medium">{Math.min(currentPage * (pagination?.limit || 10), totalItems)}</span> of {" "}
+                <span className="font-medium">{totalItems}</span> results
               </p>
             </div>
             <div>
               <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
                 <button
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+                  onClick={() => onPageChange?.(Math.max(currentPage - 1, 1))}
+                  disabled={!pagination?.hasPreviousPage}
+                  className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span className="sr-only">Previous</span>
                   <FiChevronLeft className="h-5 w-5" />
                 </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
-                      currentPage === page
-                        ? "z-10 bg-indigo-50 border-indigo-500 text-indigo-600"
-                        : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
+
+                {/* Show page numbers with ellipsis for large page counts */}
+                {(() => {
+                  const pageNumbers = [];
+                  const showEllipsisStart = currentPage > 3;
+                  const showEllipsisEnd = currentPage < totalPages - 2;
+
+                  // Always show first page
+                  pageNumbers.push(
+                    <button
+                      key={1}
+                      onClick={() => onPageChange?.(1)}
+                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                        currentPage === 1
+                          ? "z-10 bg-indigo-50 border-indigo-500 text-indigo-600"
+                          : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50"
+                      }`}
+                    >
+                      1
+                    </button>
+                  );
+
+                  // Show ellipsis if needed
+                  if (showEllipsisStart) {
+                    pageNumbers.push(
+                      <span key="ellipsis-start" className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                        ...
+                      </span>
+                    );
+                  }
+
+                  // Show current page and neighbors
+                  for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
+                    if (i === 1 || i === totalPages) continue;
+                    pageNumbers.push(
+                      <button
+                        key={i}
+                        onClick={() => onPageChange?.(i)}
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                          currentPage === i
+                            ? "z-10 bg-indigo-50 border-indigo-500 text-indigo-600"
+                            : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50"
+                        }`}
+                      >
+                        {i}
+                      </button>
+                    );
+                  }
+
+                  // Show ellipsis if needed
+                  if (showEllipsisEnd) {
+                    pageNumbers.push(
+                      <span key="ellipsis-end" className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                        ...
+                      </span>
+                    );
+                  }
+
+                  // Always show last page if more than 1 page
+                  if (totalPages > 1) {
+                    pageNumbers.push(
+                      <button
+                        key={totalPages}
+                        onClick={() => onPageChange?.(totalPages)}
+                        className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
+                          currentPage === totalPages
+                            ? "z-10 bg-indigo-50 border-indigo-500 text-indigo-600"
+                            : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50"
+                        }`}
+                      >
+                        {totalPages}
+                      </button>
+                    );
+                  }
+
+                  return pageNumbers;
+                })()}
+
                 <button
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
+                  onClick={() => onPageChange?.(Math.min(currentPage + 1, totalPages))}
+                  disabled={!pagination?.hasNextPage}
+                  className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span className="sr-only">Next</span>
                   <FiChevronRight className="h-5 w-5" />

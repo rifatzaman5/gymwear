@@ -60,7 +60,7 @@ export interface BlogInput {
 
 // Blog Service interface
 export interface BlogService {
-  getAllBlogs(): Promise<Blog[]>;
+  getAllBlogs(page?: number, limit?: number): Promise<{ blogs: Blog[]; pagination: PaginationInfo }>;
   getBlogById(id: string): Promise<Blog>;
   createBlog(formData: FormData): Promise<Blog>;
   updateBlog(id: string, blogData: BlogInput | FormData): Promise<Blog>;
@@ -76,6 +76,22 @@ interface ApiResponse<T> {
   data: T;
 }
 
+// Pagination type
+interface PaginationInfo {
+  total: number;
+  page: number;
+  pages: number;
+  limit: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+// Paginated API Response type
+interface PaginatedApiResponse<T> extends Omit<ApiResponse<T>, 'data'> {
+  data: T;
+  pagination: PaginationInfo;
+}
+
 const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
 
 /**
@@ -83,24 +99,28 @@ const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
  */
 const blogService: BlogService = {
   /**
-   * Get all blogs
-   * @returns Promise with array of blogs
+   * Get all blogs with pagination
+   * @param page Page number (default: 1)
+   * @param limit Items per page (default: 10)
+   * @returns Promise with array of blogs and pagination info
    */
-  getAllBlogs: async (): Promise<Blog[]> => {
+  getAllBlogs: async (page: number = 1, limit: number = 10): Promise<{ blogs: Blog[]; pagination: PaginationInfo }> => {
     try {
-      const response = await axios.get<ApiResponse<BackendBlog[]>>(`${API_URL}/blogs`);
-      
+      const response = await axios.get(
+        `${API_URL}/blogs?page=${page}&limit=${limit}`
+      );
+
       if (!response.data.success) {
         throw new Error(response.data.message || 'Failed to fetch blogs');
       }
-      
+
       // Transform backend data to frontend format
-      return response.data.data.map(blog => ({
+      const blogs = response.data.data.map((blog: BackendBlog) => ({
         id: blog._id,
         title: blog.title,
         content: blog.content,
-        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
-        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId.name : '') || '',
+        categoryId: typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId._id : blog.categoryId || '',
         status: blog.status,
         featured: blog.featured || false,
         image: blog.image,
@@ -115,6 +135,18 @@ const blogService: BlogService = {
           name: blog.author?.name || ''
         }
       }));
+
+      return {
+        blogs,
+        pagination: response.data.pagination || {
+          total: blogs.length,
+          page: 1,
+          pages: 1,
+          limit: limit,
+          hasNextPage: false,
+          hasPreviousPage: false
+        }
+      };
     } catch (error) {
       console.error('Error fetching blogs:', error);
       throw error;
@@ -133,15 +165,15 @@ const blogService: BlogService = {
       if (!response.data.success) {
         throw new Error(response.data.message || 'Failed to fetch blog');
       }
-      
+
       const blog = response.data.data;
       console.log("fullBlog 1", blog);
       return {
         id: blog._id,
         title: blog.title,
         content: blog.content,
-        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
-        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId.name : '') || '',
+        categoryId: typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId._id : blog.categoryId || '',
         status: blog.status,
         featured: blog.featured || false,
         image: blog.image,
@@ -178,14 +210,14 @@ const blogService: BlogService = {
       if (!response.data.success) {
         throw new Error(response.data.message || 'Failed to create blog');
       }
-      
+
       const blog = response.data.data;
       return {
         id: blog._id,
         title: blog.title,
         content: blog.content,
-        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
-        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId.name : '') || '',
+        categoryId: typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId._id : blog.categoryId || '',
         status: blog.status,
         image: blog.image,
         thumbnail: blog.thumbnail,
@@ -225,14 +257,14 @@ const blogService: BlogService = {
       if (!response.data.success) {
         throw new Error(response.data.message || 'Failed to update blog');
       }
-      
+
       const updatedBlog = response.data.data;
       return {
         id: updatedBlog._id,
         title: updatedBlog.title,
         content: updatedBlog.content,
-        category: updatedBlog.categoryName || (typeof updatedBlog.categoryId === 'object' ? updatedBlog.categoryId.name : ''),
-        categoryId: typeof updatedBlog.categoryId === 'object' ? updatedBlog.categoryId._id : updatedBlog.categoryId,
+        category: updatedBlog.categoryName || (typeof updatedBlog.categoryId === 'object' && updatedBlog.categoryId ? updatedBlog.categoryId.name : '') || '',
+        categoryId: typeof updatedBlog.categoryId === 'object' && updatedBlog.categoryId ? updatedBlog.categoryId._id : updatedBlog.categoryId || '',
         status: updatedBlog.status,
         image: updatedBlog.image,
         thumbnail: updatedBlog.thumbnail,
@@ -296,14 +328,14 @@ const blogService: BlogService = {
       if (!response.data.success) {
         throw new Error(response.data.message || 'Failed to update blog featured status');
       }
-      
+
       const blog = response.data.data;
       return {
         id: blog._id,
         title: blog.title,
         content: blog.content,
-        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
-        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId.name : '') || '',
+        categoryId: typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId._id : blog.categoryId || '',
         status: blog.status,
         featured: blog.featured || false,
         image: blog.image,
@@ -346,14 +378,14 @@ const blogService: BlogService = {
       if (!response.data.success) {
         throw new Error(response.data.message || 'Failed to update blog status');
       }
-      
+
       const blog = response.data.data;
       return {
         id: blog._id,
         title: blog.title,
         content: blog.content,
-        category: blog.categoryName || (typeof blog.categoryId === 'object' ? blog.categoryId.name : ''),
-        categoryId: typeof blog.categoryId === 'object' ? blog.categoryId._id : blog.categoryId,
+        category: blog.categoryName || (typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId.name : '') || '',
+        categoryId: typeof blog.categoryId === 'object' && blog.categoryId ? blog.categoryId._id : blog.categoryId || '',
         status: blog.status,
         featured: blog.featured || false,
         image: blog.image,

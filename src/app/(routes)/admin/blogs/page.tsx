@@ -18,13 +18,24 @@ const BlogsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    pages: 1,
+    limit: 10,
+    hasNextPage: false,
+    hasPreviousPage: false
+  });
 
-  const fetchBlogs = useCallback(async () => {
+  const fetchBlogs = useCallback(async (page: number = 1) => {
     try {
       setIsLoading(true);
       setError(null);
-      const data = await blogService.getAllBlogs();
-      setBlogs(data);
+      const { blogs: blogsData, pagination: paginationData } = await blogService.getAllBlogs(page, 10);
+      setBlogs(blogsData);
+      setPagination(paginationData);
+      setCurrentPage(page);
     } catch (error) {
       console.error('Error fetching blogs:', error);
       setError('Failed to load blogs. Please try again.');
@@ -34,12 +45,12 @@ const BlogsPage = () => {
     }
   }, []);
 
-  // Fetch blogs on component mount
+  // Fetch blogs on component mount or page change
   useEffect(() => {
     if (activeTab === 'all') {
-      fetchBlogs();
+      fetchBlogs(currentPage);
     }
-  }, [activeTab, fetchBlogs]);
+  }, [activeTab, currentPage, fetchBlogs]);
 
   // Blog edit handlers
   const handleEdit = (id: string) => {
@@ -65,7 +76,8 @@ const BlogsPage = () => {
   const handleDelete = async (id: string) => {
     try {
       await blogService.deleteBlog(id);
-      setBlogs((prev) => prev.filter((b) => b.id !== id));
+      // Refresh current page after deletion
+      fetchBlogs(currentPage);
       toast.success('Blog deleted successfully');
     } catch (error) {
       console.error('Error deleting blog:', error);
@@ -95,6 +107,11 @@ const BlogsPage = () => {
       console.error('Error toggling blog status:', error);
       toast.error('Failed to update blog status');
     }
+  };
+
+  // Handle page change
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
   };
 
   return (
@@ -131,7 +148,7 @@ const BlogsPage = () => {
       {activeTab !== 'edit' && (
         <Tabs
           tabs={[
-            { key: 'all', label: 'All Blogs', count: blogs.length },
+            { key: 'all', label: 'All Blogs', count: pagination.total || blogs.length },
             { key: 'categories', label: 'Blog Categories' },
             { key: 'authors', label: 'Authors' },
             { key: 'create', label: 'Create Blog' },
@@ -150,6 +167,8 @@ const BlogsPage = () => {
           onToggleStatus={handleToggleStatus}
           loading={isLoading}
           error={error}
+          pagination={pagination}
+          onPageChange={handlePageChange}
         />
       )}
 
