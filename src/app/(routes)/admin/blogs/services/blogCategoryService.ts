@@ -11,6 +11,8 @@ interface BackendBlogCategory {
   active: boolean;
   featured?: boolean;
   count?: number; // Added count property
+  thumbnailUrl?: string;
+  bannerUrl?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -23,6 +25,8 @@ export interface BlogCategory {
   description: string;
   active: boolean;
   featured?: boolean;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
 }
 
 export interface BlogCategoryInput {
@@ -30,6 +34,8 @@ export interface BlogCategoryInput {
   slug?: string;
   description: string;
   active: boolean;
+  thumbnail?: File;
+  banner?: File;
 }
 
 export interface BlogCategoryWithCount extends BlogCategory {
@@ -103,6 +109,8 @@ const blogCategoryService: BlogCategoryService = {
         description: category.description,
         active: category.active,
         featured: category.featured || false,
+        thumbnailUrl: category.thumbnailUrl,
+        bannerUrl: category.bannerUrl,
         count: category.count || 0 // Ensure count is always a number
       }));
     } catch (error) {
@@ -140,8 +148,24 @@ const blogCategoryService: BlogCategoryService = {
    */
   createCategory: async (category: BlogCategoryInput): Promise<BlogCategory> => {
     try {
-      const response = await axios.post(`${API_URL}/blog-categories`, category, {
-        headers: getAuthHeader()
+      const formData = new FormData();
+      formData.append('name', category.name);
+      formData.append('slug', category.slug || '');
+      formData.append('description', category.description);
+      formData.append('active', category.active.toString());
+
+      if (category.thumbnail) {
+        formData.append('thumbnail', category.thumbnail);
+      }
+      if (category.banner) {
+        formData.append('banner', category.banner);
+      }
+
+      const response = await axios.post(`${API_URL}/blog-categories`, formData, {
+        headers: {
+          ...getAuthHeader(),
+          'Content-Type': 'multipart/form-data'
+        }
       });
       return response.data.data;
     } catch (error) {
@@ -158,8 +182,24 @@ const blogCategoryService: BlogCategoryService = {
    */
   updateCategory: async (id: string, category: BlogCategoryInput): Promise<BlogCategory> => {
     try {
-      const response = await axios.put(`${API_URL}/blog-categories/${id}`, category, {
-        headers: getAuthHeader()
+      const formData = new FormData();
+      formData.append('name', category.name);
+      formData.append('slug', category.slug || '');
+      formData.append('description', category.description);
+      formData.append('active', category.active.toString());
+
+      if (category.thumbnail) {
+        formData.append('thumbnail', category.thumbnail);
+      }
+      if (category.banner) {
+        formData.append('banner', category.banner);
+      }
+
+      const response = await axios.put(`${API_URL}/blog-categories/${id}`, formData, {
+        headers: {
+          ...getAuthHeader(),
+          'Content-Type': 'multipart/form-data'
+        }
       });
       return response.data.data;
     } catch (error) {

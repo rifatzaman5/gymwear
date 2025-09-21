@@ -14,6 +14,41 @@ export interface HeroSectionData {
   updatedAt?: string;
 }
 
+export interface BlogData {
+  _id: string;
+  title: string;
+  content: string;
+  image: string;
+  thumbnail: string;
+  slug: string;
+  views: number;
+  createdAt: string;
+  updatedAt: string;
+  excerpt?: string;
+  readingTime?: number;
+  author?: {
+    name: string;
+    email: string;
+    avatar?: string;
+  };
+}
+
+export interface FeaturedCategoryWithBlog {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  blog: BlogData | null;
+}
+
+export interface FeaturedCategoryWithBlogs {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  blogs: BlogData[];
+}
+
 class HeroSectionService {
   async getActiveHeroSection(): Promise<HeroSectionData | null> {
     try {
@@ -46,6 +81,138 @@ class HeroSectionService {
     }
   }
 
+  async getFeaturedCategoriesWithBlog(): Promise<FeaturedCategoryWithBlog[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/blogs/featured-categories-withblog`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch featured categories: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to fetch featured categories');
+      }
+
+      const categories = data.data || [];
+
+      // Process each category's blog data
+      return categories.map((category: any) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        blog: category.blog ? {
+          ...category.blog,
+          // Ensure image URLs have full path if relative
+          image: category.blog.image?.startsWith('/uploads/')
+            ? `${API_BASE_URL}${category.blog.image}`
+            : category.blog.image,
+          thumbnail: category.blog.thumbnail?.startsWith('/uploads/')
+            ? `${API_BASE_URL}${category.blog.thumbnail}`
+            : category.blog.thumbnail,
+        } : null
+      }));
+    } catch (error) {
+      console.error('Error fetching featured categories with blog:', error);
+      throw error;
+    }
+  }
+
+  // New method to get featured categories with 6 blogs each
+  async getFeaturedCategoriesWithSixBlogs(): Promise<FeaturedCategoryWithBlogs[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/blogs/featured-categories`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch featured categories: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to fetch featured categories');
+      }
+
+      const categories = data.data || [];
+
+      // Process each category's blogs data
+      return categories.map((category: any) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        blogs: (category.blogs || []).map((blog: any) => ({
+          ...blog,
+          // Ensure image URLs have full path if relative
+          image: blog.image?.startsWith('/uploads/')
+            ? `${API_BASE_URL}${blog.image}`
+            : blog.image,
+          thumbnail: blog.thumbnail?.startsWith('/uploads/')
+            ? `${API_BASE_URL}${blog.thumbnail}`
+            : blog.thumbnail,
+        }))
+      }));
+    } catch (error) {
+      console.error('Error fetching featured categories with blogs:', error);
+      throw error;
+    }
+  }
+
+  async getFeaturedCategoriesWithBlogs(): Promise<any[]> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/blogs/featured-categories`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch featured categories: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to fetch featured categories');
+      }
+
+      const categories = data.data || [];
+
+      // Process each category's blogs data
+      return categories.map((category: any) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        blogs: (category.blogs || []).map((blog: any) => ({
+          ...blog,
+          // Ensure image URLs have full path if relative
+          image: blog.image?.startsWith('/uploads/')
+            ? `${API_BASE_URL}${blog.image}`
+            : blog.image,
+          thumbnail: blog.thumbnail?.startsWith('/uploads/')
+            ? `${API_BASE_URL}${blog.thumbnail}`
+            : blog.thumbnail,
+        }))
+      }));
+    } catch (error) {
+      console.error('Error fetching featured categories with blogs:', error);
+      throw error;
+    }
+  }
 }
 
 // Export a singleton instance

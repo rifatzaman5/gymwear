@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle, FiStar } from 'react-icons/fi';
-import CategoryModal, { type CategoryInput } from '../../products/components/CategoryModal';
+import CategoryModal, { type CategoryInput } from './CategoryModal';
 import blogCategoryService  from '../services/blogCategoryService';
 import { toast } from 'react-hot-toast';
 
@@ -16,6 +16,8 @@ export interface Category {
   description: string;
   active: boolean;
   featured?: boolean;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
 }
 
 // Extended interface that includes the count
@@ -98,6 +100,8 @@ export default function CategoriesTab() {
           slug: categoryData.slug || blogCategoryService.slugify(categoryData.name),
           description: categoryData.description,
           active: categoryData.active,
+          thumbnail: categoryData.thumbnail,
+          banner: categoryData.banner,
         });
         toast.success('Category created successfully');
       } else if (editingCategory) {
@@ -106,6 +110,8 @@ export default function CategoriesTab() {
           slug: categoryData.slug || blogCategoryService.slugify(categoryData.name),
           description: categoryData.description,
           active: categoryData.active,
+          thumbnail: categoryData.thumbnail,
+          banner: categoryData.banner,
         });
         toast.success('Category updated successfully');
       }
@@ -276,12 +282,21 @@ export default function CategoriesTab() {
               {categories.map((cat) => (
                 <li key={cat.id} className="py-4 flex items-center justify-between">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-sm font-semibold">
-                      {cat.name.charAt(0).toUpperCase()}
-                    </span>
+                    {cat.thumbnailUrl ? (
+                      <img
+                        src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${cat.thumbnailUrl}`}
+                        alt={cat.name}
+                        className="h-8 w-8 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-sm font-semibold">
+                        {cat.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
                     <div className="truncate">
                       <p className="text-sm font-medium text-gray-900 truncate">{cat.name}</p>
                       <p className="text-xs text-gray-500 truncate">/{cat.slug}</p>
+                      {cat.bannerUrl && <p className="text-xs text-gray-400">Has banner</p>}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
@@ -337,10 +352,12 @@ export default function CategoriesTab() {
         mode={categoryModalMode}
         initial={
           editingCategory
-            ? { 
-                name: editingCategory.name, 
-                description: editingCategory.description, 
-                active: editingCategory.active 
+            ? {
+                name: editingCategory.name,
+                description: editingCategory.description,
+                active: editingCategory.active,
+                thumbnailUrl: editingCategory.thumbnailUrl,
+                bannerUrl: editingCategory.bannerUrl
               }
             : undefined
         }
