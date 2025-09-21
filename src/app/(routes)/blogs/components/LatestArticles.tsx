@@ -1,10 +1,30 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { blogService, type BlogData } from "../services/blogService";
 
 const LatestArticles: React.FC = () => {
+  const [blogs, setBlogs] = useState<BlogData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLatestBlogs = async () => {
+      try {
+        setIsLoading(true);
+        const latestBlogs = await blogService.getLatestBlogs(4);
+        setBlogs(latestBlogs);
+      } catch (error) {
+        console.error('Error fetching latest blogs:', error);
+        setBlogs([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchLatestBlogs();
+  }, []);
   return (
     <section className="px-4 sm:px-6 lg:px-20 py-12 sm:py-16 lg:py-20 gym-blog-custom-bg-dark text-white">
       <div className="mx-auto">
@@ -25,135 +45,63 @@ const LatestArticles: React.FC = () => {
           </a>
         </div>
 
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex justify-center py-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-green-500"></div>
+          </div>
+        )}
+
         {/* Articles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Link href="/blogs-detail" className="block">
-            <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
-              <div className="relative h-40 overflow-hidden">
-                <Image
-                  src="/images/gym-blog-1.svg"
-                  alt="Recovery Tips"
-                  fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3">
-                  <span className="bg-green-500 text-white px-2 py-1 rounded text-xs font-bold uppercase">
-                    Recovery
-                  </span>
-                </div>
+        {!isLoading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {blogs.length > 0 ? (
+              blogs.map((blog, index) => (
+                <Link href={`/blogs/${blog.slug}`} key={blog._id} className="block">
+                  <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
+                    <div className="relative h-40 overflow-hidden">
+                      <Image
+                        src={blog.thumbnail || blog.image || "/images/gym-blog-1.svg"}
+                        alt={blog.title}
+                        fill
+                        className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                      <div className="absolute top-3 left-3">
+                        <span className={`${
+                          index === 0 ? 'bg-green-500' :
+                          index === 1 ? 'bg-orange-500' :
+                          index === 2 ? 'bg-purple-500' :
+                          'bg-red-500'
+                        } text-white px-2 py-1 rounded text-xs font-bold uppercase`}>
+                          {blog.categoryId?.name || 'Article'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
+                        {blog.title}
+                      </h3>
+                      <div
+                        className="text-gray-400 text-sm mb-3 line-clamp-2"
+                        dangerouslySetInnerHTML={{
+                          __html: blog.content?.replace(/<[^>]*>/g, '').substring(0, 100) + '...'
+                        }}
+                      />
+                      <div className="flex items-center justify-between text-xs text-gray-500">
+                        <span>{blogService.estimateReadingTime(blog.content)}</span>
+                        <span>{blogService.formatTimeAgo(blog.createdAt)}</span>
+                      </div>
+                    </div>
+                  </article>
+                </Link>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-8">
+                <p className="text-gray-300">No latest articles available.</p>
               </div>
-              <div className="p-4">
-                <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
-                  5 Recovery Hacks That Actually Work
-                </h3>
-                <p className="text-gray-400 text-sm mb-3 line-clamp-2">
-                  Science-backed recovery strategies to maximize your gains and
-                  minimize fatigue.
-                </p>
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <span>3 min read</span>
-                  <span>2 days ago</span>
-                </div>
-              </div>
-            </article>
-          </Link>
-
-          <Link href="/blogs-detail" className="block">
-            <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
-              <div className="relative h-40 overflow-hidden">
-                <Image
-                  src="/images/gym-blog-2.svg"
-                  alt="Home Gym Setup"
-                  width={400}
-                  height={160}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3">
-                  <span className="bg-orange-500 text-white px-2 py-1 rounded text-xs font-bold uppercase">
-                    Home Gym
-                  </span>
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
-                  Build a Home Gym Under $500
-                </h3>
-                <p className="text-gray-400 text-sm mb-3 line-clamp-2">
-                  Essential equipment for creating an effective home workout
-                  space on a budget.
-                </p>
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <span>5 min read</span>
-                  <span>4 days ago</span>
-                </div>
-              </div>
-            </article>
-          </Link>
-
-          <Link href="/blogs-detail" className="block">
-            <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
-              <div className="relative h-40 overflow-hidden">
-                <Image
-                  src="/images/gym-blog-3.svg"
-                  alt="Mental Health & Fitness"
-                  width={400}
-                  height={160}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3">
-                  <span className="bg-purple-500 text-white px-2 py-1 rounded text-xs font-bold uppercase">
-                    Mental Health
-                  </span>
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
-                  Fitness for Mental Wellness
-                </h3>
-                <p className="text-gray-400 text-sm mb-3 line-clamp-2">
-                  How exercise becomes a powerful tool for managing stress and
-                  anxiety.
-                </p>
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <span>6 min read</span>
-                  <span>1 week ago</span>
-                </div>
-              </div>
-            </article>
-          </Link>
-
-          <Link href="/blogs-detail" className="block">
-            <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
-              <div className="relative h-40 overflow-hidden">
-                <Image
-                  src="/images/gym-blog-1.svg"
-                  alt="Beginner Mistakes"
-                  width={400}
-                  height={160}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3">
-                  <span className="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold uppercase">
-                    Beginner Tips
-                  </span>
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="font-semibold text-sm mb-2 group-hover:gym-blog-custom-text-green transition-colors line-clamp-2">
-                  10 Gym Mistakes to Avoid
-                </h3>
-                <p className="text-gray-400 text-sm mb-3 line-clamp-2">
-                  Common pitfalls that prevent beginners from reaching their
-                  fitness goals.
-                </p>
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <span>4 min read</span>
-                  <span>1 week ago</span>
-                </div>
-              </div>
-            </article>
-          </Link>
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,5 +1,45 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
 
+// Backend response interfaces
+interface BackendBlogData {
+  _id: string;
+  title: string;
+  content: string;
+  image: string;
+  thumbnail: string;
+  slug: string;
+  views: number;
+  createdAt: string;
+  updatedAt: string;
+  excerpt?: string;
+  readingTime?: number;
+  author?: {
+    name: string;
+    email: string;
+    avatar?: string;
+  };
+}
+
+interface BackendCategoryWithBlog {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
+  blog: BackendBlogData | null;
+}
+
+interface BackendCategoryWithBlogs {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  thumbnailUrl?: string;
+  bannerUrl?: string;
+  blogs: BackendBlogData[];
+}
+
 export interface HeroSectionData {
   id?: string;
   title: string;
@@ -107,7 +147,7 @@ class HeroSectionService {
       const categories = data.data || [];
 
       // Process each category's blog data
-      return categories.map((category: any) => ({
+      return categories.map((category: BackendCategoryWithBlog) => ({
         id: category.id,
         name: category.name,
         slug: category.slug,
@@ -152,7 +192,7 @@ class HeroSectionService {
       const categories = data.data || [];
 
       // Process each category's blogs data
-      return categories.map((category: any) => ({
+      return categories.map((category: BackendCategoryWithBlogs) => ({
         id: category.id,
         name: category.name,
         slug: category.slug,
@@ -163,7 +203,7 @@ class HeroSectionService {
         bannerUrl: category.bannerUrl?.startsWith('/uploads/')
           ? `${API_BASE_URL}${category.bannerUrl}`
           : category.bannerUrl,
-        blogs: (category.blogs || []).map((blog: any) => ({
+        blogs: (category.blogs || []).map((blog: BackendBlogData) => ({
           ...blog,
           // Ensure image URLs have full path if relative
           image: blog.image?.startsWith('/uploads/')
@@ -180,7 +220,7 @@ class HeroSectionService {
     }
   }
 
-  async getFeaturedCategoriesWithBlogs(): Promise<any[]> {
+  async getFeaturedCategoriesWithBlogs(): Promise<FeaturedCategoryWithBlogs[]> {
     try {
       const response = await fetch(`${API_BASE_URL}/blogs/featured-categories`, {
         method: 'GET',
@@ -202,7 +242,7 @@ class HeroSectionService {
       const categories = data.data || [];
 
       // Process each category's blogs data
-      return categories.map((category: any) => ({
+      return categories.map((category: BackendCategoryWithBlogs) => ({
         id: category.id,
         name: category.name,
         slug: category.slug,
@@ -213,7 +253,7 @@ class HeroSectionService {
         bannerUrl: category.bannerUrl?.startsWith('/uploads/')
           ? `${API_BASE_URL}${category.bannerUrl}`
           : category.bannerUrl,
-        blogs: (category.blogs || []).map((blog: any) => ({
+        blogs: (category.blogs || []).map((blog: BackendBlogData) => ({
           ...blog,
           // Ensure image URLs have full path if relative
           image: blog.image?.startsWith('/uploads/')
