@@ -3,12 +3,13 @@
 import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { Settings, Bell, Shield, Image as ImageIcon } from 'lucide-react';
+import { Settings, Bell, Shield, Image as ImageIcon, Link2 } from 'lucide-react';
 
 import GeneralSettings from './components/GeneralSettings';
 import NotificationSettings from './components/NotificationSettings';
 import SecuritySettings from './components/SecuritySettings';
 import LogoUpload from './components/LogoUpload';
+import SocialLinks from './components/SocialLinks';
 import { settingsService, SettingsData } from './services/settingsService';
 
 
@@ -38,21 +39,8 @@ export default function SettingsPage() {
   const updateSettings = async (updateData: Partial<SettingsData>) => {
     try {
       setIsLoading(true);
-      const response = await fetch('/api/settings', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: JSON.stringify(updateData),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update settings');
-      }
-
-      const data = await response.json();
-      setSettings(data.data || data);
+      const data = await settingsService.updateSettings(updateData);
+      setSettings(data);
       toast.success('Settings updated successfully');
     } catch (error) {
       console.error('Error updating settings:', error);
@@ -65,22 +53,7 @@ export default function SettingsPage() {
   const uploadLogo = async (file: File) => {
     try {
       setIsLoading(true);
-      const formData = new FormData();
-      formData.append('logo', file);
-
-      const response = await fetch('/api/settings/logo', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-        },
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to upload logo');
-      }
-
-      const data = await response.json();
+      const data = await settingsService.uploadLogo(file);
       setSettings(prev => prev ? { ...prev, logoUrl: data.logoUrl } : null);
       toast.success('Logo uploaded successfully');
     } catch (error) {
@@ -94,17 +67,7 @@ export default function SettingsPage() {
   const removeLogo = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch('/api/settings/logo', {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to remove logo');
-      }
-
+      await settingsService.removeLogo();
       setSettings(prev => prev ? { ...prev, logoUrl: '' } : null);
       toast.success('Logo removed successfully');
     } catch (error) {
@@ -122,19 +85,8 @@ export default function SettingsPage() {
 
     try {
       setIsLoading(true);
-      const response = await fetch('/api/settings/reset', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to reset settings');
-      }
-
-      const data = await response.json();
-      setSettings(data.data || data);
+      const data = await settingsService.resetSettings();
+      setSettings(data);
       toast.success('Settings reset to defaults');
     } catch (error) {
       console.error('Error resetting settings:', error);
@@ -173,7 +125,7 @@ export default function SettingsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="general" className="flex items-center gap-2">
             <Settings className="h-4 w-4" />
             General
@@ -181,6 +133,10 @@ export default function SettingsPage() {
           <TabsTrigger value="logo" className="flex items-center gap-2">
             <ImageIcon className="h-4 w-4" />
             Logo
+          </TabsTrigger>
+          <TabsTrigger value="social" className="flex items-center gap-2">
+            <Link2 className="h-4 w-4" />
+            Social Links
           </TabsTrigger>
           <TabsTrigger value="notifications" className="flex items-center gap-2">
             <Bell className="h-4 w-4" />
@@ -205,6 +161,14 @@ export default function SettingsPage() {
             currentLogo={settings.logoUrl}
             onUpload={uploadLogo}
             onRemove={removeLogo}
+            isLoading={isLoading}
+          />
+        </TabsContent>
+
+        <TabsContent value="social">
+          <SocialLinks
+            settings={settings}
+            onUpdate={updateSettings}
             isLoading={isLoading}
           />
         </TabsContent>

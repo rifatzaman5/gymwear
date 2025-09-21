@@ -12,6 +12,9 @@ interface SettingsData {
   twoFactorAuth: boolean;
   isActive: boolean;
   version: string;
+  youtubeUrl?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
 }
 
 class SettingsService {
@@ -46,7 +49,10 @@ class SettingsService {
     try {
       const response = await fetch(`${API_BASE_URL}/settings`, {
         method: 'PUT',
-        headers: getAuthHeader(),
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader(),
+        },
         body: JSON.stringify(updateData),
       });
 
