@@ -62,7 +62,7 @@ interface ApiResponse<T> {
   data: T;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 // Helper function to get auth headers
 

@@ -37,7 +37,7 @@ export default function CategoriesTab({ categories, onEdit, onDelete, onToggleAc
 
   const getImageSrc = (thumbnailUrl: string) => {
     return thumbnailUrl.startsWith('/') 
-      ? `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${thumbnailUrl}` 
+      ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${thumbnailUrl}` 
       : thumbnailUrl;
   };
 

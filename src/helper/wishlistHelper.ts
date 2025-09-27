@@ -66,7 +66,7 @@ class WishlistHelper {
   private async addToWishlistDatabase(userId: string, item: WishlistItem): Promise<boolean | string> {
     try {
       const token = getAuthToken();
-      const apiUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}/api/wishlist`;
+      const apiUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/wishlist`;
       
       console.log('❤️ Adding to wishlist database:');
       console.log('- API URL:', apiUrl);
@@ -97,7 +97,7 @@ class WishlistHelper {
         try {
           const jsonData = JSON.parse(responseData);
           console.log('- Response data (parsed JSON):', jsonData);
-        } catch (parseError) {
+        } catch  {
           console.log('- Response data is not valid JSON');
         }
       } catch (textError) {
@@ -121,7 +121,7 @@ class WishlistHelper {
               isAlreadyInWishlist = true;
             }
           }
-        } catch (parseError) {
+        } catch {
           // If parsing fails, use the raw response
           if (responseData && responseData.length > 0) {
             errorMessage = responseData;
@@ -142,9 +142,9 @@ class WishlistHelper {
     } catch (error) {
       console.error('❌ Error adding to wishlist in database:', error);
       console.error('❌ Error details:', {
-        message: (error as any)?.message,
-        stack: (error as any)?.stack,
-        name: (error as any)?.name
+        message: (error as Error)?.message,
+        stack: (error as Error)?.stack,
+        name: (error as Error)?.name
       });
       return false;
     }
@@ -154,7 +154,7 @@ class WishlistHelper {
   private async removeFromWishlistDatabase(userId: string, productId: string): Promise<boolean> {
     try {
       const token = getAuthToken();
-      const apiUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}/api/wishlist/${productId}`;
+      const apiUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/wishlist/${productId}`;
       
       console.log('💔 Removing from wishlist database:');
       console.log('- API URL:', apiUrl);

@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 import { getAuthHeader } from "@/helper/helper";
 
 export interface BlogHeroData {
@@ -34,7 +34,7 @@ class BlogHeroService {
       const data = await response.json();
       const heroes = data.data || data;
       // Map _id to id for consistency
-      return heroes.map((hero: any) => ({
+      return heroes.map((hero: BlogHeroData) => ({
         ...hero,
         id: hero._id || hero.id
       }));

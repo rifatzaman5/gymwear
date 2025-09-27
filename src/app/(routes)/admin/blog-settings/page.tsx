@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -192,18 +193,20 @@ export default function BlogSettingsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   {hero.backgroundImage && (
-                    <div className="w-20 h-12 rounded overflow-hidden border">
-                      <img
-                        src={`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000'}${hero.backgroundImage}`}
+                    <div className="w-20 h-12 rounded overflow-hidden border relative">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${hero.backgroundImage}`}
                         alt="Background"
-                        className="w-full h-full object-cover"
+                        fill
+                        className="object-cover"
+                        sizes="80px"
                       />
                     </div>
                   )}
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleToggleActive(hero.id || hero._id)}
+                    onClick={() => handleToggleActive((hero.id || hero._id || '').toString())}
                     disabled={isLoading}
                   >
                     {hero.isActive ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -218,7 +221,7 @@ export default function BlogSettingsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleDelete(hero.id || hero._id)}
+                    onClick={() => handleDelete((hero.id || hero._id || '').toString())}
                     disabled={isLoading}
                   >
                     <Trash2 className="h-4 w-4" />

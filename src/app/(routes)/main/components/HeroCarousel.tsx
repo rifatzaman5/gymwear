@@ -133,7 +133,7 @@ const HeroCarousel: React.FC = () => {
           >
             <div
               className="hero-background-image"
-              style={{ backgroundImage: `url('${slide.imageUrl.startsWith("http") ? slide.imageUrl : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${slide.imageUrl}`}')` }}
+              style={{ backgroundImage: `url('${slide.imageUrl.startsWith("http") ? slide.imageUrl : `${process.env.NEXT_PUBLIC_BACKEND_URL}${slide.imageUrl}`}')` }}
               role="img"
               aria-label={slide.ariaLabel || slide.title}
             >

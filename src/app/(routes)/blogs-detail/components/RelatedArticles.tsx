@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { blogDetailService, type BlogDetailData } from "../services/blogDetailService";
+import Newsletter from "./Newsletter";
 
 interface RelatedArticle {
   id: string;
@@ -214,30 +215,10 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
         </div>
 
         {/* Newsletter Signup Section */}
-        <div className="mt-16 gym-blog-custom-bg-darker rounded-2xl p-8 lg:p-12 text-center">
-          <h3 className="font-montserrat font-bold text-2xl lg:text-3xl text-white mb-4">
-            Never Miss a Workout
-          </h3>
-          <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
-            Get the latest fitness tips, workout routines, and nutrition advice delivered straight to your inbox every week.
-          </p>
-          <form className="max-w-md mx-auto flex gap-4">
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              className="flex-1 px-4 py-3 gym-blog-custom-bg-dark text-white rounded-lg border border-gray-600 focus:border-gym-green focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="gym-blog-custom-bg-green text-black px-6 py-3 rounded-lg font-semibold hover:scale-105 transition-all duration-300 whitespace-nowrap"
-            >
-              Subscribe
-            </button>
-          </form>
-          <p className="text-gray-400 text-sm mt-4">
-            Join 10,000+ fitness enthusiasts. Unsubscribe anytime.
-          </p>
-        </div>
+        <Newsletter
+          source="blog-related-articles"
+          className="mt-16"
+        />
       </div>
     </section>
   );

@@ -26,7 +26,7 @@ export default function HeroSlideForm({ slide, onSubmit, onCancel, loading = fal
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>(
-    slide?.imageUrl ? (slide.imageUrl.startsWith("http") ? slide.imageUrl : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${slide.imageUrl}`) : ""
+    slide?.imageUrl ? (slide.imageUrl.startsWith("http") ? slide.imageUrl : `${process.env.NEXT_PUBLIC_BACKEND_URL}${slide.imageUrl}`) : ""
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);

@@ -78,13 +78,13 @@ export default function ProductForm({
     thumbnailUrl: initialData.thumbnailUrl 
       ? (initialData.thumbnailUrl.startsWith('http') 
           ? initialData.thumbnailUrl 
-          : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${initialData.thumbnailUrl}`)
+          : `${process.env.NEXT_PUBLIC_BACKEND_URL}${initialData.thumbnailUrl}`)
       : initialData.thumbnailUrl,
     bannerUrls: Array.isArray(initialData.bannerUrls)
       ? initialData.bannerUrls.map((url: string) => 
           url.startsWith('http') 
             ? url 
-            : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${url}`)
+            : `${process.env.NEXT_PUBLIC_BACKEND_URL}${url}`)
       : initialData.bannerUrls,
     metaTitle: (initialData as ExtendedProduct)?.metaTitle || "",
     metaDescription: (initialData as ExtendedProduct)?.metaDescription || "",
@@ -115,31 +115,17 @@ export default function ProductForm({
   const isVariant = form.productType === "variant";
   const slug = useMemo(() => slugify(form.name), [form.name]);
   
-  // Helper to ensure URL has backend prefix for display
-  // const ensureFullUrl = (url: string): string => {
-  //   if (!url) return url;
-  //   if (url.startsWith('http')) return url;
-  //   if (url.startsWith('blob:')) return url;
-  //   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
-  //   return `${backendUrl}${url}`;
-  // };
   
   // Helper to clean URL for sending to backend (remove domain, keep relative path)
   const cleanUrlForBackend = (url: string): string => {
     if (!url) return url;
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || '';
     let cleanUrl = url;
-    if (cleanUrl.startsWith(backendUrl)) {
+    if (backendUrl && cleanUrl.startsWith(backendUrl)) {
       cleanUrl = cleanUrl.replace(backendUrl, '');
-    } else if (cleanUrl.startsWith('http://localhost:4000')) {
-      cleanUrl = cleanUrl.replace('http://localhost:4000', '');
-    } else if (cleanUrl.startsWith('http://localhost:3000')) {
-      // Sometimes URLs might have frontend port by mistake
-      cleanUrl = cleanUrl.replace('http://localhost:3000', '');
     }
     return cleanUrl.startsWith('/') ? cleanUrl : `/${cleanUrl}`;
   };
-  
   // Initialize form data from initialData for edit mode
   useEffect(() => {
     if (mode === "edit" && initialData) {
@@ -152,7 +138,7 @@ export default function ProductForm({
         
         // Initialize colorMedia from existing product data
         if (initialData.colorMedia && typeof initialData.colorMedia === 'object') {
-          const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+          const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
           const colorMediaData: Record<string, ColorMediaData> = {};
           Object.entries(initialData.colorMedia).forEach(([color, media]) => {
             if (media && typeof media === 'object') {

@@ -356,13 +356,13 @@ export default function BlogForm({
   const currentImageUrl = coverImage 
     ? coverImage.preview 
     : form.image 
-    ? form.image.startsWith('/') ? `http://localhost:4000${form.image}` : form.image
+    ? form.image.startsWith('/') ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${form.image}` : form.image
     : '';
 
   const currentThumbnailUrl = thumbnailImage
     ? thumbnailImage.preview
     : form.thumbnail
-    ? form.thumbnail.startsWith('/') ? `http://localhost:4000${form.thumbnail}` : form.thumbnail
+    ? form.thumbnail.startsWith('/') ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${form.thumbnail}` : form.thumbnail
     : '';
 
   return (

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Author, blogDetailService, type BlogDetailData } from "../services/blogDetailService";
+import Newsletter from "./Newsletter";
 
 interface SidebarAuthor {
   name: string;
@@ -225,27 +226,11 @@ const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Newsletter Signup */}
-      <div className="gym-blog-custom-bg-darker rounded-2xl p-6">
-        <h3 className="font-montserrat font-bold text-xl mb-4 text-white">
-          Stay Updated
-        </h3>
-        <p className="text-gray-300 text-sm mb-4">
-          Get the latest fitness tips and workout routines delivered to your inbox.
-        </p>
-        <form className="space-y-3">
-          <input
-            type="email"
-            placeholder="Enter your email"
-            className="w-full px-4 py-3 gym-blog-custom-bg-dark text-white rounded-lg border border-gray-600 focus:border-gym-green focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="w-full gym-blog-custom-bg-green text-black py-3 rounded-lg font-semibold hover:scale-105 transition-all duration-300"
-          >
-            Subscribe
-          </button>
-        </form>
-      </div>
+      <Newsletter
+        source="blog-sidebar"
+        title="Stay Updated"
+        description="Get the latest fitness tips and workout routines delivered to your inbox."
+      />
 
       {/* Related Articles */}
       <div className="gym-blog-custom-bg-darker rounded-2xl p-6">

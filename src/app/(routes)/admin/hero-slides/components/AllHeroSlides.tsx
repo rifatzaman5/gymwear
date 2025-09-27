@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiEye, FiEyeOff, FiMove } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiX, FiEye } from "react-icons/fi";
 import { HeroSlide } from "../services/heroAdminService";
 
 interface AllHeroSlidesProps {
@@ -197,7 +197,7 @@ export default function AllHeroSlides({ slides, onEdit, onDelete, onToggleStatus
               {/* Image */}
               <div className="relative h-48 bg-gray-200">
                 <Image
-                  src={slide.imageUrl.startsWith("http") ? slide.imageUrl : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${slide.imageUrl}`}
+                  src={slide.imageUrl.startsWith("http") ? slide.imageUrl : `${process.env.NEXT_PUBLIC_BACKEND_URL}${slide.imageUrl}`}
                   alt={slide.title}
                   fill
                   className="object-cover"

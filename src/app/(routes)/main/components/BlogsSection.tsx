@@ -43,7 +43,7 @@ const BlogsSection: React.FC = () => {
     if (!imagePath) return '/images/hero.svg'; // fallback image
     if (imagePath.startsWith('http')) return imagePath;
     
-    const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+    const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
     return `${baseUrl}${imagePath.startsWith('/') ? imagePath : `/${imagePath}`}`;
   };
 

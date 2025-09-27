@@ -271,7 +271,7 @@ export default function AllBlogs({
                             <div className="flex-shrink-0 h-10 w-10 relative">
                               {blog.thumbnail ? (
                                 <Image
-                                  src={blog.thumbnail.startsWith("http") ? blog.thumbnail : `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${blog.thumbnail}`}
+                                  src={blog.thumbnail.startsWith("http") ? blog.thumbnail : `${process.env.NEXT_PUBLIC_BACKEND_URL}${blog.thumbnail}`}
                                   alt={blog.title}
                                   fill
                                   className="object-cover rounded-md"

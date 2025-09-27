@@ -86,13 +86,9 @@ interface PaginationInfo {
   hasPreviousPage: boolean;
 }
 
-// Paginated API Response type
-interface PaginatedApiResponse<T> extends Omit<ApiResponse<T>, 'data'> {
-  data: T;
-  pagination: PaginationInfo;
-}
 
-const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+
+const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 /**
  * Service for managing blogs

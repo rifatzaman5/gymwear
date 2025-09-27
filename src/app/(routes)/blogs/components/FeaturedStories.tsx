@@ -171,7 +171,7 @@ const FeaturedStories: React.FC = () => {
                         <div className="relative h-48 overflow-hidden">
                           <Image
                             src={blog.thumbnail?.startsWith('/uploads/')
-                              ? `${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000'}${blog.thumbnail}`
+                              ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${blog.thumbnail}`
                               : blog.thumbnail || "/images/gym-blog-1.svg"}
                             alt={blog.title}
                             fill

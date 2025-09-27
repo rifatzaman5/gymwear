@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getAuthHeader } from '@/helper/helper';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 export interface HeroSlide {
   _id: string;

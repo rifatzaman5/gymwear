@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 
 export interface CategoryInput {
   name: string;
@@ -110,22 +111,30 @@ export default function CategoryModal({ open, mode, initial, onClose, onSubmit }
                 {/* Show current image preview if editing */}
                 {mode === "edit" && initial?.thumbnailUrl && !thumbnail && (
                   <div className="mt-1 mb-2">
-                    <img
-                      src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${initial.thumbnailUrl}`}
-                      alt="Current thumbnail"
-                      className="h-16 w-16 rounded object-cover border"
-                    />
+                    <div className="relative h-16 w-16 rounded border overflow-hidden">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${initial.thumbnailUrl}`}
+                        alt="Current thumbnail"
+                        fill
+                        className="object-cover"
+                        sizes="64px"
+                      />
+                    </div>
                     <p className="text-xs text-gray-500 mt-1">Current thumbnail</p>
                   </div>
                 )}
                 {/* Show new file preview */}
                 {thumbnail && (
                   <div className="mt-1 mb-2">
-                    <img
-                      src={URL.createObjectURL(thumbnail)}
-                      alt="New thumbnail preview"
-                      className="h-16 w-16 rounded object-cover border"
-                    />
+                    <div className="relative h-16 w-16 rounded border overflow-hidden">
+                      <Image
+                        src={URL.createObjectURL(thumbnail)}
+                        alt="New thumbnail preview"
+                        fill
+                        className="object-cover"
+                        sizes="64px"
+                      />
+                    </div>
                     <p className="text-xs text-gray-500 mt-1">New thumbnail preview</p>
                   </div>
                 )}
@@ -143,22 +152,30 @@ export default function CategoryModal({ open, mode, initial, onClose, onSubmit }
                 {/* Show current banner preview if editing */}
                 {mode === "edit" && initial?.bannerUrl && !banner && (
                   <div className="mt-1 mb-2">
-                    <img
-                      src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${initial.bannerUrl}`}
-                      alt="Current banner"
-                      className="h-16 w-32 rounded object-cover border"
-                    />
+                    <div className="relative h-16 w-32 rounded border overflow-hidden">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${initial.bannerUrl}`}
+                        alt="Current banner"
+                        fill
+                        className="object-cover"
+                        sizes="128px"
+                      />
+                    </div>
                     <p className="text-xs text-gray-500 mt-1">Current banner</p>
                   </div>
                 )}
                 {/* Show new banner preview */}
                 {banner && (
                   <div className="mt-1 mb-2">
-                    <img
-                      src={URL.createObjectURL(banner)}
-                      alt="New banner preview"
-                      className="h-16 w-32 rounded object-cover border"
-                    />
+                    <div className="relative h-16 w-32 rounded border overflow-hidden">
+                      <Image
+                        src={URL.createObjectURL(banner)}
+                        alt="New banner preview"
+                        fill
+                        className="object-cover"
+                        sizes="128px"
+                      />
+                    </div>
                     <p className="text-xs text-gray-500 mt-1">New banner preview</p>
                   </div>
                 )}

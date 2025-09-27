@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { FiEdit2, FiTrash2, FiCheckCircle, FiXCircle, FiStar } from 'react-icons/fi';
 import CategoryModal, { type CategoryInput } from './CategoryModal';
 import blogCategoryService  from '../services/blogCategoryService';
@@ -285,11 +286,15 @@ export default function CategoriesTab() {
                     {/* Thumbnail */}
                     <div className="flex-shrink-0">
                       {cat.thumbnailUrl ? (
-                        <img
-                          src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${cat.thumbnailUrl}`}
-                          alt={cat.name}
-                          className="h-12 w-12 rounded-full object-cover border-2 border-gray-200"
-                        />
+                        <div className="relative h-12 w-12 rounded-full border-2 border-gray-200 overflow-hidden">
+                          <Image
+                            src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${cat.thumbnailUrl}`}
+                            alt={cat.name}
+                            fill
+                            className="object-cover"
+                            sizes="48px"
+                          />
+                        </div>
                       ) : (
                         <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 text-lg font-semibold border-2 border-gray-200">
                           {cat.name.charAt(0).toUpperCase()}
@@ -353,11 +358,13 @@ export default function CategoriesTab() {
                       {/* Banner Image */}
                       {cat.bannerUrl && (
                         <div className="mt-3">
-                          <div className="relative">
-                            <img
-                              src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${cat.bannerUrl}`}
+                          <div className="relative w-full h-24 rounded-lg border border-gray-200 overflow-hidden">
+                            <Image
+                              src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${cat.bannerUrl}`}
                               alt={`${cat.name} banner`}
-                              className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                              fill
+                              className="object-cover"
+                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                             />
                             <div className="absolute top-2 left-2">
                               <span className="bg-black bg-opacity-50 text-white px-2 py-1 rounded text-xs">

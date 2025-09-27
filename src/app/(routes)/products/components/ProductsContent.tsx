@@ -168,7 +168,7 @@ export default function ProductsContent() {
               <Link href={`/product-detail/${product._id}`}>
                 <div className="relative h-64 bg-gray-100">
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}${
+                    src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${
                       product.productType === 'variant' && product.colorMedia
                         ? Object.values(product.colorMedia)[0]?.thumbnailUrl
                         : product.thumbnailUrl || '/images/placeholder.png'

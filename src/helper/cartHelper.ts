@@ -91,7 +91,7 @@ class CartHelper {
   private async addToCartDatabase(userId: string, item: CartItem): Promise<boolean> {
     try {
       const token = getAuthToken();
-      const apiUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}/api/cart`;
+      const apiUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/cart`;
       
       console.log('🛒 Adding to cart database:');
       console.log('- API URL:', apiUrl);
