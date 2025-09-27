@@ -75,40 +75,40 @@ const BlogDetailPage = () => {
     targetMuscles: ["Chest", "Shoulders", "Triceps"]
   };
 
-  const exercises = [
-    {
-      name: "Barbell Bench Press",
-      image: "/images/gym-2.svg",
-      sets: "4 sets",
-      reps: "6-8 reps",
-      rest: "3-4 min",
-      tips: "Keep your feet planted, core tight, and control the descent. Drive through your feet on the press."
-    },
-    {
-      name: "Overhead Press",
-      image: "/images/gym-3.svg",
-      sets: "4 sets",
-      reps: "8-10 reps",
-      rest: "2-3 min",
-      tips: "Keep your core braced and avoid arching your back. Press the bar in a straight line overhead."
-    },
-    {
-      name: "Incline Dumbbell Press",
-      image: "/images/gym-4.svg",
-      sets: "3 sets",
-      reps: "10-12 reps",
-      rest: "2-3 min",
-      tips: "Set the bench to 30-45 degrees. Focus on squeezing your chest at the top of the movement."
-    },
-    {
-      name: "Dips",
-      image: "/images/gym-5.svg",
-      sets: "3 sets",
-      reps: "8-12 reps",
-      rest: "2 min",
-      tips: "Lean slightly forward to target the chest more. Keep your elbows close to your body."
-    }
-  ];
+  // const exercises = [
+  //   {
+  //     name: "Barbell Bench Press",
+  //     image: "/images/gym-2.svg",
+  //     sets: "4 sets",
+  //     reps: "6-8 reps",
+  //     rest: "3-4 min",
+  //     tips: "Keep your feet planted, core tight, and control the descent. Drive through your feet on the press."
+  //   },
+  //   {
+  //     name: "Overhead Press",
+  //     image: "/images/gym-3.svg",
+  //     sets: "4 sets",
+  //     reps: "8-10 reps",
+  //     rest: "2-3 min",
+  //     tips: "Keep your core braced and avoid arching your back. Press the bar in a straight line overhead."
+  //   },
+  //   {
+  //     name: "Incline Dumbbell Press",
+  //     image: "/images/gym-4.svg",
+  //     sets: "3 sets",
+  //     reps: "10-12 reps",
+  //     rest: "2-3 min",
+  //     tips: "Set the bench to 30-45 degrees. Focus on squeezing your chest at the top of the movement."
+  //   },
+  //   {
+  //     name: "Dips",
+  //     image: "/images/gym-5.svg",
+  //     sets: "3 sets",
+  //     reps: "8-12 reps",
+  //     rest: "2 min",
+  //     tips: "Lean slightly forward to target the chest more. Keep your elbows close to your body."
+  //   }
+  // ];
 
   return (
     <div className="min-h-screen gym-blog-custom-bg-dark text-white">
