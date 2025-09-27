@@ -1,16 +1,15 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 
-interface Exercise {
-  name: string;
-  image: string;
-  sets: string;
-  reps: string;
-  rest: string;
-  tips: string;
-}
+// interface Exercise {
+//   name: string;
+//   image: string;
+//   sets: string;
+//   reps: string;
+//   rest: string;
+//   tips: string;
+// }
 
 interface MainContentProps {
   content: string;
@@ -20,96 +19,57 @@ interface MainContentProps {
     equipment: string;
     targetMuscles: string[];
   };
-  exercises?: Exercise[];
 }
 
 const MainContent: React.FC<MainContentProps> = ({
   content,
-  workoutOverview,
-  exercises = []
 }) => {
-  const defaultExercises: Exercise[] = [
-    {
-      name: "Barbell Squats",
-      image: "/images/exercise-squat.svg",
-      sets: "4 sets",
-      reps: "8-12 reps",
-      rest: "2-3 min",
-      tips: "Keep your core tight and chest up throughout the movement"
-    },
-    {
-      name: "Deadlifts",
-      image: "/images/exercise-deadlift.svg",
-      sets: "4 sets",
-      reps: "6-8 reps",
-      rest: "3-4 min",
-      tips: "Focus on hip hinge movement and keep the bar close to your body"
-    },
-    {
-      name: "Bench Press",
-      image: "/images/exercise-bench.svg",
-      sets: "4 sets",
-      reps: "8-10 reps",
-      rest: "2-3 min",
-      tips: "Control the descent and drive through your feet"
-    },
-    {
-      name: "Pull-ups",
-      image: "/images/exercise-pullup.svg",
-      sets: "3 sets",
-      reps: "6-10 reps",
-      rest: "2-3 min",
-      tips: "Engage your lats and avoid swinging movements"
-    }
-  ];
+  // const defaultExercises: Exercise[] = [
+  //   {
+  //     name: "Barbell Squats",
+  //     image: "/images/exercise-squat.svg",
+  //     sets: "4 sets",
+  //     reps: "8-12 reps",
+  //     rest: "2-3 min",
+  //     tips: "Keep your core tight and chest up throughout the movement"
+  //   },
+  //   {
+  //     name: "Deadlifts",
+  //     image: "/images/exercise-deadlift.svg",
+  //     sets: "4 sets",
+  //     reps: "6-8 reps",
+  //     rest: "3-4 min",
+  //     tips: "Focus on hip hinge movement and keep the bar close to your body"
+  //   },
+  //   {
+  //     name: "Bench Press",
+  //     image: "/images/exercise-bench.svg",
+  //     sets: "4 sets",
+  //     reps: "8-10 reps",
+  //     rest: "2-3 min",
+  //     tips: "Control the descent and drive through your feet"
+  //   },
+  //   {
+  //     name: "Pull-ups",
+  //     image: "/images/exercise-pullup.svg",
+  //     sets: "3 sets",
+  //     reps: "6-10 reps",
+  //     rest: "2-3 min",
+  //     tips: "Engage your lats and avoid swinging movements"
+  //   }
+  // ];
 
-  const displayExercises = exercises.length > 0 ? exercises : defaultExercises;
 
-  const defaultOverview = {
-    duration: "60-75 minutes",
-    difficulty: "Intermediate",
-    equipment: "Barbell, Dumbbells, Pull-up Bar",
-    targetMuscles: ["Quadriceps", "Hamstrings", "Glutes", "Back", "Chest", "Shoulders"]
-  };
-
-  const overview = workoutOverview || defaultOverview;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl" >
       <div
         className="prose prose-lg prose-invert mb-12"
         dangerouslySetInnerHTML={{ __html: content }}
       />
 
-      <div className="gym-blog-custom-bg-darker rounded-2xl p-8 mb-12">
-        <h3 className="font-montserrat font-bold text-2xl mb-6 text-white">
-          Workout Overview
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="text-center p-4 gym-blog-custom-bg-dark rounded-xl">
-            <i className="fas fa-clock gym-blog-custom-text-green text-2xl mb-3"></i>
-            <h4 className="font-semibold text-white mb-2">Duration</h4>
-            <p className="text-gray-300">{overview.duration}</p>
-          </div>
-          <div className="text-center p-4 gym-blog-custom-bg-dark rounded-xl">
-            <i className="fas fa-chart-line gym-blog-custom-text-green text-2xl mb-3"></i>
-            <h4 className="font-semibold text-white mb-2">Difficulty</h4>
-            <p className="text-gray-300">{overview.difficulty}</p>
-          </div>
-          <div className="text-center p-4 gym-blog-custom-bg-dark rounded-xl">
-            <i className="fas fa-dumbbell gym-blog-custom-text-green text-2xl mb-3"></i>
-            <h4 className="font-semibold text-white mb-2">Equipment</h4>
-            <p className="text-gray-300">{overview.equipment}</p>
-          </div>
-          <div className="text-center p-4 gym-blog-custom-bg-dark rounded-xl">
-            <i className="fas fa-bullseye gym-blog-custom-text-green text-2xl mb-3"></i>
-            <h4 className="font-semibold text-white mb-2">Target</h4>
-            <p className="text-gray-300">{overview.targetMuscles.join(", ")}</p>
-          </div>
-        </div>
-      </div>
 
-      <div className="mb-12">
+      {/* <div className="mb-12">
         <h3 className="font-montserrat font-bold text-3xl mb-8 text-white">
           Exercise Breakdown
         </h3>
@@ -228,7 +188,7 @@ const MainContent: React.FC<MainContentProps> = ({
           <i className="far fa-bookmark"></i>
           Save for later
         </button>
-      </div>
+      </div> */}
     </div>
   );
 };

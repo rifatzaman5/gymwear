@@ -34,6 +34,12 @@ export interface BlogResponse {
   data: BlogData[];
 }
 
+export interface SingleBlogResponse {
+  success: boolean;
+  message: string;
+  data: BlogData;
+}
+
 class BlogService {
   async getLatestBlogs(limit: number = 4): Promise<BlogData[]> {
     try {
@@ -93,6 +99,43 @@ class BlogService {
     } else {
       const months = Math.floor(diffInDays / 30);
       return months === 1 ? '1 month ago' : `${months} months ago`;
+    }
+  }
+
+  async getBlogBySlug(slug: string): Promise<BlogData> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/blogs/${slug}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch blog: ${response.statusText}`);
+      }
+
+      const data: SingleBlogResponse = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to fetch blog');
+      }
+
+      // Process blog data to ensure proper image URLs
+      const blog = {
+        ...data.data,
+        image: data.data.image?.startsWith('/uploads/')
+          ? `${API_BASE_URL}${data.data.image}`
+          : data.data.image,
+        thumbnail: data.data.thumbnail?.startsWith('/uploads/')
+          ? `${API_BASE_URL}${data.data.thumbnail}`
+          : data.data.thumbnail,
+      };
+
+      return blog;
+    } catch (error) {
+      console.error('Error fetching blog by slug:', error);
+      throw error;
     }
   }
 

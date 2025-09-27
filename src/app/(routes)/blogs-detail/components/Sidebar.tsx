@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Author, blogDetailService, type BlogDetailData } from "../services/blogDetailService";
 
-interface Author {
+interface SidebarAuthor {
   name: string;
   avatar?: string;
   bio?: string;
@@ -32,16 +33,46 @@ interface RelatedArticle {
 
 interface SidebarProps {
   author?: Author;
+  categoryId?: string;
+  currentBlogId?: string;
+  categoryName?: string;
   tableOfContents?: TableOfContentsItem[];
   relatedArticles?: RelatedArticle[];
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
   author,
+  categoryId,
+  currentBlogId,
+  categoryName,
   tableOfContents = [],
   relatedArticles = []
 }) => {
-  const defaultAuthor: Author = {
+  const [dynamicRelatedArticles, setDynamicRelatedArticles] = useState<BlogDetailData[]>([]);
+  const [isLoadingRelated, setIsLoadingRelated] = useState(false);
+
+  useEffect(() => {
+    const fetchRelatedArticles = async () => {
+      if (!categoryId || !currentBlogId) {
+        return;
+      }
+
+      try {
+        setIsLoadingRelated(true);
+        const related = await blogDetailService.getRelatedArticles(categoryId, currentBlogId, 3);
+        setDynamicRelatedArticles(related);
+      } catch (error) {
+        console.error('Error fetching related articles for sidebar:', error);
+        setDynamicRelatedArticles([]);
+      } finally {
+        setIsLoadingRelated(false);
+      }
+    };
+
+    fetchRelatedArticles();
+  }, [categoryId, currentBlogId]);
+
+  const defaultAuthor: SidebarAuthor = {
     name: "Alex Johnson",
     avatar: "/images/trainer-alex.svg",
     bio: "Certified personal trainer with 8+ years of experience helping clients achieve their fitness goals through science-based training methods.",
@@ -51,18 +82,6 @@ const Sidebar: React.FC<SidebarProps> = ({
       youtube: "#"
     }
   };
-
-  const defaultTableOfContents: TableOfContentsItem[] = [
-    { id: "introduction", title: "Introduction", level: 1 },
-    { id: "workout-overview", title: "Workout Overview", level: 1 },
-    { id: "exercise-breakdown", title: "Exercise Breakdown", level: 1 },
-    { id: "barbell-squats", title: "Barbell Squats", level: 2 },
-    { id: "deadlifts", title: "Deadlifts", level: 2 },
-    { id: "bench-press", title: "Bench Press", level: 2 },
-    { id: "pull-ups", title: "Pull-ups", level: 2 },
-    { id: "key-takeaways", title: "Key Takeaways", level: 1 },
-    { id: "conclusion", title: "Conclusion", level: 1 }
-  ];
 
   const defaultRelatedArticles: RelatedArticle[] = [
     {
@@ -91,9 +110,34 @@ const Sidebar: React.FC<SidebarProps> = ({
     }
   ];
 
-  const displayAuthor = author || defaultAuthor;
-  const displayTableOfContents = tableOfContents.length > 0 ? tableOfContents : defaultTableOfContents;
-  const displayRelatedArticles = relatedArticles.length > 0 ? relatedArticles : defaultRelatedArticles;
+  // Convert Author to SidebarAuthor format
+  const convertedAuthor: SidebarAuthor = author ? {
+    name: author.name,
+    avatar: author.avatarUrl || author.avatar,
+    bio: author.bio || `${author.name} is a fitness expert and content creator.`,
+    socialLinks: {
+      twitter: "#",
+      instagram: "#",
+      youtube: "#"
+    }
+  } : defaultAuthor;
+
+  const displayAuthor = convertedAuthor;
+
+  // Convert BlogDetailData to RelatedArticle format for display
+  const convertedDynamicArticles: RelatedArticle[] = dynamicRelatedArticles.map((article) => ({
+    id: article._id,
+    title: article.title,
+    slug: article.slug,
+    thumbnail: article.thumbnail || article.image || '/images/gym-blog-1.svg',
+    readingTime: blogDetailService.estimateReadingTime(article.content),
+    views: article.views || 0
+  }));
+
+  // Use dynamic related articles if available, otherwise fall back to provided or default
+  const displayRelatedArticles = convertedDynamicArticles.length > 0
+    ? convertedDynamicArticles
+    : (relatedArticles.length > 0 ? relatedArticles : defaultRelatedArticles);
 
   const handleScrollToSection = (id: string) => {
     const element = document.getElementById(id);
@@ -115,15 +159,47 @@ const Sidebar: React.FC<SidebarProps> = ({
               src={displayAuthor.avatar || "/images/default-avatar.svg"}
               alt={displayAuthor.name}
               fill
-              className="rounded-full object-cover"
+              className="rounded-full object-cover border-2 border-green-500"
             />
           </div>
           <h4 className="font-bold text-lg text-white mb-2">
             {displayAuthor.name}
           </h4>
+
+          {/* Author Stats */}
+          {author && (
+            <div className="flex gap-4 mb-3">
+              <div className="text-center">
+                <div className="font-bold text-green-500">
+                  {author.blogCount || 0}
+                </div>
+                <div className="text-xs text-gray-400">Articles</div>
+              </div>
+              {author.createdAt && (
+                <div className="text-center">
+                  <div className="font-bold text-green-500">
+                    {new Date(author.createdAt).getFullYear()}
+                  </div>
+                  <div className="text-xs text-gray-400">Joined</div>
+                </div>
+              )}
+            </div>
+          )}
+
           <p className="text-gray-300 text-sm mb-4 leading-relaxed">
             {displayAuthor.bio}
           </p>
+
+          {/* Contact Author Button */}
+          {author?.email && (
+            <a
+              href={`mailto:${author.email}`}
+              className="w-full mb-4 gym-blog-custom-bg-green text-black py-2 px-4 rounded-lg font-semibold hover:scale-105 transition-all duration-300 text-sm"
+            >
+              Contact Author
+            </a>
+          )}
+
           {displayAuthor.socialLinks && (
             <div className="flex gap-3">
               {displayAuthor.socialLinks.twitter && (
@@ -155,26 +231,6 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Table of Contents */}
-      <div className="gym-blog-custom-bg-darker rounded-2xl p-6">
-        <h3 className="font-montserrat font-bold text-xl mb-4 text-white">
-          Table of Contents
-        </h3>
-        <nav className="space-y-2">
-          {displayTableOfContents.map((item, index) => (
-            <button
-              key={index}
-              onClick={() => handleScrollToSection(item.id)}
-              className={`block w-full text-left text-sm hover:gym-blog-custom-text-green transition-colors ${
-                item.level === 1 ? 'text-gray-300 font-medium' : 'text-gray-400 ml-4'
-              }`}
-            >
-              {item.title}
-            </button>
-          ))}
-        </nav>
-      </div>
-
       {/* Newsletter Signup */}
       <div className="gym-blog-custom-bg-darker rounded-2xl p-6">
         <h3 className="font-montserrat font-bold text-xl mb-4 text-white">
@@ -201,33 +257,51 @@ const Sidebar: React.FC<SidebarProps> = ({
       {/* Related Articles */}
       <div className="gym-blog-custom-bg-darker rounded-2xl p-6">
         <h3 className="font-montserrat font-bold text-xl mb-4 text-white">
-          Related Articles
+          {categoryName ? `More from ${categoryName}` : 'Related Articles'}
         </h3>
-        <div className="space-y-4">
-          {displayRelatedArticles.map((article) => (
-            <Link href={`/blogs/${article.slug}`} key={article.id} className="block group">
-              <article className="flex gap-4 p-3 rounded-lg hover:gym-blog-custom-bg-dark transition-colors">
-                <div className="relative w-16 h-16 flex-shrink-0">
-                  <Image
-                    src={article.thumbnail}
-                    alt={article.title}
-                    fill
-                    className="object-cover rounded-lg"
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-semibold text-sm text-white mb-1 line-clamp-2 group-hover:gym-blog-custom-text-green transition-colors">
-                    {article.title}
-                  </h4>
-                  <div className="flex items-center gap-3 text-xs text-gray-400">
-                    <span>{article.readingTime}</span>
-                    <span>{article.views} views</span>
+
+        {/* Loading State */}
+        {isLoadingRelated && (
+          <div className="flex justify-center py-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-green-500"></div>
+          </div>
+        )}
+
+        {/* Articles List */}
+        {!isLoadingRelated && (
+          <div className="space-y-4">
+            {displayRelatedArticles.slice(0, 3).map((article) => (
+              <Link href={`/blogs-detail?slug=${article.slug}`} key={article.id} className="block group">
+                <article className="flex gap-4 p-3 rounded-lg hover:gym-blog-custom-bg-dark transition-colors">
+                  <div className="relative w-16 h-16 flex-shrink-0">
+                    <Image
+                      src={article.thumbnail}
+                      alt={article.title}
+                      fill
+                      className="object-cover rounded-lg"
+                    />
                   </div>
-                </div>
-              </article>
-            </Link>
-          ))}
-        </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-semibold text-sm text-white mb-1 line-clamp-2 group-hover:gym-blog-custom-text-green transition-colors">
+                      {article.title}
+                    </h4>
+                    <div className="flex items-center gap-3 text-xs text-gray-400">
+                      <span>{article.readingTime}</span>
+                      <span>{article.views} views</span>
+                    </div>
+                  </div>
+                </article>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* No Articles Found */}
+        {!isLoadingRelated && displayRelatedArticles.length === 0 && (
+          <div className="text-center py-4">
+            <p className="text-gray-400 text-sm">No related articles found.</p>
+          </div>
+        )}
       </div>
 
       {/* Quick Actions */}

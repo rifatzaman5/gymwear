@@ -1,46 +1,74 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import HeroSection from "./components/HeroSection";
 import MainContent from "./components/MainContent";
 import Sidebar from "./components/Sidebar";
 import Comments from "./components/Comments";
 import RelatedArticles from "./components/RelatedArticles";
+import AboutAuthor from "./components/AboutAuthor";
+import { blogDetailService, type BlogDetailData } from "./services/blogDetailService";
 
 const BlogDetailPage = () => {
-  // Article data - in real implementation, this would come from props or API
-  const articleData = {
-    title: "Ultimate Push Day Workout",
-    content: `
-      <div class="prose prose-lg max-w-none text-white">
-        <p class="text-xl text-gray-300 mb-8">Master your chest, shoulders, and triceps with this comprehensive push day routine designed for maximum muscle growth and strength gains.</p>
+  const searchParams = useSearchParams();
+  const slug = searchParams.get('slug');
 
-        <h2 class="text-2xl font-bold mb-6 text-green-500">Introduction</h2>
-        <p class="text-gray-300 mb-6">Push day workouts are one of the most effective ways to build upper body strength and muscle mass. By focusing on pushing movements, you'll target your chest, shoulders, and triceps in a systematic way that promotes balanced development and prevents overuse injuries.</p>
+  const [blogData, setBlogData] = useState<BlogDetailData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-        <p class="text-gray-300 mb-6">This workout is designed for intermediate to advanced lifters who want to maximize their push day training. Each exercise has been carefully selected to complement the others, creating a synergistic effect that will challenge your muscles and promote growth.</p>
+  useEffect(() => {
+    const fetchBlogData = async () => {
+      if (!slug) {
+        setError('Blog slug not provided');
+        setIsLoading(false);
+        return;
+      }
 
-        <h2 class="text-2xl font-bold mb-6 text-green-500">The Science Behind Push Training</h2>
-        <p class="text-gray-300 mb-6">Push movements are compound exercises that involve multiple muscle groups working together. When you perform a bench press, for example, your chest muscles are the primary movers, but your shoulders and triceps also contribute significantly to the movement.</p>
+      try {
+        setIsLoading(true);
+        const data = await blogDetailService.getBlogBySlug(slug);
+        setBlogData(data);
+      } catch (error) {
+        console.error('Error fetching blog:', error);
+        setError('Failed to fetch blog data');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-        <p class="text-gray-300 mb-6">This multi-muscle approach allows you to lift heavier weights and create more overall muscle stimulation compared to isolation exercises alone. Research shows that compound movements like those in this push workout can lead to greater strength gains and muscle growth when compared to isolation-only training programs.</p>
+    fetchBlogData();
+  }, [slug]);
 
-        <h2 class="text-2xl font-bold mb-6 text-green-500">Pre-Workout Preparation</h2>
-        <p class="text-gray-300 mb-6">Before diving into the workout, proper preparation is essential. Start with a dynamic warm-up that includes arm circles, shoulder dislocations with a resistance band, and light pushing movements to activate the muscles you'll be training.</p>
-
-        <p class="text-gray-300 mb-6">Make sure you've eaten a balanced meal 2-3 hours before training, and consider having a light snack 30-60 minutes before your workout if needed. Hydration is also crucial - aim to drink water throughout the day and have some available during your training session.</p>
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen gym-blog-custom-bg-dark text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <p className="text-gray-300">Loading blog...</p>
+        </div>
       </div>
-    `,
-    backgroundImage: "/images/hero.svg",
-    category: { name: "Workout Guide" },
-    author: {
-      name: "Mike Johnson",
-      avatar: "/images/gym-1.svg"
-    },
-    readingTime: "8 min read",
-    publishDate: "Dec 15, 2024",
-    views: 12500
-  };
+    );
+  }
+
+  // Error state
+  if (error || !blogData) {
+    return (
+      <div className="min-h-screen gym-blog-custom-bg-dark text-white flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Blog Not Found</h1>
+          <p className="text-gray-300 mb-4">{error || 'The requested blog could not be found.'}</p>
+          <a href="/blogs" className="gym-blog-custom-gradient-green text-black font-bold px-6 py-3 rounded-full hover:scale-105 transition-all duration-300">
+            Back to Blogs
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+
 
   const workoutOverview = {
     duration: "60-75 minutes",
@@ -88,13 +116,13 @@ const BlogDetailPage = () => {
     <div className="min-h-screen gym-blog-custom-bg-dark text-white">
       {/* Hero Section */}
       <HeroSection
-        title={articleData.title}
-        backgroundImage={articleData.backgroundImage}
-        category={articleData.category}
-        author={articleData.author}
-        readingTime={articleData.readingTime}
-        publishDate={articleData.publishDate}
-        views={articleData.views}
+        title={blogData.title}
+        backgroundImage={blogData.image || "/images/hero.svg"}
+        category={blogData.categoryId || { name: "Article" }}
+        author={blogData.author || { name: "Unknown", avatar: "/images/gym-1.svg" }}
+        readingTime={blogDetailService.estimateReadingTime(blogData.content)}
+        publishDate={blogDetailService.formatPublishDate(blogData.createdAt)}
+        views={blogData.views}
       />
 
       {/* Main Content Section */}
@@ -104,15 +132,23 @@ const BlogDetailPage = () => {
             {/* Article Content */}
             <div className="lg:col-span-3">
               <MainContent
-                content={articleData.content}
+                content={blogData.content}
                 workoutOverview={workoutOverview}
                 exercises={exercises}
               />
+
+              {/* About the Author Section */}
+              <AboutAuthor author={blogData.author} />
             </div>
 
             {/* Sidebar */}
             <div className="lg:col-span-1">
-              <Sidebar />
+              <Sidebar
+                author={blogData.author}
+                categoryId={blogData.categoryId?._id}
+                currentBlogId={blogData._id}
+                categoryName={blogData.categoryId?.name}
+              />
             </div>
           </div>
         </div>
@@ -126,7 +162,11 @@ const BlogDetailPage = () => {
       </section>
 
       {/* Related Articles */}
-      <RelatedArticles currentArticleId="current-article" />
+      <RelatedArticles
+        currentArticleId={blogData._id}
+        categoryId={blogData.categoryId?._id}
+        categoryName={blogData.categoryId?.name}
+      />
     </div>
   );
 };

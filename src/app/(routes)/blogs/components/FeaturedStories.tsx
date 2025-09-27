@@ -166,7 +166,7 @@ const FeaturedStories: React.FC = () => {
                 {/* Category Blogs Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {category.blogs?.slice(0, 6).map((blog) => (
-                    <Link href={`/blogs/${blog.slug}`} key={blog._id} className="block">
+                    <Link href={`/blogs-detail?slug=${blog.slug}`} key={blog._id} className="block">
                       <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                         <div className="relative h-48 overflow-hidden">
                           <Image

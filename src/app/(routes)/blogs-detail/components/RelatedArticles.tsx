@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { blogDetailService, type BlogDetailData } from "../services/blogDetailService";
 
 interface RelatedArticle {
   id: string;
@@ -23,12 +24,39 @@ interface RelatedArticle {
 interface RelatedArticlesProps {
   articles?: RelatedArticle[];
   currentArticleId?: string;
+  categoryId?: string;
+  categoryName?: string;
 }
 
 const RelatedArticles: React.FC<RelatedArticlesProps> = ({
   articles = [],
-  currentArticleId
+  currentArticleId,
+  categoryId,
+  categoryName
 }) => {
+  const [relatedArticles, setRelatedArticles] = useState<BlogDetailData[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchRelatedArticles = async () => {
+      if (!categoryId || !currentArticleId) {
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        const related = await blogDetailService.getRelatedArticles(categoryId, currentArticleId, 4);
+        setRelatedArticles(related);
+      } catch (error) {
+        console.error('Error fetching related articles:', error);
+        setRelatedArticles([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRelatedArticles();
+  }, [categoryId, currentArticleId]);
   const defaultArticles: RelatedArticle[] = [
     {
       id: "1",
@@ -92,12 +120,37 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
     }
   ];
 
-  const displayArticles = articles.length > 0 ? articles : defaultArticles;
+  // Use real data if available, otherwise fall back to static data
+  const displayArticles = relatedArticles.length > 0 ? relatedArticles : (articles.length > 0 ? articles : defaultArticles);
+
+  // Convert BlogDetailData to RelatedArticle format for display
+  const convertedArticles = displayArticles.map((article) => {
+    if ('_id' in article) {
+      // This is BlogDetailData from API
+      return {
+        id: article._id,
+        title: article.title,
+        slug: article.slug,
+        excerpt: article.content?.replace(/<[^>]*>/g, '').substring(0, 150) + '...' || '',
+        thumbnail: article.thumbnail || article.image || '/images/gym-blog-1.svg',
+        category: article.categoryId?.name || categoryName || 'Article',
+        readingTime: blogDetailService.estimateReadingTime(article.content),
+        publishDate: blogDetailService.formatPublishDate(article.createdAt),
+        author: {
+          name: article.author?.name || 'Unknown',
+          avatar: article.author?.avatarUrl || article.author?.avatar || '/images/gym-1.svg'
+        },
+        views: article.views || 0
+      };
+    }
+    // This is already RelatedArticle format
+    return article as RelatedArticle;
+  });
 
   // Filter out current article if provided
   const filteredArticles = currentArticleId
-    ? displayArticles.filter(article => article.id !== currentArticleId)
-    : displayArticles;
+    ? convertedArticles.filter(article => article.id !== currentArticleId)
+    : convertedArticles;
 
   const getCategoryColor = (category: string): string => {
     const colors: { [key: string]: string } = {
@@ -122,17 +175,36 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="font-montserrat font-bold text-3xl sm:text-4xl text-white mb-4">
-            Related Articles
+            {categoryName ? `More from ${categoryName}` : 'Related Articles'}
           </h2>
           <div className="w-24 h-1 gym-blog-custom-bg-green mx-auto mb-6"></div>
           <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-            Continue your fitness journey with these hand-picked articles
+            {categoryName
+              ? `Explore more articles in the ${categoryName} category`
+              : 'Continue your fitness journey with these hand-picked articles'
+            }
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {filteredArticles.slice(0, 4).map((article, index) => (
-            <Link href={`/blogs/${article.slug}`} key={article.id} className="block group">
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex justify-center py-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-green-500"></div>
+          </div>
+        )}
+
+        {/* No Related Articles */}
+        {!isLoading && filteredArticles.length === 0 && (
+          <div className="text-center py-8">
+            <p className="text-gray-300">No related articles found.</p>
+          </div>
+        )}
+
+        {/* Related Articles Grid */}
+        {!isLoading && filteredArticles.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {filteredArticles.slice(0, 4).map((article) => (
+            <Link href={`/blogs-detail?slug=${article.slug}`} key={article.id} className="block group">
               <article className="gym-blog-custom-bg-darker rounded-2xl overflow-hidden gym-blog-hover-lift transition-all duration-500 h-full">
                 <div className="relative h-48 overflow-hidden">
                   <Image
@@ -197,8 +269,9 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
                 </div>
               </article>
             </Link>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         {/* View All Articles Button */}
         <div className="text-center mt-12">

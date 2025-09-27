@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { ProductUI } from "../../admin/products/services/productService";
 import ColorSelector, { ColorOption } from "./ColorSelector";
 import SizeSelector from "./SizeSelector";
@@ -43,7 +42,6 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
   hasColorMedia
 }) => {
   const [isAddingToCart, setIsAddingToCart] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
   const [isInWishlistState, setIsInWishlistState] = useState(false);
   const [isWishlistLoading, setIsWishlistLoading] = useState(false);
 
@@ -69,12 +67,10 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
     }
 
     setIsAddingToCart(true);
-    await onAddToCart();
+    onAddToCart();
 
     setTimeout(() => {
       setIsAddingToCart(false);
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 3000);
     }, 1000);
   };
 
@@ -253,18 +249,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
           )}
         </div>
 
-        {/* Success message */}
-        {showSuccess && (
-          <div className="success-message bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
-            <div className="flex items-center">
-              <i className="fas fa-check-circle mr-2"></i>
-              <span>Product added to cart successfully!</span>
-              <Link href="/cart" className="ml-3 underline font-semibold">
-                View Cart
-              </Link>
-            </div>
-          </div>
-        )}
+ 
       </div>
     </div>
   );

@@ -57,7 +57,7 @@ const LatestArticles: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {blogs.length > 0 ? (
               blogs.map((blog, index) => (
-                <Link href={`/blogs/${blog.slug}`} key={blog._id} className="block">
+                <Link href={`/blogs-detail?slug=${blog.slug}`} key={blog._id} className="block">
                   <article className="gym-blog-custom-bg-darker rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                     <div className="relative h-40 overflow-hidden">
                       <Image
