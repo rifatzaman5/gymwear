@@ -170,7 +170,7 @@ export default function AllBlogs({
                   placeholder="Search by title, author, category..."
                   value={searchQuery}
                   onChange={(e) => {
-                    setCurrentPage(1);
+                    onPageChange?.(1);
                     setSearchQuery(e.target.value);
                   }}
                 />
@@ -179,7 +179,7 @@ export default function AllBlogs({
                     type="button"
                     onClick={() => {
                       setSearchQuery("");
-                      setCurrentPage(1);
+                      onPageChange?.(1);
                     }}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-600"
                     aria-label="Clear search"
@@ -200,7 +200,7 @@ export default function AllBlogs({
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value as "all" | "published" | "draft");
-                  setCurrentPage(1);
+                  onPageChange?.(1);
                 }}
                 className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
               >
@@ -220,7 +220,7 @@ export default function AllBlogs({
                 value={categoryFilter}
                 onChange={(e) => {
                   setCategoryFilter(e.target.value);
-                  setCurrentPage(1);
+                  onPageChange?.(1);
                 }}
                 className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
               >
