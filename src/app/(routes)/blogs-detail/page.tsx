@@ -5,9 +5,7 @@ import { useSearchParams } from "next/navigation";
 import HeroSection from "./components/HeroSection";
 import MainContent from "./components/MainContent";
 import Sidebar from "./components/Sidebar";
-import Comments from "./components/Comments";
 import RelatedArticles from "./components/RelatedArticles";
-import AboutAuthor from "./components/AboutAuthor";
 import { blogDetailService, type BlogDetailData } from "./services/blogDetailService";
 
 const BlogDetailPage = () => {
@@ -134,11 +132,9 @@ const BlogDetailPage = () => {
               <MainContent
                 content={blogData.content}
                 workoutOverview={workoutOverview}
-                exercises={exercises}
               />
 
               {/* About the Author Section */}
-              <AboutAuthor author={blogData.author} />
             </div>
 
             {/* Sidebar */}
@@ -154,12 +150,7 @@ const BlogDetailPage = () => {
         </div>
       </section>
 
-      {/* Comments Section */}
-      <section className="px-4 sm:px-6 lg:px-20 py-12">
-        <div className="max-w-4xl mx-auto">
-          <Comments />
-        </div>
-      </section>
+ 
 
       {/* Related Articles */}
       <RelatedArticles

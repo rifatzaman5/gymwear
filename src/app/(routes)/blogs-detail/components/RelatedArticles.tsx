@@ -29,7 +29,6 @@ interface RelatedArticlesProps {
 }
 
 const RelatedArticles: React.FC<RelatedArticlesProps> = ({
-  articles = [],
   currentArticleId,
   categoryId,
   categoryName
@@ -45,7 +44,7 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
 
       try {
         setIsLoading(true);
-        const related = await blogDetailService.getRelatedArticles(categoryId, currentArticleId, 4);
+        const related = await blogDetailService.getRelatedArticles(categoryId, currentArticleId, 6);
         setRelatedArticles(related);
       } catch (error) {
         console.error('Error fetching related articles:', error);
@@ -57,95 +56,26 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
 
     fetchRelatedArticles();
   }, [categoryId, currentArticleId]);
-  const defaultArticles: RelatedArticle[] = [
-    {
-      id: "1",
-      title: "Essential Pre-Workout Nutrition Guide",
-      slug: "pre-workout-nutrition-guide",
-      excerpt: "Discover the best foods and supplements to fuel your workouts and maximize your performance in the gym.",
-      thumbnail: "/images/gym-blog-1.svg",
-      category: "Nutrition",
-      readingTime: "6 min read",
-      publishDate: "Dec 10, 2024",
-      author: {
-        name: "Dr. Sarah Chen",
-        avatar: "/images/author-sarah.svg"
-      },
-      views: 2340
-    },
-    {
-      id: "2",
-      title: "Recovery Techniques for Athletes",
-      slug: "recovery-techniques-athletes",
-      excerpt: "Learn advanced recovery methods including sleep optimization, mobility work, and active recovery strategies.",
-      thumbnail: "/images/gym-blog-2.svg",
-      category: "Recovery",
-      readingTime: "8 min read",
-      publishDate: "Dec 8, 2024",
-      author: {
-        name: "Mike Johnson",
-        avatar: "/images/author-mike.svg"
-      },
-      views: 1890
-    },
-    {
-      id: "3",
-      title: "Building Mental Toughness in Training",
-      slug: "mental-toughness-training",
-      excerpt: "Develop the psychological skills needed to push through challenging workouts and achieve your goals.",
-      thumbnail: "/images/gym-blog-3.svg",
-      category: "Mindset",
-      readingTime: "7 min read",
-      publishDate: "Dec 5, 2024",
-      author: {
-        name: "Lisa Rodriguez",
-        avatar: "/images/author-lisa.svg"
-      },
-      views: 1567
-    },
-    {
-      id: "4",
-      title: "Progressive Overload Principles",
-      slug: "progressive-overload-principles",
-      excerpt: "Master the fundamental principle of progressive overload to ensure continuous strength and muscle gains.",
-      thumbnail: "/images/gym-blog-4.svg",
-      category: "Training",
-      readingTime: "5 min read",
-      publishDate: "Dec 3, 2024",
-      author: {
-        name: "Alex Johnson",
-        avatar: "/images/trainer-alex.svg"
-      },
-      views: 3210
-    }
-  ];
 
-  // Use real data if available, otherwise fall back to static data
-  const displayArticles = relatedArticles.length > 0 ? relatedArticles : (articles.length > 0 ? articles : defaultArticles);
+  // Use real data from API
+  const displayArticles = relatedArticles;
 
   // Convert BlogDetailData to RelatedArticle format for display
-  const convertedArticles = displayArticles.map((article) => {
-    if ('_id' in article) {
-      // This is BlogDetailData from API
-      return {
-        id: article._id,
-        title: article.title,
-        slug: article.slug,
-        excerpt: article.content?.replace(/<[^>]*>/g, '').substring(0, 150) + '...' || '',
-        thumbnail: article.thumbnail || article.image || '/images/gym-blog-1.svg',
-        category: article.categoryId?.name || categoryName || 'Article',
-        readingTime: blogDetailService.estimateReadingTime(article.content),
-        publishDate: blogDetailService.formatPublishDate(article.createdAt),
-        author: {
-          name: article.author?.name || 'Unknown',
-          avatar: article.author?.avatarUrl || article.author?.avatar || '/images/gym-1.svg'
-        },
-        views: article.views || 0
-      };
-    }
-    // This is already RelatedArticle format
-    return article as RelatedArticle;
-  });
+  const convertedArticles = displayArticles.map((article) => ({
+    id: article._id,
+    title: article.title,
+    slug: article.slug,
+    excerpt: article.content?.replace(/<[^>]*>/g, '').substring(0, 150) + '...' || '',
+    thumbnail: article.thumbnail || article.image || '/images/gym-blog-1.svg',
+    category: article.categoryId?.name || categoryName || 'Article',
+    readingTime: blogDetailService.estimateReadingTime(article.content),
+    publishDate: blogDetailService.formatPublishDate(article.createdAt),
+    author: {
+      name: article.author?.name || 'Unknown',
+      avatar: article.author?.avatarUrl || article.author?.avatar || '/images/gym-1.svg'
+    },
+    views: article.views || 0
+  }));
 
   // Filter out current article if provided
   const filteredArticles = currentArticleId
@@ -202,8 +132,8 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
 
         {/* Related Articles Grid */}
         {!isLoading && filteredArticles.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {filteredArticles.slice(0, 4).map((article) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredArticles.slice(0, 6).map((article) => (
             <Link href={`/blogs-detail?slug=${article.slug}`} key={article.id} className="block group">
               <article className="gym-blog-custom-bg-darker rounded-2xl overflow-hidden gym-blog-hover-lift transition-all duration-500 h-full">
                 <div className="relative h-48 overflow-hidden">

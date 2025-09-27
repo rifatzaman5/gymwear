@@ -45,7 +45,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   categoryId,
   currentBlogId,
   categoryName,
-  tableOfContents = [],
   relatedArticles = []
 }) => {
   const [dynamicRelatedArticles, setDynamicRelatedArticles] = useState<BlogDetailData[]>([]);
@@ -59,7 +58,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       try {
         setIsLoadingRelated(true);
-        const related = await blogDetailService.getRelatedArticles(categoryId, currentBlogId, 3);
+        const related = await blogDetailService.getRelatedArticles(categoryId, currentBlogId, 6);
         setDynamicRelatedArticles(related);
       } catch (error) {
         console.error('Error fetching related articles for sidebar:', error);
@@ -139,12 +138,6 @@ const Sidebar: React.FC<SidebarProps> = ({
     ? convertedDynamicArticles
     : (relatedArticles.length > 0 ? relatedArticles : defaultRelatedArticles);
 
-  const handleScrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   return (
     <aside className="space-y-8">
@@ -270,7 +263,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         {/* Articles List */}
         {!isLoadingRelated && (
           <div className="space-y-4">
-            {displayRelatedArticles.slice(0, 3).map((article) => (
+            {displayRelatedArticles.slice(0, 6).map((article) => (
               <Link href={`/blogs-detail?slug=${article.slug}`} key={article.id} className="block group">
                 <article className="flex gap-4 p-3 rounded-lg hover:gym-blog-custom-bg-dark transition-colors">
                   <div className="relative w-16 h-16 flex-shrink-0">
