@@ -34,6 +34,10 @@ export interface Product {
   // New fields
   thumbnailUrl?: string;
   bannerUrls?: string[];
+  // Description fields
+  description?: string;
+  shortDescription?: string;
+  features?: string;
   // Variants (optional)
   productType?: "single" | "variant";
   variants?: ProductVariant[];

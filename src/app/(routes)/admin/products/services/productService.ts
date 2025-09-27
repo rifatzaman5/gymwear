@@ -30,6 +30,9 @@ export interface ProductDTO {
   featured?: boolean;
   thumbnailUrl?: string;
   bannerUrls?: string[];
+  description?: string;
+  shortDescription?: string;
+  features?: string;
   productType?: 'single' | 'variant';
   variants?: ProductVariantDTO[];
   colorMedia?: Record<string, ColorMediaData>;
@@ -51,6 +54,9 @@ export interface ProductUI {
   featured?: boolean;
   thumbnailUrl?: string;
   bannerUrls?: string[];
+  description?: string;
+  shortDescription?: string;
+  features?: string;
   productType?: 'single' | 'variant';
   variants?: ProductVariantDTO[];
   colorMedia?: Record<string, ColorMediaData>;
@@ -82,6 +88,9 @@ function mapToUI(dto: ProductDTO): ProductUI {
     featured: dto.featured,
     thumbnailUrl: absolutize(dto.thumbnailUrl),
     bannerUrls: absBanners,
+    description: dto.description,
+    shortDescription: dto.shortDescription,
+    features: dto.features,
     productType: dto.productType,
     variants: dto.variants ?? [],
     colorMedia: dto.colorMedia,

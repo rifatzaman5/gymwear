@@ -2,17 +2,21 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Image from "next/image";
 import { toast } from "react-hot-toast";
+import { FiPlus, FiX } from "react-icons/fi";
 import type { Product, ProductVariant } from "./AllProducts";
 import type { Category } from "./CategoriesTab";
 import { slugify, buildVariantCombos, syncVariants, type Variant } from "../services/productCreateService";
 import { productService } from "../services/productService";
 
-// Extended Product type with SEO fields
+// Extended Product type with SEO and description fields
 interface ExtendedProduct extends Product {
   metaTitle?: string;
   metaDescription?: string;
   metaKeywords?: string;
   metaSchema?: string;
+  description?: string;
+  shortDescription?: string;
+  features?: string[] | string;
 }
 
 export interface ProductFormData extends Omit<Product, "id"> {
@@ -20,6 +24,9 @@ export interface ProductFormData extends Omit<Product, "id"> {
   metaDescription?: string;
   metaKeywords?: string;
   metaSchema?: string;
+  description?: string;
+  shortDescription?: string;
+  features?: string[] | string;
 }
 
 interface ProductFormProps {
@@ -58,7 +65,10 @@ const initialFormData: ProductFormData = {
   metaTitle: "",
   metaDescription: "",
   metaKeywords: "",
-  metaSchema: ""
+  metaSchema: "",
+  description: "",
+  shortDescription: "",
+  features: []
 };
 
 export default function ProductForm({
@@ -75,25 +85,36 @@ export default function ProductForm({
   const [form, setForm] = useState<ProductFormData>(initialData ? {
     ...initialData,
     // Add backend URL prefix to image URLs for display (if not already present)
-    thumbnailUrl: initialData.thumbnailUrl 
-      ? (initialData.thumbnailUrl.startsWith('http') 
-          ? initialData.thumbnailUrl 
+    thumbnailUrl: initialData.thumbnailUrl
+      ? (initialData.thumbnailUrl.startsWith('http')
+          ? initialData.thumbnailUrl
           : `${process.env.NEXT_PUBLIC_BACKEND_URL}${initialData.thumbnailUrl}`)
       : initialData.thumbnailUrl,
     bannerUrls: Array.isArray(initialData.bannerUrls)
-      ? initialData.bannerUrls.map((url: string) => 
-          url.startsWith('http') 
-            ? url 
+      ? initialData.bannerUrls.map((url: string) =>
+          url.startsWith('http')
+            ? url
             : `${process.env.NEXT_PUBLIC_BACKEND_URL}${url}`)
       : initialData.bannerUrls,
     metaTitle: (initialData as ExtendedProduct)?.metaTitle || "",
     metaDescription: (initialData as ExtendedProduct)?.metaDescription || "",
     metaKeywords: (initialData as ExtendedProduct)?.metaKeywords || "",
-    metaSchema: (initialData as ExtendedProduct)?.metaSchema || ""
+    metaSchema: (initialData as ExtendedProduct)?.metaSchema || "",
+    description: (initialData as ExtendedProduct)?.description || "",
+    shortDescription: (initialData as ExtendedProduct)?.shortDescription || "",
+    features: (() => {
+      const f = (initialData as ExtendedProduct)?.features;
+      if (Array.isArray(f)) return f;
+      if (typeof f === 'string' && f) {
+        // Split by newlines and clean up carriage returns, filter empty lines
+        return f.split(/\r?\n/).map(line => line.trim()).filter(line => line);
+      }
+      return [];
+    })()
   } : initialFormData);
   
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [activeTab, setActiveTab] = useState<"content" | "seo">("content");
+  const [activeTab, setActiveTab] = useState<"content" | "description" | "seo">("content");
   const [isLoading, setIsLoading] = useState(false);
   
   // File handling state
@@ -395,6 +416,19 @@ export default function ProductForm({
       formData.append("status", form.status);
       formData.append("productType", form.productType || "single");
       
+      // Description fields
+      formData.append("description", form.description || "");
+      formData.append("shortDescription", form.shortDescription || "");
+
+      // Convert features array to string format for backend (JSON or newline-separated)
+      if (Array.isArray(form.features)) {
+        // Filter out empty features and join with newlines
+        const featuresString = form.features.filter(f => f.trim()).join('\n');
+        formData.append("features", featuresString);
+      } else {
+        formData.append("features", form.features || "");
+      }
+
       // SEO fields
       formData.append("metaTitle", fallbackMetaTitle);
       formData.append("metaDescription", form.metaDescription || "");
@@ -554,12 +588,13 @@ export default function ProductForm({
           <nav className="-mb-px flex space-x-8" aria-label="Tabs">
             {[
               { key: "content", label: "Product Details" },
+              { key: "description", label: "Description" },
               { key: "seo", label: "SEO" },
             ].map((t) => (
               <button
                 key={t.key}
                 type="button"
-                onClick={() => setActiveTab(t.key as "content" | "seo")}
+                onClick={() => setActiveTab(t.key as "content" | "description" | "seo")}
                 className={`whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium ${
                   activeTab === t.key
                     ? "border-indigo-500 text-indigo-600"
@@ -1045,6 +1080,98 @@ export default function ProductForm({
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* DESCRIPTION TAB */}
+        {activeTab === "description" && (
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Short Description
+                <span className="text-gray-400 text-xs ml-2">(Brief product summary, visible in listings)</span>
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Enter a brief, compelling summary of the product (2-3 sentences)"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                value={form.shortDescription || ""}
+                onChange={(e) => setField("shortDescription", e.target.value)}
+                maxLength={500}
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                {(form.shortDescription || "").length}/500 characters
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Full Description
+                <span className="text-gray-400 text-xs ml-2">(Detailed product information)</span>
+              </label>
+              <textarea
+                rows={10}
+                placeholder="Enter comprehensive product details, materials, care instructions, benefits, and any other relevant information."
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                value={form.description || ""}
+                onChange={(e) => setField("description", e.target.value)}
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Tip: Use line breaks for better formatting. Include materials, fit, care instructions, and benefits.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Key Features
+                <span className="text-gray-400 text-xs ml-2">(Add product highlights)</span>
+              </label>
+              <div className="mt-2 space-y-2">
+                {(Array.isArray(form.features) && form.features.length > 0 ? form.features : [""]).map((feature, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={feature}
+                      onChange={(e) => {
+                        const currentFeatures = Array.isArray(form.features) && form.features.length > 0 ? form.features : [""];
+                        const newFeatures = [...currentFeatures];
+                        newFeatures[index] = e.target.value;
+                        setField("features", newFeatures);
+                      }}
+                      placeholder="Enter a key feature (e.g., Moisture-wicking fabric)"
+                      className="flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const currentFeatures = Array.isArray(form.features) && form.features.length > 0 ? form.features : [""];
+                        const newFeatures = currentFeatures.filter((_, i) => i !== index);
+                        setField("features", newFeatures.length > 0 ? newFeatures : []);
+                      }}
+                      className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
+                      title="Remove feature"
+                    >
+                      <FiX className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const currentFeatures = Array.isArray(form.features) ? form.features : [];
+                    setField("features", [...currentFeatures, ""]);
+                  }}
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-md transition-colors border border-dashed border-indigo-300"
+                >
+                  <FiPlus className="h-4 w-4" />
+                  Add Feature
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-gray-500">
+                Add key product features that will be displayed as bullet points on the product page.
+              </p>
+            </div>
           </div>
         )}
 
