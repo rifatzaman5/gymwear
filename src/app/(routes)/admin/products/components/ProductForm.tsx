@@ -16,7 +16,6 @@ interface ExtendedProduct extends Product {
   metaSchema?: string;
   description?: string;
   shortDescription?: string;
-  features?: string[] | string;
 }
 
 export interface ProductFormData extends Omit<Product, "id"> {
@@ -26,7 +25,6 @@ export interface ProductFormData extends Omit<Product, "id"> {
   metaSchema?: string;
   description?: string;
   shortDescription?: string;
-  features?: string[] | string;
 }
 
 interface ProductFormProps {
@@ -68,7 +66,7 @@ const initialFormData: ProductFormData = {
   metaSchema: "",
   description: "",
   shortDescription: "",
-  features: []
+  features: ""
 };
 
 export default function ProductForm({
@@ -102,15 +100,7 @@ export default function ProductForm({
     metaSchema: (initialData as ExtendedProduct)?.metaSchema || "",
     description: (initialData as ExtendedProduct)?.description || "",
     shortDescription: (initialData as ExtendedProduct)?.shortDescription || "",
-    features: (() => {
-      const f = (initialData as ExtendedProduct)?.features;
-      if (Array.isArray(f)) return f;
-      if (typeof f === 'string' && f) {
-        // Split by newlines and clean up carriage returns, filter empty lines
-        return f.split(/\r?\n/).map(line => line.trim()).filter(line => line);
-      }
-      return [];
-    })()
+    features: (initialData as ExtendedProduct)?.features || ""
   } : initialFormData);
   
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -189,12 +179,41 @@ export default function ProductForm({
   // Keep form.variants in sync with selections
   useEffect(() => {
     if (!isVariant) return;
-    const next = syncVariants((form.variants || []) as unknown as Variant[], variantCombos);
-    if (JSON.stringify(next) !== JSON.stringify(form.variants || [])) {
-      setField("variants", next as ProductVariant[]);
+
+    // In edit mode, protect existing variant data by only syncing when actually needed
+    if (mode === "edit" && initialData?.variants && Array.isArray(initialData.variants)) {
+      const currentVariants = form.variants || [];
+
+      // If we have no current variants but should have them from initialData,
+      // or if variantCombos length is 0 (indicating initialization phase), skip
+      if (variantCombos.length === 0 || currentVariants.length === 0) {
+        return;
+      }
+
+      // Check if current variants match the variant combos exactly
+      const hasAllCombos = variantCombos.every(combo =>
+        currentVariants.some(v => v.color === combo.color && v.size === combo.size)
+      );
+      const hasExtraVariants = currentVariants.some(v =>
+        !variantCombos.some(combo => combo.color === v.color && combo.size === v.size)
+      );
+
+      // Only sync if the combinations don't match (user changed color/size selections)
+      if (!hasAllCombos || hasExtraVariants) {
+        const next = syncVariants((form.variants || []) as unknown as Variant[], variantCombos);
+        if (JSON.stringify(next) !== JSON.stringify(form.variants || [])) {
+          setField("variants", next as ProductVariant[]);
+        }
+      }
+    } else if (mode === "create") {
+      // For create mode, always sync when combinations change
+      const next = syncVariants((form.variants || []) as unknown as Variant[], variantCombos);
+      if (JSON.stringify(next) !== JSON.stringify(form.variants || [])) {
+        setField("variants", next as ProductVariant[]);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variantCombos, isVariant]);
+  }, [variantCombos, isVariant, mode]);
   
   const safeRevoke = useCallback((url?: string) => {
     if (url && url.startsWith("blob:")) {
@@ -420,14 +439,8 @@ export default function ProductForm({
       formData.append("description", form.description || "");
       formData.append("shortDescription", form.shortDescription || "");
 
-      // Convert features array to string format for backend (JSON or newline-separated)
-      if (Array.isArray(form.features)) {
-        // Filter out empty features and join with newlines
-        const featuresString = form.features.filter(f => f.trim()).join('\n');
-        formData.append("features", featuresString);
-      } else {
-        formData.append("features", form.features || "");
-      }
+      // Features as a simple string
+      formData.append("features", form.features || "");
 
       // SEO fields
       formData.append("metaTitle", fallbackMetaTitle);
@@ -566,187 +579,432 @@ export default function ProductForm({
   const previewDesc = (form.metaDescription || `${form.name} - ${form.category} - Starting from £${form.price}`).slice(0, META_DESC_LIMIT);
   
   return (
-    <div className="bg-white shadow sm:rounded-lg">
-      <form onSubmit={handleSubmit} className="px-4 py-5 sm:p-6 space-y-6">
-        <div className="flex justify-between items-center">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            {mode === "create" ? "Create Product" : "Edit Product"}
-          </h3>
-          {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              ×
-            </button>
-          )}
+    <div className="bg-white shadow-xl rounded-xl border border-gray-100">
+      <form onSubmit={handleSubmit} className="">
+        {/* Enhanced Header */}
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 rounded-t-xl">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-xl font-semibold text-white">
+                {mode === "create" ? "Create New Product" : "Edit Product"}
+              </h3>
+              <p className="text-indigo-100 text-sm mt-1">
+                {mode === "create"
+                  ? "Add a new product to your inventory"
+                  : "Update product information and settings"
+                }
+              </p>
+            </div>
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="text-white hover:text-indigo-200 transition-colors duration-200 p-2 hover:bg-white/20 rounded-lg"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Tabs */}
-        <div className="border-b border-gray-200">
-          <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+        {/* Enhanced Tabs */}
+        <div className="bg-gray-50 border-b border-gray-200">
+          <nav className="flex px-6" aria-label="Tabs">
             {[
-              { key: "content", label: "Product Details" },
-              { key: "description", label: "Description" },
-              { key: "seo", label: "SEO" },
+              {
+                key: "content",
+                label: "Product Details",
+                icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4",
+                description: "Basic info, pricing, variants"
+              },
+              {
+                key: "description",
+                label: "Description",
+                icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+                description: "Product descriptions, features"
+              },
+              {
+                key: "seo",
+                label: "SEO & Meta",
+                icon: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9",
+                description: "Meta tags, search optimization"
+              },
             ].map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setActiveTab(t.key as "content" | "description" | "seo")}
-                className={`whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium ${
+                className={`group relative flex flex-col items-center px-6 py-4 text-sm font-medium transition-all duration-200 ${
                   activeTab === t.key
-                    ? "border-indigo-500 text-indigo-600"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                    ? "text-indigo-600 bg-white rounded-t-lg shadow-sm border-x border-t border-gray-200 -mb-px"
+                    : "text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-t-lg"
                 }`}
               >
-                {t.label}
+                <svg className={`w-5 h-5 mb-1 ${activeTab === t.key ? 'text-indigo-600' : 'text-gray-400 group-hover:text-gray-500'}`}
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={t.icon} />
+                </svg>
+                <span className="font-medium">{t.label}</span>
+                <span className={`text-xs mt-1 ${activeTab === t.key ? 'text-indigo-500' : 'text-gray-400'}`}>
+                  {t.description}
+                </span>
               </button>
             ))}
           </nav>
         </div>
 
+        <div className="px-6 py-6">
+
         {/* CONTENT TAB */}
         {activeTab === "content" && (
-          <div className="space-y-6">
-            {/* Basic Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-gray-700">Product Name *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g., Compression T-Shirt"
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                  value={form.name}
-                  onChange={(e) => setField("name", e.target.value)}
-                />
-                {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+          <div className="space-y-8">
+            {/* Basic Info Section */}
+            <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+              <div className="flex items-center mb-4">
+                <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                  <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h4 className="text-lg font-semibold text-gray-900">Basic Information</h4>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="sm:col-span-2">
+                  <label className="block text-base font-bold text-gray-800 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+                    Product Name
+                    <span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g., Premium Compression T-Shirt"
+                      className="block w-full rounded-xl border-2 border-gray-200 shadow-lg focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-200 px-5 py-4 text-lg font-medium text-gray-900 placeholder-gray-500 bg-white hover:border-gray-300"
+                      value={form.name}
+                      onChange={(e) => setField("name", e.target.value)}
+                    />
+                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                      <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </div>
+                  </div>
+                  {errors.name && <p className="mt-3 text-sm text-red-600 flex items-center bg-red-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    {errors.name}
+                  </p>}
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">URL Slug</label>
-                <input
-                  type="text"
-                  readOnly
-                  value={slug}
-                  className="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 shadow-sm text-gray-500"
-                />
-                <p className="mt-1 text-xs text-gray-500">Auto-generated from name</p>
-              </div>
+                <div>
+                  <label className="block text-base font-bold text-gray-800 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                    URL Slug
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      readOnly
+                      value={slug}
+                      className="block w-full rounded-xl border-2 border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 shadow-lg text-gray-600 px-5 py-4 text-lg font-medium"
+                    />
+                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                      <div className="bg-blue-100 rounded-lg p-2">
+                        <svg className="h-4 w-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-sm text-blue-600 flex items-center bg-blue-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                    Auto-generated from product name
+                  </p>
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Category *</label>
-                <select
-                  required
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                  value={form.category}
-                  onChange={(e) => setField("category", e.target.value)}
-                >
-                  <option value="">Select a category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.name}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.category && <p className="mt-1 text-sm text-red-600">{errors.category}</p>}
-              </div>
+                <div>
+                  <label className="block text-base font-bold text-gray-800 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
+                    Category
+                    <span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <div className="relative">
+                    <select
+                      required
+                      className="block w-full rounded-xl border-2 border-gray-200 shadow-lg focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-200 px-5 py-4 text-lg font-medium text-gray-900 bg-white hover:border-gray-300 appearance-none"
+                      value={form.category}
+                      onChange={(e) => setField("category", e.target.value)}
+                    >
+                      <option value="" className="text-gray-500">Select a category</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.name}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                      <div className="bg-purple-100 rounded-lg p-2">
+                        <svg className="h-4 w-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  {errors.category && <p className="mt-3 text-sm text-red-600 flex items-center bg-red-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    {errors.category}
+                  </p>}
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Price (£) *</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required={!isVariant}
-                  disabled={isVariant}
-                  placeholder="0.00"
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:bg-gray-50"
-                  value={form.price}
-                  onChange={(e) => setField("price", Number(e.target.value))}
-                />
-                {errors.price && <p className="mt-1 text-sm text-red-600">{errors.price}</p>}
-                {isVariant && <p className="mt-1 text-xs text-gray-500">Set prices per variant below</p>}
-              </div>
+                <div>
+                  <label className="block text-base font-bold text-gray-800 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                    Price (£)
+                    {!isVariant && <span className="text-red-500 ml-1">*</span>}
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                      <div className="bg-green-100 rounded-lg px-2 py-1">
+                        <span className="text-green-700 text-lg font-bold">£</span>
+                      </div>
+                    </div>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      required={!isVariant}
+                      disabled={isVariant}
+                      placeholder="0.00"
+                      className={`block w-full pl-16 pr-5 py-4 rounded-xl border-2 shadow-lg focus:ring-4 transition-all duration-200 text-lg font-semibold ${
+                        isVariant
+                          ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                          : 'border-gray-200 bg-white text-gray-900 focus:border-green-500 focus:ring-green-100 hover:border-gray-300'
+                      }`}
+                      value={form.price}
+                      onChange={(e) => setField("price", Number(e.target.value))}
+                    />
+                  </div>
+                  {errors.price && <p className="mt-3 text-sm text-red-600 flex items-center bg-red-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    {errors.price}
+                  </p>}
+                  {isVariant && <p className="mt-3 text-sm text-indigo-600 flex items-center bg-indigo-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                    Set individual prices for each variant below
+                  </p>}
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Discounted Price (£)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  disabled={isVariant}
-                  placeholder="0.00"
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:bg-gray-50"
-                  value={form.discountedPrice ?? ""}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setField("discountedPrice", val === "" ? undefined : Number(val));
-                  }}
-                />
-              </div>
+                <div>
+                  <label className="block text-base font-bold text-gray-800 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>
+                    Discounted Price (£)
+                    <span className="ml-2 text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">Optional</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                      <div className="bg-orange-100 rounded-lg px-2 py-1">
+                        <span className="text-orange-700 text-lg font-bold">£</span>
+                      </div>
+                    </div>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      disabled={isVariant}
+                      placeholder="0.00"
+                      className={`block w-full pl-16 pr-5 py-4 rounded-xl border-2 shadow-lg focus:ring-4 transition-all duration-200 text-lg font-semibold ${
+                        isVariant
+                          ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                          : 'border-gray-200 bg-white text-gray-900 focus:border-orange-500 focus:ring-orange-100 hover:border-gray-300'
+                      }`}
+                      value={form.discountedPrice ?? ""}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setField("discountedPrice", val === "" ? undefined : Number(val));
+                      }}
+                    />
+                  </div>
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Stock</label>
-                <input
-                  type="number"
-                  min="0"
-                  disabled={isVariant}
-                  placeholder="0"
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:bg-gray-50"
-                  value={form.stock}
-                  onChange={(e) => setField("stock", Number(e.target.value))}
-                />
-                {errors.stock && <p className="mt-1 text-sm text-red-600">{errors.stock}</p>}
-                {isVariant && <p className="mt-1 text-xs text-gray-500">Total stock will sum the variants</p>}
-              </div>
+                <div>
+                  <label className="block text-base font-bold text-gray-800 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-cyan-500 rounded-full mr-2"></span>
+                    Stock Quantity
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min="0"
+                      disabled={isVariant}
+                      placeholder="0"
+                      className={`block w-full px-5 py-4 rounded-xl border-2 shadow-lg focus:ring-4 transition-all duration-200 text-lg font-semibold ${
+                        isVariant
+                          ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
+                          : 'border-gray-200 bg-white text-gray-900 focus:border-cyan-500 focus:ring-cyan-100 hover:border-gray-300'
+                      }`}
+                      value={form.stock}
+                      onChange={(e) => setField("stock", Number(e.target.value))}
+                    />
+                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                      <div className="bg-cyan-100 rounded-lg p-2">
+                        <svg className="h-4 w-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  {errors.stock && <p className="mt-3 text-sm text-red-600 flex items-center bg-red-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    {errors.stock}
+                  </p>}
+                  {isVariant && <p className="mt-3 text-sm text-cyan-600 flex items-center bg-cyan-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                    Total stock will automatically sum from all variants
+                  </p>}
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Status</label>
-                <select
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                  value={form.status}
-                  onChange={(e) => setField("status", e.target.value as ProductFormData["status"])}
-                >
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                  <option value="out_of_stock">Out of Stock</option>
-                </select>
+                <div>
+                  <label className="block text-base font-bold text-gray-800 mb-3 flex items-center">
+                    <span className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span>
+                    Publication Status
+                  </label>
+                  <div className="relative">
+                    <select
+                      className="block w-full rounded-xl border-2 border-gray-200 shadow-lg focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-200 px-5 py-4 text-lg font-semibold text-gray-900 bg-white hover:border-gray-300 appearance-none"
+                      value={form.status}
+                      onChange={(e) => setField("status", e.target.value as ProductFormData["status"])}
+                    >
+                      <option value="published" className="text-green-700">✅ Published - Live on store</option>
+                      <option value="draft" className="text-yellow-700">📝 Draft - Not visible</option>
+                      <option value="out_of_stock" className="text-red-700">📦 Out of Stock</option>
+                    </select>
+                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                      <div className="bg-yellow-100 rounded-lg p-2">
+                        <svg className="h-4 w-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <div className={`text-sm px-3 py-2 rounded-lg flex items-center ${
+                      form.status === 'published'
+                        ? 'bg-green-50 text-green-700'
+                        : form.status === 'draft'
+                        ? 'bg-yellow-50 text-yellow-700'
+                        : 'bg-red-50 text-red-700'
+                    }`}>
+                      <div className={`w-2 h-2 rounded-full mr-2 ${
+                        form.status === 'published'
+                          ? 'bg-green-500'
+                          : form.status === 'draft'
+                          ? 'bg-yellow-500'
+                          : 'bg-red-500'
+                      }`}></div>
+                      {form.status === 'published' && 'Product will be visible to customers'}
+                      {form.status === 'draft' && 'Product is saved but not published'}
+                      {form.status === 'out_of_stock' && 'Product is visible but marked as unavailable'}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Product Type */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">Product Type</label>
-              <div className="flex items-center gap-4">
-                <label className="flex items-center">
+            {/* Product Type Section */}
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+              <div className="flex items-center mb-4">
+                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                  <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+                <h4 className="text-lg font-semibold text-gray-900">Product Type</h4>
+              </div>
+              {mode === 'edit' && (
+                <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                  <div className="flex items-center">
+                    <svg className="w-4 h-4 text-amber-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p className="text-sm text-amber-700 font-medium">
+                      Product type cannot be changed after creation to preserve data integrity
+                    </p>
+                  </div>
+                </div>
+              )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label className={`relative flex rounded-lg border p-4 transition-all duration-200 ${
+                  !isVariant
+                    ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-600'
+                    : 'border-gray-200 bg-white hover:border-gray-300'
+                  } ${mode === 'edit' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                   <input
                     type="radio"
                     name="productType"
                     value="single"
                     checked={!isVariant}
+                    disabled={mode === 'edit'}
                     onChange={() => {
                       setField("productType", "single");
                       setSelectedColors([]);
                       setSelectedSizes([]);
                       setField("variants", []);
                     }}
-                    className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"
+                    className="sr-only"
                   />
-                  <span className="ml-2 text-sm text-gray-700">Single Product</span>
+                  <div className="flex items-center">
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3 ${
+                      !isVariant ? 'border-indigo-600' : 'border-gray-300'
+                    }`}>
+                      {!isVariant && <div className="w-2 h-2 bg-indigo-600 rounded-full" />}
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium text-gray-900">Single Product</div>
+                      <div className="text-sm text-gray-500">One price, one stock level</div>
+                    </div>
+                  </div>
                 </label>
-                <label className="flex items-center">
+                <label className={`relative flex rounded-lg border p-4 transition-all duration-200 ${
+                  isVariant
+                    ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-600'
+                    : 'border-gray-200 bg-white hover:border-gray-300'
+                  } ${mode === 'edit' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                   <input
                     type="radio"
                     name="productType"
                     value="variant"
                     checked={isVariant}
+                    disabled={mode === 'edit'}
                     onChange={() => setField("productType", "variant")}
-                    className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"
+                    className="sr-only"
                   />
-                  <span className="ml-2 text-sm text-gray-700">Variant Product (Colors & Sizes)</span>
+                  <div className="flex items-center">
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3 ${
+                      isVariant ? 'border-indigo-600' : 'border-gray-300'
+                    }`}>
+                      {isVariant && <div className="w-2 h-2 bg-indigo-600 rounded-full" />}
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium text-gray-900">Variant Product</div>
+                      <div className="text-sm text-gray-500">Multiple colors & sizes</div>
+                    </div>
+                  </div>
                 </label>
               </div>
             </div>
@@ -907,9 +1165,15 @@ export default function ProductForm({
                   {errors.thumbnail && <p className="mt-1 text-sm text-red-600">{errors.thumbnail}</p>}
                 </div>
 
-                <div className="space-y-3">
-                  <label className="block text-sm font-medium text-gray-700">Banner Images (Max 10)</label>
-                  <div className="flex items-center">
+                <div>
+                  <div className="flex justify-between items-center mb-3">
+                    <label className="block text-sm font-semibold text-gray-700">Banner Images</label>
+                    <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                      {form.bannerUrls?.length || 0}/10 images
+                    </span>
+                  </div>
+
+                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-indigo-400 transition-colors duration-200">
                     <input
                       ref={bannerInputRef}
                       type="file"
@@ -920,44 +1184,55 @@ export default function ProductForm({
                           handleMultipleBannerFiles(e.target.files);
                         }
                       }}
-                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                      className="hidden"
                     />
-                    {form.bannerUrls && form.bannerUrls.length > 0 && (
-                      <span className="ml-3 text-sm text-gray-500">
-                        {form.bannerUrls.length}/10 images
-                      </span>
-                    )}
+                    <svg className="w-8 h-8 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    <p className="text-gray-500 mb-3">Add banner images to showcase your product</p>
+                    <button
+                      type="button"
+                      onClick={() => bannerInputRef.current?.click()}
+                      className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors duration-200 font-medium"
+                    >
+                      Add Banner Images
+                    </button>
+                    <p className="text-xs text-gray-400 mt-2">Select multiple files (Max 10 images)</p>
                   </div>
+
                   {form.bannerUrls && form.bannerUrls.length > 0 && (
-                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                      {form.bannerUrls.map((url, index) => (
-                        <div key={index} className="relative group bg-gray-50 p-2 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all">
-                          <div className="relative aspect-[3/2] overflow-hidden rounded-md">
-                            <Image
-                              src={url.toString()}
-                              alt={`Banner ${index + 1}`}
-                              fill
-                              className="object-cover"
-                              unoptimized
-                            />
+                    <div className="mt-6">
+                      <h5 className="text-sm font-semibold text-gray-700 mb-3">Uploaded Banners</h5>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                        {form.bannerUrls.map((url, index) => (
+                          <div key={index} className="relative group bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden">
+                            <div className="aspect-square">
+                              <Image
+                                src={url.toString()}
+                                alt={`Banner ${index + 1}`}
+                                fill
+                                className="object-cover"
+                                unoptimized
+                              />
+                            </div>
+                            <div className="absolute top-2 right-2">
+                              <button
+                                type="button"
+                                onClick={() => removeBanner(index)}
+                                className="bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-lg transition-colors duration-200 opacity-80 hover:opacity-100"
+                                aria-label={`Remove banner image ${index + 1}`}
+                              >
+                                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                </svg>
+                              </button>
+                            </div>
+                            <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-60 text-white text-xs py-1 px-2 text-center">
+                              Banner {index + 1}
+                            </div>
                           </div>
-                          <div className="absolute top-1 right-1">
-                            <button
-                              type="button"
-                              onClick={() => removeBanner(index)}
-                              className="bg-white bg-opacity-75 hover:bg-opacity-100 text-red-600 rounded-full w-7 h-7 flex items-center justify-center shadow hover:shadow-md transition-all"
-                              aria-label={`Remove banner image ${index + 1}`}
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                              </svg>
-                            </button>
-                          </div>
-                          <div className="mt-2 text-center text-xs text-gray-500">
-                            Banner {index + 1}
-                          </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1083,191 +1358,438 @@ export default function ProductForm({
           </div>
         )}
 
-        {/* DESCRIPTION TAB */}
+        {/* ENHANCED DESCRIPTION TAB */}
         {activeTab === "description" && (
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Short Description
-                <span className="text-gray-400 text-xs ml-2">(Brief product summary, visible in listings)</span>
-              </label>
-              <textarea
-                rows={3}
-                placeholder="Enter a brief, compelling summary of the product (2-3 sentences)"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={form.shortDescription || ""}
-                onChange={(e) => setField("shortDescription", e.target.value)}
-                maxLength={500}
-              />
-              <p className="mt-1 text-xs text-gray-500">
-                {(form.shortDescription || "").length}/500 characters
-              </p>
+          <div className="space-y-8">
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border-2 border-blue-200 shadow-lg">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 flex items-center">
+                    <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
+                    Short Description
+                  </h4>
+                  <p className="text-base text-gray-700 mt-1">Brief product summary visible in listings and search results</p>
+                </div>
+              </div>
+
+              <div className="relative mb-4">
+                <textarea
+                  rows={4}
+                  placeholder="Enter a brief, compelling summary that highlights the key benefits and appeal of your product (2-3 sentences)"
+                  className="block w-full rounded-2xl border-2 border-gray-200 shadow-lg focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 px-6 py-5 text-lg text-gray-900 placeholder-gray-500 bg-white hover:border-blue-300 resize-none font-medium leading-relaxed"
+                  value={form.shortDescription || ""}
+                  onChange={(e) => setField("shortDescription", e.target.value)}
+                  maxLength={500}
+                />
+                <div className="absolute bottom-3 right-3">
+                  <div className="bg-blue-100 rounded-lg p-2">
+                    <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <div className="flex items-center text-sm text-blue-700 bg-blue-100 px-4 py-2 rounded-xl">
+                  <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                  Perfect for product cards and search results
+                </div>
+                <div className="flex items-center">
+                  <span className={`text-sm font-bold px-4 py-2 rounded-xl shadow-sm ${
+                    (form.shortDescription || "").length > 450
+                      ? 'bg-red-100 text-red-700 border-2 border-red-200'
+                      : (form.shortDescription || "").length > 300
+                      ? 'bg-yellow-100 text-yellow-700 border-2 border-yellow-200'
+                      : 'bg-green-100 text-green-700 border-2 border-green-200'
+                  }`}>
+                    <span className="mr-2">
+                      {(form.shortDescription || "").length > 450 ? '⚠️' :
+                       (form.shortDescription || "").length > 300 ? '⚡' : '✅'}
+                    </span>
+                    {(form.shortDescription || "").length}/500 characters
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Full Description
-                <span className="text-gray-400 text-xs ml-2">(Detailed product information)</span>
-              </label>
-              <textarea
-                rows={10}
-                placeholder="Enter comprehensive product details, materials, care instructions, benefits, and any other relevant information."
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={form.description || ""}
-                onChange={(e) => setField("description", e.target.value)}
-              />
-              <p className="mt-1 text-xs text-gray-500">
-                Tip: Use line breaks for better formatting. Include materials, fit, care instructions, and benefits.
-              </p>
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border-2 border-green-200 shadow-lg">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 flex items-center">
+                    <span className="w-3 h-3 bg-green-500 rounded-full mr-3"></span>
+                    Full Description
+                  </h4>
+                  <p className="text-base text-gray-700 mt-1">Comprehensive product information for the product page</p>
+                </div>
+              </div>
+
+              <div className="relative mb-4">
+                <textarea
+                  rows={12}
+                  placeholder="Enter comprehensive product details including:&#10;&#10;• Materials and fabric composition&#10;• Fit and sizing information&#10;• Care and washing instructions&#10;• Key benefits and features&#10;• Usage recommendations&#10;• Any special technologies or treatments"
+                  className="block w-full rounded-2xl border-2 border-gray-200 shadow-lg focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all duration-300 px-6 py-5 text-lg text-gray-900 placeholder-gray-500 bg-white hover:border-green-300 resize-y min-h-[300px] font-medium leading-relaxed"
+                  value={form.description || ""}
+                  onChange={(e) => setField("description", e.target.value)}
+                />
+                <div className="absolute bottom-4 right-4">
+                  <div className="bg-green-100 rounded-lg p-2">
+                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Key Features
-                <span className="text-gray-400 text-xs ml-2">(Add product highlights)</span>
-              </label>
-              <div className="mt-2 space-y-2">
-                {(Array.isArray(form.features) && form.features.length > 0 ? form.features : [""]).map((feature, index) => (
-                  <div key={index} className="flex items-center gap-2">
+            <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-2xl p-8 border-2 border-purple-200 shadow-lg">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-violet-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 flex items-center">
+                    <span className="w-3 h-3 bg-purple-500 rounded-full mr-3"></span>
+                    Key Features & Benefits
+                  </h4>
+                  <p className="text-base text-gray-700 mt-1">Highlight what makes your product special</p>
+                </div>
+              </div>
+
+              <div className="space-y-4 mb-6">
+                <div className="bg-white rounded-2xl p-6 border-2 border-purple-100 shadow-sm hover:shadow-md transition-all duration-200 hover:border-purple-300">
+                  <textarea
+                    value={form.features || ""}
+                    onChange={(e) => setField("features", e.target.value)}
+                    placeholder="Enter product features, one per line:&#10;• Moisture-wicking fabric technology&#10;• Anti-bacterial treatment for freshness&#10;• Four-way stretch for maximum mobility&#10;• Reinforced seams for durability&#10;• UPF 50+ sun protection"
+                    rows={6}
+                    className="w-full rounded-xl border-2 border-gray-200 shadow-sm focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all duration-200 px-4 py-3 text-base font-medium text-gray-900 placeholder-gray-500 bg-white hover:border-gray-300 resize-vertical"
+                  />
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+        )}
+
+        {/* ENHANCED SEO & META TAB */}
+        {activeTab === "seo" && (
+          <div className="space-y-8">
+            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-8 border-2 border-indigo-200 shadow-lg">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 flex items-center">
+                    <span className="w-3 h-3 bg-indigo-500 rounded-full mr-3"></span>
+                    Search Engine Optimization
+                  </h4>
+                  <p className="text-base text-gray-700 mt-1">Optimize your product for search engines and social media</p>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div>
+                  <div className="flex justify-between items-center mb-3">
+                    <label className="block text-base font-bold text-gray-800 flex items-center">
+                      <span className="w-2 h-2 bg-indigo-500 rounded-full mr-2"></span>
+                      Meta Title
+                    </label>
+                    <div className="flex items-center">
+                      <span className={`text-sm font-bold px-3 py-1 rounded-xl shadow-sm ${
+                        (form.metaTitle || "").length > META_TITLE_LIMIT
+                          ? 'bg-red-100 text-red-700 border-2 border-red-200'
+                          : (form.metaTitle || "").length > META_TITLE_LIMIT - 10
+                          ? 'bg-yellow-100 text-yellow-700 border-2 border-yellow-200'
+                          : 'bg-green-100 text-green-700 border-2 border-green-200'
+                      }`}>
+                        <span className="mr-2">
+                          {(form.metaTitle || "").length > META_TITLE_LIMIT ? '⚠️' :
+                           (form.metaTitle || "").length > META_TITLE_LIMIT - 10 ? '⚡' : '✅'}
+                        </span>
+                        {(form.metaTitle || "").length}/{META_TITLE_LIMIT}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="relative">
                     <input
                       type="text"
-                      value={feature}
-                      onChange={(e) => {
-                        const currentFeatures = Array.isArray(form.features) && form.features.length > 0 ? form.features : [""];
-                        const newFeatures = [...currentFeatures];
-                        newFeatures[index] = e.target.value;
-                        setField("features", newFeatures);
-                      }}
-                      placeholder="Enter a key feature (e.g., Moisture-wicking fabric)"
-                      className="flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                      placeholder="Keep it under ~60 characters, include primary keyword"
+                      className="block w-full rounded-2xl border-2 border-gray-200 shadow-lg focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-300 px-6 py-4 text-lg font-medium text-gray-900 placeholder-gray-500 bg-white hover:border-indigo-300 pr-16"
+                      value={form.metaTitle || ""}
+                      onChange={(e) => setField("metaTitle", e.target.value)}
+                      maxLength={120}
                     />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const currentFeatures = Array.isArray(form.features) && form.features.length > 0 ? form.features : [""];
-                        const newFeatures = currentFeatures.filter((_, i) => i !== index);
-                        setField("features", newFeatures.length > 0 ? newFeatures : []);
-                      }}
-                      className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors"
-                      title="Remove feature"
-                    >
-                      <FiX className="h-4 w-4" />
-                    </button>
+                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                      <div className="bg-indigo-100 rounded-lg p-2">
+                        <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                      </div>
+                    </div>
                   </div>
-                ))}
+                  {errors.metaTitle && <p className="mt-3 text-sm text-red-600 flex items-center bg-red-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    {errors.metaTitle}
+                  </p>}
+                </div>
 
+                <div>
+                  <div className="flex justify-between items-center mb-3">
+                    <label className="block text-base font-bold text-gray-800 flex items-center">
+                      <span className="w-2 h-2 bg-purple-500 rounded-full mr-2"></span>
+                      Meta Description
+                    </label>
+                    <div className="flex items-center">
+                      <span className={`text-sm font-bold px-3 py-1 rounded-xl shadow-sm ${
+                        (form.metaDescription || "").length > META_DESC_LIMIT
+                          ? 'bg-red-100 text-red-700 border-2 border-red-200'
+                          : (form.metaDescription || "").length > META_DESC_LIMIT - 20
+                          ? 'bg-yellow-100 text-yellow-700 border-2 border-yellow-200'
+                          : 'bg-green-100 text-green-700 border-2 border-green-200'
+                      }`}>
+                        <span className="mr-2">
+                          {(form.metaDescription || "").length > META_DESC_LIMIT ? '⚠️' :
+                           (form.metaDescription || "").length > META_DESC_LIMIT - 20 ? '⚡' : '✅'}
+                        </span>
+                        {(form.metaDescription || "").length}/{META_DESC_LIMIT}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="relative">
+                    <textarea
+                      rows={4}
+                      placeholder="Write a compelling summary that describes your product and encourages clicks. Keep it under 155 characters for best results."
+                      className="block w-full rounded-2xl border-2 border-gray-200 shadow-lg focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all duration-300 px-6 py-4 text-lg text-gray-900 placeholder-gray-500 bg-white hover:border-purple-300 resize-none font-medium leading-relaxed"
+                      value={form.metaDescription || ""}
+                      onChange={(e) => setField("metaDescription", e.target.value)}
+                      maxLength={320}
+                    />
+                    <div className="absolute bottom-3 right-3">
+                      <div className="bg-purple-100 rounded-lg p-2">
+                        <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  {errors.metaDescription && <p className="mt-3 text-sm text-red-600 flex items-center bg-red-50 px-3 py-2 rounded-lg">
+                    <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    {errors.metaDescription}
+                  </p>}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-8 border-2 border-emerald-200 shadow-lg">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 flex items-center">
+                    <span className="w-3 h-3 bg-emerald-500 rounded-full mr-3"></span>
+                    Meta Keywords
+                  </h4>
+                  <p className="text-base text-gray-700 mt-1">Add relevant keywords separated by commas</p>
+                </div>
+              </div>
+
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="e.g., compression shirt, athletic wear, gym clothing, moisture-wicking, fitness apparel"
+                  className="block w-full rounded-2xl border-2 border-gray-200 shadow-lg focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 transition-all duration-300 px-6 py-4 text-lg font-medium text-gray-900 placeholder-gray-500 bg-white hover:border-emerald-300 pr-16"
+                  value={form.metaKeywords || ""}
+                  onChange={(e) => setField("metaKeywords", e.target.value)}
+                />
+                <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                  <div className="bg-emerald-100 rounded-lg p-2">
+                    <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+
+            <div className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-2xl p-8 border-2 border-slate-200 shadow-lg">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-slate-600 to-gray-700 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 flex items-center">
+                    <span className="w-3 h-3 bg-slate-500 rounded-full mr-3"></span>
+                    Structured Data (JSON-LD)
+                  </h4>
+                  <p className="text-base text-gray-700 mt-1">Advanced schema markup for rich search results</p>
+                </div>
+              </div>
+
+              <div className="relative">
+                <textarea
+                  rows={10}
+                  placeholder='Paste valid JSON-LD schema here. Example:&#10;{&#10;  "@context": "https://schema.org",&#10;  "@type": "Product",&#10;  "name": "Your Product Name",&#10;  "description": "Product description",&#10;  "brand": "Your Brand",&#10;  "offers": {&#10;    "@type": "Offer",&#10;    "price": "29.99",&#10;    "priceCurrency": "GBP"&#10;  }&#10;}'
+                  className={`block w-full rounded-2xl border-2 shadow-lg transition-all duration-300 px-6 py-4 text-base text-gray-900 placeholder-gray-500 bg-white resize-y min-h-[200px] font-mono leading-relaxed ${
+                    errors.metaSchema
+                      ? "border-red-300 focus:border-red-400 focus:ring-4 focus:ring-red-100"
+                      : "border-gray-200 focus:border-slate-500 focus:ring-4 focus:ring-slate-100 hover:border-slate-300"
+                  }`}
+                  value={form.metaSchema || ""}
+                  onChange={(e) => setField("metaSchema", e.target.value)}
+                />
+                <div className="absolute bottom-4 right-4">
+                  <div className={`rounded-lg p-2 ${errors.metaSchema ? 'bg-red-100' : 'bg-slate-100'}`}>
+                    <svg className={`w-4 h-4 ${errors.metaSchema ? 'text-red-600' : 'text-slate-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {errors.metaSchema && <p className="mt-3 text-sm text-red-600 flex items-center bg-red-50 px-3 py-2 rounded-lg">
+                <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+                {errors.metaSchema}
+              </p>}
+
+            </div>
+
+            {/* Enhanced Google Preview */}
+            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-8 border-2 border-blue-200 shadow-lg">
+              <div className="flex items-center mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-gray-900 flex items-center">
+                    <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
+                    Search Engine Preview
+                  </h4>
+                  <p className="text-base text-gray-700 mt-1">See how your product will appear in Google search results</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border-2 border-gray-200 p-6 shadow-inner">
+                <div className="flex items-center mb-4">
+                  <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-green-500 rounded-full flex items-center justify-center mr-3">
+                    <span className="text-white font-bold text-sm">G</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-600 font-medium">Google Search Result</span>
+                    <div className="w-16 h-0.5 bg-gradient-to-r from-blue-500 to-green-500 rounded-full mt-1"></div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-start">
+                    <div className="flex-1">
+                      <h3 className="text-lg text-[#1a0dab] leading-snug hover:underline cursor-pointer font-medium">
+                        {previewTitle || "Your Product Title Here - Start typing to see changes"}
+                      </h3>
+                      <p className="text-sm text-[#006621] mt-1 flex items-center">
+                        <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                        </svg>
+                        {previewUrl}
+                      </p>
+                      <p className="text-sm text-gray-700 mt-2 leading-relaxed">
+                        {previewDesc || "Your meta description preview will appear here. Make it compelling to encourage clicks from search results."}
+                      </p>
+                    </div>
+                    <div className="ml-4">
+                      <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                        <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        </div>
+
+        {/* Enhanced Actions */}
+        <div className="bg-gray-50 px-6 py-4 rounded-b-xl border-t border-gray-200">
+          <div className="flex justify-between items-center">
+            <div className="text-sm text-gray-500">
+              {mode === "create" ? "Ready to add this product?" : "Save your changes?"}
+            </div>
+            <div className="flex space-x-3">
+              {onCancel && (
                 <button
                   type="button"
-                  onClick={() => {
-                    const currentFeatures = Array.isArray(form.features) ? form.features : [];
-                    setField("features", [...currentFeatures, ""]);
-                  }}
-                  className="flex items-center gap-2 px-4 py-2 text-sm text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-md transition-colors border border-dashed border-indigo-300"
+                  onClick={onCancel}
+                  disabled={isLoading}
+                  className="px-6 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition-colors duration-200"
                 >
-                  <FiPlus className="h-4 w-4" />
-                  Add Feature
+                  Cancel
                 </button>
-              </div>
-              <p className="mt-2 text-xs text-gray-500">
-                Add key product features that will be displayed as bullet points on the product page.
-              </p>
+              )}
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="px-8 py-3 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition-all duration-200 flex items-center"
+              >
+                {isLoading ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    {mode === "create" ? "Creating Product..." : "Updating Product..."}
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={mode === "create" ? "M12 6v6m0 0v6m0-6h6m-6 0H6" : "M5 13l4 4L19 7"} />
+                    </svg>
+                    {mode === "create" ? "Create Product" : "Update Product"}
+                  </>
+                )}
+              </button>
             </div>
           </div>
-        )}
-
-        {/* SEO TAB */}
-        {activeTab === "seo" && (
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Meta Title <span className="text-gray-400">({(form.metaTitle || "").length}/{META_TITLE_LIMIT})</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Keep it under ~60 characters, include primary keyword"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={form.metaTitle || ""}
-                onChange={(e) => setField("metaTitle", e.target.value)}
-                maxLength={120}
-              />
-              {errors.metaTitle && <p className="mt-1 text-sm text-red-600">{errors.metaTitle}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Meta Description{" "}
-                <span className="text-gray-400">({(form.metaDescription || "").length}/{META_DESC_LIMIT})</span>
-              </label>
-              <textarea
-                rows={3}
-                placeholder="Compelling summary under ~155 characters"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={form.metaDescription || ""}
-                onChange={(e) => setField("metaDescription", e.target.value)}
-                maxLength={320}
-              />
-              {errors.metaDescription && <p className="mt-1 text-sm text-red-600">{errors.metaDescription}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Meta Keywords (comma-separated)</label>
-              <input
-                type="text"
-                placeholder="e.g., compression shirt, athletic wear, gym clothing"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={form.metaKeywords || ""}
-                onChange={(e) => setField("metaKeywords", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Meta Schema (JSON-LD)</label>
-              <textarea
-                rows={8}
-                placeholder='Paste valid JSON-LD here. Example: {"@context":"https://schema.org","@type":"Product",...}'
-                className={`mt-1 block w-full font-mono text-sm rounded-md shadow-sm ${
-                  errors.metaSchema ? "border-red-300 focus:border-red-400 focus:ring-red-200" : "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
-                }`}
-                value={form.metaSchema || ""}
-                onChange={(e) => setField("metaSchema", e.target.value)}
-              />
-              {errors.metaSchema && <p className="mt-1 text-sm text-red-600">{errors.metaSchema}</p>}
-            </div>
-
-            {/* Google Preview */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Search Engine Preview</label>
-              <div className="rounded-md border border-gray-200 p-4 bg-gray-50">
-                <p className="text-sm text-[#1a0dab] leading-snug truncate">{previewTitle || "Your Product Title Here"}</p>
-                <p className="text-xs text-[#006621]">{previewUrl}</p>
-                <p className="text-sm text-gray-700">{previewDesc || "Your meta description preview will appear here."}</p>
-              </div>
-              <p className="mt-2 text-xs text-gray-500">Preview approximates Google snippets; actual display may vary.</p>
-            </div>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex justify-end space-x-3 pt-4 border-t">
-          {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Cancel
-            </button>
-          )}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-          >
-            {isLoading 
-              ? (mode === "create" ? "Creating..." : "Updating...")
-              : (mode === "create" ? "Create Product" : "Update Product")
-            }
-          </button>
         </div>
       </form>
     </div>

@@ -9,6 +9,7 @@ import "@fortawesome/fontawesome-free/css/all.css";
 import { getCurrentUser, removeToken } from "@/helper/helper";
 import { cartService } from "../app/(routes)/cart/services/cartService";
 import { wishlistService } from "../app/(routes)/wishlist/services/wishlistService";
+import { featuredCategoriesService, FeaturedCategoryWithProducts } from "../app/(routes)/main/services/featuredCategoriesService";
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -16,6 +17,7 @@ const Header = () => {
   const [mounted, setMounted] = useState(false);
   const [cartCount, setCartCount] = useState<number>(0);
   const [wishlistCount, setWishlistCount] = useState<number>(0);
+  const [featuredCategories, setFeaturedCategories] = useState<FeaturedCategoryWithProducts[]>([]);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -63,10 +65,27 @@ const Header = () => {
     setIsLoggedIn(!!getCurrentUser());
   }, []);
 
+  // Fetch featured categories
+  const fetchFeaturedCategories = async () => {
+    try {
+      const categories = await featuredCategoriesService.getFeaturedCategoriesWithProductsSmart();
+      setFeaturedCategories(categories);
+    } catch (error) {
+      console.error('Error fetching featured categories:', error);
+    }
+  };
+
   // Update counts when auth state changes
   useEffect(() => {
     updateCounts();
   }, [mounted, isLoggedIn]);
+
+  // Fetch featured categories on mount
+  useEffect(() => {
+    if (mounted) {
+      fetchFeaturedCategories();
+    }
+  }, [mounted]);
 
   // Keep auth state in sync across tabs and navigations
   useEffect(() => {
@@ -123,10 +142,14 @@ const Header = () => {
     userDetails: "/user-detail",
   };
 
+  // Create navigation items from featured categories and static pages
   const navItems = [
     { key: "shop", label: "Shop", href: routes.shop },
-    { key: "men", label: "Men", href: routes.men },
-    { key: "women", label: "Women", href: routes.women },
+    ...featuredCategories.map(category => ({
+      key: category.slug,
+      label: category.name,
+      href: `/products?category=${category.slug}`
+    })),
     { key: "blogs", label: "Blog", href: routes.blogs },
     { key: "contact", label: "Contact", href: routes.contact },
     { key: "about", label: "About", href: routes.about },
