@@ -154,19 +154,27 @@ export default function ContactQueryModal({
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div className="fixed inset-0 transition-opacity" aria-hidden="true">
-          <div className="absolute inset-0 bg-gray-500 opacity-75" onClick={onClose}></div>
+          <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm" onClick={onClose}></div>
         </div>
 
-        <div className="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full sm:p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg leading-6 font-medium text-gray-900">
-              Contact Query Details
-            </h3>
+        <div className="inline-block align-bottom bg-white rounded-2xl px-6 pt-6 pb-4 text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl sm:w-full sm:p-8 border border-gray-200">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center space-x-3">
+              <div className="flex items-center justify-center w-10 h-10 bg-indigo-100 rounded-xl">
+                <FiMessageSquare className="w-5 h-5 text-indigo-600" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-gray-900">
+                  Contact Query Details
+                </h3>
+                <p className="text-sm text-gray-500 mt-1">View and manage customer inquiry</p>
+              </div>
+            </div>
             <button
               onClick={onClose}
-              className="rounded-md text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex items-center justify-center w-10 h-10 rounded-lg text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200"
             >
-              <FiX className="h-6 w-6" />
+              <FiX className="h-5 w-5" />
             </button>
           </div>
 
@@ -174,40 +182,73 @@ export default function ContactQueryModal({
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
               {/* Contact Information */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="text-sm font-medium text-gray-900 mb-3">Contact Information</h4>
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 border border-gray-200">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                  <FiUser className="w-5 h-5 mr-2 text-gray-600" />
+                  Contact Information
+                </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex items-center">
-                    <FiUser className="h-4 w-4 text-gray-400 mr-2" />
-                    <span className="text-sm text-gray-900">{query.fullName}</span>
+                  <div className="flex items-center p-3 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-lg mr-3">
+                      <FiUser className="h-4 w-4 text-blue-600" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Full Name</div>
+                      <div className="text-sm font-semibold text-gray-900">{query.fullName}</div>
+                    </div>
                   </div>
-                  <div className="flex items-center">
-                    <FiMail className="h-4 w-4 text-gray-400 mr-2" />
-                    <span className="text-sm text-gray-900">{query.emailAddress}</span>
+                  <div className="flex items-center p-3 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-lg mr-3">
+                      <FiMail className="h-4 w-4 text-green-600" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Email</div>
+                      <div className="text-sm font-semibold text-gray-900">{query.emailAddress}</div>
+                    </div>
                   </div>
                   {query.phoneNumber && (
-                    <div className="flex items-center">
-                      <FiPhone className="h-4 w-4 text-gray-400 mr-2" />
-                      <span className="text-sm text-gray-900">{query.phoneNumber}</span>
+                    <div className="flex items-center p-3 bg-white rounded-lg border border-gray-200">
+                      <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-lg mr-3">
+                        <FiPhone className="h-4 w-4 text-purple-600" />
+                      </div>
+                      <div>
+                        <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Phone</div>
+                        <div className="text-sm font-semibold text-gray-900">{query.phoneNumber}</div>
+                      </div>
                     </div>
                   )}
-                  <div className="flex items-center">
-                    <FiCalendar className="h-4 w-4 text-gray-400 mr-2" />
-                    <span className="text-sm text-gray-900">{formatDate(query.createdAt)}</span>
+                  <div className="flex items-center p-3 bg-white rounded-lg border border-gray-200">
+                    <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-lg mr-3">
+                      <FiCalendar className="h-4 w-4 text-orange-600" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Submitted</div>
+                      <div className="text-sm font-semibold text-gray-900">{formatDate(query.createdAt)}</div>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Subject and Message */}
-              <div>
-                <h4 className="text-sm font-medium text-gray-900 mb-2">Subject</h4>
-                <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-md">{query.subject}</p>
+              <div className="bg-white rounded-xl p-6 border border-gray-200">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                  <FiMessageSquare className="w-5 h-5 mr-2 text-gray-600" />
+                  Subject
+                </h4>
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200">
+                  <p className="text-gray-900 font-medium">{query.subject}</p>
+                </div>
               </div>
 
-              <div>
-                <h4 className="text-sm font-medium text-gray-900 mb-2">Message</h4>
-                <div className="text-sm text-gray-700 bg-gray-50 p-4 rounded-md whitespace-pre-wrap">
-                  {query.message}
+              <div className="bg-white rounded-xl p-6 border border-gray-200">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                  <FiEdit3 className="w-5 h-5 mr-2 text-gray-600" />
+                  Message
+                </h4>
+                <div className="bg-gray-50 p-6 rounded-lg border border-gray-200 max-h-64 overflow-y-auto">
+                  <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">
+                    {query.message}
+                  </p>
                 </div>
               </div>
 

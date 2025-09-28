@@ -216,7 +216,7 @@ const RelatedArticles: React.FC<RelatedArticlesProps> = ({
 
         {/* Newsletter Signup Section */}
         <Newsletter
-          source="blog-related-articles"
+          source="blog"
           className="mt-16"
         />
       </div>
