@@ -18,7 +18,7 @@ export interface ProductForUI {
   colorMedia?: Record<string, ColorMediaData>;
   variants?: ProductVariant[];
   tags?: string[];
-  features?: string[];
+  features?: string;
   specifications?: { [key: string]: string };
   status: 'published' | 'draft';
   inStock: boolean;
@@ -73,7 +73,7 @@ export interface ProductApiResponse {
   }>;
   variants?: ProductVariant[];
   tags?: string[];
-  features?: string[];
+  features?: string;
   specifications?: { [key: string]: string };
   status: 'published' | 'draft';
   stockQuantity?: number;

@@ -35,7 +35,7 @@ export interface ProductDetailResponse {
   variants?: ProductVariant[];
   productType?: 'single' | 'variant';
   tags?: string[];
-  features?: string[];
+  features?: string;
   specifications?: { [key: string]: string };
   status: 'published' | 'draft';
   inStock: boolean;
