@@ -16,6 +16,7 @@ interface AllHeroSlidesProps {
 export default function AllHeroSlides({ slides, onEdit, onDelete, onToggleStatus, loading = false, error = null }: AllHeroSlidesProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [platformFilter, setPlatformFilter] = useState<"all" | "gymwear" | "gymfolio">("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [togglingStatus, setTogglingStatus] = useState<Set<string>>(new Set());
   const slidesPerPage = 6;
@@ -26,17 +27,25 @@ export default function AllHeroSlides({ slides, onEdit, onDelete, onToggleStatus
                            slide.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            slide.buttonText?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            slide.secondButtonText?.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      const matchesStatus = statusFilter === "all" || 
+
+      const matchesStatus = statusFilter === "all" ||
                            (statusFilter === "active" && slide.isActive) ||
                            (statusFilter === "inactive" && !slide.isActive);
-      
-      return matchesSearch && matchesStatus;
+
+      const matchesPlatform = platformFilter === "all" || slide.platform === platformFilter;
+
+      return matchesSearch && matchesStatus && matchesPlatform;
     });
-  }, [slides, searchQuery, statusFilter]);
+  }, [slides, searchQuery, statusFilter, platformFilter]);
 
   const sortedSlides = useMemo(() => {
-    return [...filteredSlides].sort((a, b) => a.order - b.order);
+    return [...filteredSlides].sort((a, b) => {
+      // First sort by platform
+      if (a.platform < b.platform) return -1;
+      if (a.platform > b.platform) return 1;
+      // Then sort by order
+      return a.order - b.order;
+    });
   }, [filteredSlides]);
 
   const indexOfLast = currentPage * slidesPerPage;
@@ -129,7 +138,7 @@ export default function AllHeroSlides({ slides, onEdit, onDelete, onToggleStatus
           </div>
           
           {/* Search and Filters */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* Search */}
             <div>
               <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
@@ -164,6 +173,26 @@ export default function AllHeroSlides({ slides, onEdit, onDelete, onToggleStatus
                   </button>
                 )}
               </div>
+            </div>
+
+            {/* Platform Filter */}
+            <div>
+              <label htmlFor="platform-filter" className="block text-sm font-medium text-gray-700 mb-1">
+                Platform
+              </label>
+              <select
+                id="platform-filter"
+                value={platformFilter}
+                onChange={(e) => {
+                  setPlatformFilter(e.target.value as "all" | "gymwear" | "gymfolio");
+                  setCurrentPage(1);
+                }}
+                className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
+              >
+                <option value="all">All Platforms</option>
+                <option value="gymwear">Gymwear</option>
+                <option value="gymfolio">Gymfolio</option>
+              </select>
             </div>
 
             {/* Status Filter */}
@@ -202,9 +231,14 @@ export default function AllHeroSlides({ slides, onEdit, onDelete, onToggleStatus
                   fill
                   className="object-cover"
                 />
-                <div className="absolute top-2 left-2">
+                <div className="absolute top-2 left-2 flex flex-col gap-2">
                   <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-900 bg-opacity-75 text-white">
                     Order: {slide.order}
+                  </span>
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                    slide.platform === 'gymwear' ? 'bg-indigo-100 text-indigo-800' : 'bg-pink-100 text-pink-800'
+                  }`}>
+                    {slide.platform === 'gymwear' ? 'Gymwear' : 'Gymfolio'}
                   </span>
                 </div>
                 <div className="absolute top-2 right-2">
@@ -296,15 +330,16 @@ export default function AllHeroSlides({ slides, onEdit, onDelete, onToggleStatus
               <FiEye className="mx-auto h-12 w-12 text-gray-400" />
               <h3 className="mt-2 text-sm font-medium text-gray-900">No hero slides found</h3>
               <p className="mt-1 text-sm text-gray-500">
-                {searchQuery || statusFilter !== "all"
+                {searchQuery || statusFilter !== "all" || platformFilter !== "all"
                   ? "Try adjusting your search criteria or filters."
                   : "Get started by creating your first hero slide."}
               </p>
-              {(searchQuery || statusFilter !== "all") && (
+              {(searchQuery || statusFilter !== "all" || platformFilter !== "all") && (
                 <button
                   onClick={() => {
                     setSearchQuery("");
                     setStatusFilter("all");
+                    setPlatformFilter("all");
                     setCurrentPage(1);
                   }}
                   className="mt-2 text-indigo-600 hover:text-indigo-500 text-sm font-medium"

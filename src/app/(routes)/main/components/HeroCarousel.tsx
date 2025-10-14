@@ -38,6 +38,7 @@ const HeroCarousel: React.FC = () => {
             isActive: true,
             order: 1,
             ariaLabel: "Premium fashion background",
+            platform: 'gymwear',
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           },

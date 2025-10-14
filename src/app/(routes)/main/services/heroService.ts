@@ -15,6 +15,7 @@ export interface HeroSlide {
   isActive: boolean;
   order: number;
   ariaLabel?: string;
+  platform: 'gymwear' | 'gymfolio';
   createdAt: string;
   updatedAt: string;
 }
@@ -29,6 +30,7 @@ export interface HeroSlideInput {
   isActive?: boolean;
   order?: number;
   ariaLabel?: string;
+  platform?: 'gymwear' | 'gymfolio';
 }
 
 interface ApiResponse<T> {
@@ -41,14 +43,17 @@ export const heroService = {
   /**
    * Get all active hero slides
    */
-  async getActiveSlides(): Promise<HeroSlide[]> {
+  async getActiveSlides(platform?: 'gymwear'): Promise<HeroSlide[]> {
     try {
-      const response = await axios.get<ApiResponse<HeroSlide[]>>(`${API_BASE_URL}/hero-slides/active`);
-      
+      const params = platform ? { platform } : {};
+      const response = await axios.get<ApiResponse<HeroSlide[]>>(`${API_BASE_URL}/hero-slides/active`, {
+        params
+      });
+
       if (!response.data.success) {
         throw new Error(response.data.message || 'Failed to fetch hero slides');
       }
-      
+
       return response.data.data;
     } catch (error) {
       console.error('Error fetching active hero slides:', error);
