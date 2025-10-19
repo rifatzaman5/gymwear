@@ -18,6 +18,7 @@ export interface Blog {
   tags?: string[];
   createdAt?: string;
   updatedAt?: string;
+  platform?: "gymwear" | "gymfolio";
   author: {
     _id: string;
     name?: string;
@@ -59,6 +60,7 @@ export default function AllBlogs({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [platformFilter, setPlatformFilter] = useState<"all" | "gymwear" | "gymfolio">("all");
 
   // Get unique categories for filter dropdown
   const availableCategories = useMemo(() => {
@@ -77,10 +79,11 @@ export default function AllBlogs({
 
       const matchesStatus = statusFilter === "all" || blog.status === statusFilter;
       const matchesCategory = categoryFilter === "all" || blog.category === categoryFilter;
+      const matchesPlatform = platformFilter === "all" || blog.platform === platformFilter;
 
-      return matchesSearch && matchesStatus && matchesCategory;
+      return matchesSearch && matchesStatus && matchesCategory && matchesPlatform;
     });
-  }, [blogs, searchQuery, statusFilter, categoryFilter]);
+  }, [blogs, searchQuery, statusFilter, categoryFilter, platformFilter]);
 
   // Use pagination data from API if available
   const currentPage = pagination?.page || 1;
@@ -153,7 +156,7 @@ export default function AllBlogs({
           </div>
           
           {/* Search and Filters */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Search */}
             <div>
               <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
@@ -210,6 +213,26 @@ export default function AllBlogs({
               </select>
             </div>
 
+            {/* Platform Filter */}
+            <div>
+              <label htmlFor="platform-filter" className="block text-sm font-medium text-gray-700 mb-1">
+                Platform
+              </label>
+              <select
+                id="platform-filter"
+                value={platformFilter}
+                onChange={(e) => {
+                  setPlatformFilter(e.target.value as "all" | "gymwear" | "gymfolio");
+                  onPageChange?.(1);
+                }}
+                className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm focus:border-indigo-500 focus:ring-indigo-500"
+              >
+                <option value="all">All Platforms</option>
+                <option value="gymwear">Gymwear</option>
+                <option value="gymfolio">Gymfolio</option>
+              </select>
+            </div>
+
             {/* Category Filter */}
             <div>
               <label htmlFor="category-filter" className="block text-sm font-medium text-gray-700 mb-1">
@@ -249,14 +272,16 @@ export default function AllBlogs({
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Category
                     </th>
-                 
+                    <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Platform
+                    </th>
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
                     <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Views
                     </th>
-                    
+
                     <th scope="col" className="relative px-3 py-3">
                       <span className="sr-only">Actions</span>
                     </th>
@@ -293,6 +318,15 @@ export default function AllBlogs({
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">{blog.category}</div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            blog.platform === 'gymfolio'
+                              ? 'bg-purple-100 text-purple-800'
+                              : 'bg-blue-100 text-blue-800'
+                          }`}>
+                            {blog.platform === 'gymfolio' ? 'Gymfolio' : 'Gymwear'}
+                          </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           {onToggleStatus ? (

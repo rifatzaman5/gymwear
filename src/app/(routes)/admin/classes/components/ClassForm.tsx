@@ -125,8 +125,8 @@ const ClassForm: React.FC<ClassFormProps> = ({ gymClass, onSubmit, onCancel, loa
                 <label className="block text-sm font-medium text-gray-700 mb-2">Class Image</label>
                 <div className="flex items-center gap-4">
                   {thumbnailPreview && (
-                    <div className="h-20 w-32 rounded overflow-hidden bg-gray-200">
-                      <Image src={thumbnailPreview} alt="Preview" className="h-full w-full object-cover" />
+                    <div className="h-20 w-32 rounded overflow-hidden bg-gray-200 relative">
+                      <Image src={thumbnailPreview} alt="Preview" width={128} height={80} className="h-full w-full object-cover" />
                     </div>
                   )}
                   <input

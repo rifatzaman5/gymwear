@@ -70,13 +70,14 @@ const AllClasses: React.FC<AllClassesProps> = ({
             key={gymClass._id}
             className="bg-white shadow rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-200"
           >
-            <div className="relative h-48 bg-gray-200">
+            <div className="relative h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
               {gymClass.thumbnail ? (
                 <Image
                   src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${gymClass.thumbnail}`}
                   alt={gymClass.name}
-                  fill
-                  className="object-cover"
+                  width={400}
+                  height={192}
+                  className="object-cover w-full h-full"
                 />
               ) : (
                 <div className="flex items-center justify-center h-full bg-gradient-to-br from-indigo-100 to-purple-100">
