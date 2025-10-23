@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { FiHome, FiUsers, FiPackage, FiDollarSign, FiSettings, FiBookOpen, FiImage, FiEdit3, FiMessageSquare, FiTag, FiUserCheck, FiActivity } from 'react-icons/fi';
+import { FiHome, FiUsers, FiPackage, FiDollarSign, FiSettings, FiBookOpen, FiImage, FiEdit3, FiMessageSquare, FiTag, FiUserCheck, FiActivity, FiShoppingBag } from 'react-icons/fi';
 
 interface MenuItem {
   name: string;
@@ -30,6 +30,7 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { name: 'Blogs', path: '/admin/blogs', icon: <FiBookOpen className="w-5 h-5" /> },
     { name: 'Blog Settings', path: '/admin/blog-settings', icon: <FiEdit3 className="w-5 h-5" /> },
     { name: 'Orders', path: '/admin/orders', icon: <FiDollarSign className="w-5 h-5" /> },
+    { name: 'Package Orders', path: '/admin/package-orders', icon: <FiShoppingBag className="w-5 h-5" /> },
     { name: 'Settings', path: '/admin/settings', icon: <FiSettings className="w-5 h-5" /> },
   ];
 
