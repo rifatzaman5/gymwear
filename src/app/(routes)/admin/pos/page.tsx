@@ -234,6 +234,11 @@ export default function POSPage() {
 
   const handlePaymentConfirm = async (paymentMethod: PaymentMethodType, cashAmount?: number) => {
     try {
+      console.log('=== Frontend: Creating POS Order ===');
+      console.log('Cart items:', cart.items);
+      console.log('Payment method:', paymentMethod);
+      console.log('Cash amount:', cashAmount);
+
       const orderData: POSOrderData = {
         items: cart.items.map(item => ({
           product: item.product._id,
@@ -257,7 +262,11 @@ export default function POSPage() {
         isPOS: true,
       };
 
+      console.log('Order data being sent:', JSON.stringify(orderData, null, 2));
+
       const order = await createPOSOrder(orderData);
+
+      console.log('Order created successfully:', order);
 
       // Success!
       alert(`Order #${order.orderNumber} completed successfully!`);
@@ -278,8 +287,12 @@ export default function POSPage() {
       loadRecentOrders();
       setActiveTab('history');
     } catch (error) {
-      console.error('Payment failed:', error);
-      alert(`Payment failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('=== Frontend: Order Creation Failed ===');
+      console.error('Error details:', error);
+      console.error('Error message:', error instanceof Error ? error.message : 'Unknown error');
+      console.error('Error stack:', error instanceof Error ? error.stack : '');
+
+      alert(`Payment failed: ${error instanceof Error ? error.message : 'Unknown error'}. Check console for details.`);
     }
   };
 
