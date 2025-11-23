@@ -2,25 +2,36 @@
 'use client';
 
 import { POSOrder } from '../types';
-import { Receipt, Clock } from 'lucide-react';
+import { Receipt, Clock, Eye } from 'lucide-react';
 
 interface SalesHistoryProps {
   orders: POSOrder[];
   onViewReceipt?: (order: POSOrder) => void;
+  showDate?: boolean;
 }
 
-export default function SalesHistory({ orders, onViewReceipt }: SalesHistoryProps) {
+export default function SalesHistory({ orders, onViewReceipt, showDate = false }: SalesHistoryProps) {
   if (orders.length === 0) {
     return (
       <div className="text-center py-8 text-gray-500">
         <Receipt className="h-12 w-12 mx-auto mb-2 text-gray-400" />
-        <p>No sales today</p>
+        <p>{showDate ? 'No sales found' : 'No sales today'}</p>
       </div>
     );
   }
 
   const formatTime = (dateString: string) => {
-    return new Date(dateString).toLocaleTimeString('en-US', {
+    const date = new Date(dateString);
+    if (showDate) {
+      return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    return date.toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
     });
@@ -74,8 +85,17 @@ export default function SalesHistory({ orders, onViewReceipt }: SalesHistoryProp
             </div>
           </div>
 
-          <div className="text-sm text-gray-600">
-            {order.items.length} item(s)
+          <div className="flex items-center justify-between">
+            <div className="text-sm text-gray-600">
+              {order.items.length} item(s)
+            </div>
+            <button
+              onClick={() => window.open(`/admin/pos/invoice/${order._id}`, '_blank')}
+              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+              title="View Invoice"
+            >
+              <Eye className="h-4 w-4" />
+            </button>
           </div>
 
           {onViewReceipt && (

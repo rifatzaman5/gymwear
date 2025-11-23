@@ -14,7 +14,7 @@ import SalesHistory from './components/SalesHistory';
 import { getPOSProducts } from './services/posProductService';
 import { createPOSOrder, getPOSOrders } from './services/posOrderService';
 import { holdCart, getHeldCarts, retrieveHeldCart, clearHeldCart } from './services/posCartService';
-import { Archive, Receipt, Filter } from 'lucide-react';
+import { Archive, Receipt, Filter, History } from 'lucide-react';
 
 const TAX_RATE = 0.08; // 8% tax rate
 
@@ -35,7 +35,8 @@ export default function POSPage() {
   const [loading, setLoading] = useState(false);
   const [heldCarts, setHeldCarts] = useState(getHeldCarts());
   const [recentOrders, setRecentOrders] = useState<POSOrder[]>([]);
-  const [activeTab, setActiveTab] = useState<'products' | 'held' | 'history'>('products');
+  const [allOrders, setAllOrders] = useState<POSOrder[]>([]);
+  const [activeTab, setActiveTab] = useState<'products' | 'held' | 'history' | 'allSales'>('products');
 
   // Modals
   const [showCustomerSelector, setShowCustomerSelector] = useState(false);
@@ -88,6 +89,15 @@ export default function POSPage() {
       setRecentOrders(orders);
     } catch (error) {
       console.error('Failed to load recent orders:', error);
+    }
+  };
+
+  const loadAllOrders = async () => {
+    try {
+      const { orders } = await getPOSOrders(undefined, 100);
+      setAllOrders(orders);
+    } catch (error) {
+      console.error('Failed to load all orders:', error);
     }
   };
 
@@ -344,6 +354,20 @@ export default function POSPage() {
               <Receipt className="h-4 w-4 inline mr-2" />
               Today's Sales
             </button>
+            <button
+              onClick={() => {
+                setActiveTab('allSales');
+                loadAllOrders();
+              }}
+              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                activeTab === 'allSales'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              <History className="h-4 w-4 inline mr-2" />
+              All Sales
+            </button>
           </div>
 
           {/* Search - Only show for products tab */}
@@ -379,6 +403,10 @@ export default function POSPage() {
 
           {activeTab === 'history' && (
             <SalesHistory orders={recentOrders} />
+          )}
+
+          {activeTab === 'allSales' && (
+            <SalesHistory orders={allOrders} showDate />
           )}
         </div>
       </div>

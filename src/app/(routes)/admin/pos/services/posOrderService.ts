@@ -98,3 +98,6 @@ export async function getOrderById(orderId: string): Promise<POSOrder | null> {
   const response = await res.json();
   return response.data || null;
 }
+
+// Alias for clarity
+export const getPOSOrderById = getOrderById;
