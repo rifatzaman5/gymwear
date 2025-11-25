@@ -5,6 +5,25 @@ import Image from "next/image";
 import "@fortawesome/fontawesome-free/css/all.css";
 import { publicProductService, type PublicProduct } from "../services/publicProductService";
 
+// Helper function to get proper image URL
+const getProductImageUrl = (product: PublicProduct): string => {
+  const rawUrl = product.productType === 'variant' && product.colorMedia
+    ? Object.values(product.colorMedia)[0]?.thumbnailUrl
+    : product.thumbnailUrl;
+
+  if (!rawUrl || rawUrl.trim() === '') {
+    return '/images/gym-5.svg';
+  }
+
+  // If it's already a full URL, return as is
+  if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+    return rawUrl;
+  }
+
+  // Otherwise prepend backend URL
+  return `${process.env.NEXT_PUBLIC_BACKEND_URL || ''}${rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`}`;
+};
+
 const TheBest: React.FC = () => {
   const [wishlistStates, setWishlistStates] = useState<{ [key: string]: boolean }>({});
   const [products, setProducts] = useState<PublicProduct[]>([]);
@@ -145,11 +164,7 @@ const TheBest: React.FC = () => {
                       >
                         <div className="relative w-full h-full">
                           <Image
-                            src={`${process.env.NEXT_PUBLIC_BACKEND_URL || ''}${(
-                              product.productType === 'variant' && product.colorMedia
-                                ? Object.values(product.colorMedia)[0]?.thumbnailUrl
-                                : product.thumbnailUrl
-                            ) || '/public/images/placeholder.png'}`}
+                            src={getProductImageUrl(product)}
                             alt={product.name}
                             fill
                             className="object-cover"

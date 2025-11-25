@@ -1,6 +1,6 @@
 // src/app/(routes)/product-detail/services/productDetailService.ts
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
 
 // Product detail interfaces
 export interface ProductVariant {
@@ -323,16 +323,16 @@ class ProductDetailService {
 
   // Helper method to get full image URL
   getImageUrl(imagePath: string): string {
-    if (!imagePath) return '/images/placeholder-product.jpg';
-    
+    if (!imagePath || imagePath.trim() === '') return '/images/gym-5.svg';
+
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return imagePath;
     }
-    
+
     if (imagePath.startsWith('/uploads/')) {
       return `${API_BASE_URL}${imagePath}`;
     }
-    
+
     return imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
   }
 

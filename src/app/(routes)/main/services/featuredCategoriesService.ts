@@ -30,7 +30,7 @@ export interface FeaturedCategoryWithProducts {
 
 // Map backend URLs to absolute URLs
 function absolutizeUrl(url?: string): string | undefined {
-  if (!url) return url;
+  if (!url || url.trim() === '') return undefined;
   if (/^https?:\/\//i.test(url)) return url;
   const base = (API_BASE_URL || '').replace(/\/$/, '');
   const path = url.startsWith('/') ? url : `/${url}`;

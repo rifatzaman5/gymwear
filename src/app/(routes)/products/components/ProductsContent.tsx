@@ -6,6 +6,25 @@ import { useSearchParams } from "next/navigation";
 import { publicProductService, type PublicProduct } from "../../main/services/publicProductService";
 import { addToCart, type AddToCartParams } from "../../../../helper/cartHelper";
 
+// Helper function to get proper image URL
+const getProductImageUrl = (product: PublicProduct): string => {
+  const rawUrl = product.productType === 'variant' && product.colorMedia
+    ? Object.values(product.colorMedia)[0]?.thumbnailUrl
+    : product.thumbnailUrl;
+
+  if (!rawUrl || rawUrl.trim() === '') {
+    return '/images/gym-5.svg';
+  }
+
+  // If it's already a full URL, return as is
+  if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+    return rawUrl;
+  }
+
+  // Otherwise prepend backend URL
+  return `${process.env.NEXT_PUBLIC_BACKEND_URL || ''}${rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`}`;
+};
+
 export default function ProductsContent() {
   const searchParams = useSearchParams();
   const categoryFilter = searchParams.get('category');
@@ -168,11 +187,7 @@ export default function ProductsContent() {
               <Link href={`/product-detail/${product._id}`}>
                 <div className="relative h-64 bg-gray-100">
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_BACKEND_URL}${
-                      product.productType === 'variant' && product.colorMedia
-                        ? Object.values(product.colorMedia)[0]?.thumbnailUrl
-                        : product.thumbnailUrl || '/images/placeholder.png'
-                    }`}
+                    src={getProductImageUrl(product)}
                     alt={product.name}
                     fill
                     className="object-cover"

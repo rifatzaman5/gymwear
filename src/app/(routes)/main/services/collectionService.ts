@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
 
 export interface ProductVariant {
   color: string;
@@ -84,12 +84,12 @@ export const collectionService = {
   getProductImage(product: Product): string {
     // Priority: thumbnailUrl -> first banner -> fallback
     let imageUrl = product.thumbnailUrl;
-    
-    if (!imageUrl && product.bannerUrls && product.bannerUrls.length > 0) {
+
+    if ((!imageUrl || imageUrl.trim() === '') && product.bannerUrls && product.bannerUrls.length > 0) {
       imageUrl = product.bannerUrls[0];
     }
-    
-    if (!imageUrl) {
+
+    if (!imageUrl || imageUrl.trim() === '') {
       // Use a variety of fallback images
       const fallbackImages = [
         '/images/gym-2.svg',
@@ -104,12 +104,12 @@ export const collectionService = {
     }
     
     // If it's already a full URL, return as is
-    if (imageUrl.startsWith('http')) {
+    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
       return imageUrl;
     }
-    
+
     // Otherwise, prepend the backend URL
-    return `${API_BASE_URL}${imageUrl}`;
+    return `${API_BASE_URL}${imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`}`;
   },
 
 };

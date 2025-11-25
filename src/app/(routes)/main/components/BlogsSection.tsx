@@ -40,10 +40,10 @@ const BlogsSection: React.FC = () => {
 
   // Helper function to get absolute image URL
   const getImageUrl = (imagePath?: string) => {
-    if (!imagePath) return '/images/hero.svg'; // fallback image
+    if (!imagePath || imagePath.trim() === '') return '/images/hero.svg'; // fallback image
     if (imagePath.startsWith('http')) return imagePath;
-    
-    const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+    const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL || '';
     return `${baseUrl}${imagePath.startsWith('/') ? imagePath : `/${imagePath}`}`;
   };
 

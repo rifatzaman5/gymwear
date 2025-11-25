@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
 
 export interface BlogCategory {
   _id: string;
@@ -61,11 +61,11 @@ export const blogsService = {
    * Helper function to convert relative URLs to absolute URLs
    */
   getAbsoluteImageUrl(imagePath?: string): string | undefined {
-    if (!imagePath) return undefined;
-    
+    if (!imagePath || imagePath.trim() === '') return undefined;
+
     // If already absolute URL, return as is
-    if (imagePath.startsWith('http')) return imagePath;
-    
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) return imagePath;
+
     // Convert relative to absolute
     return `${API_BASE_URL}${imagePath.startsWith('/') ? imagePath : `/${imagePath}`}`;
   },

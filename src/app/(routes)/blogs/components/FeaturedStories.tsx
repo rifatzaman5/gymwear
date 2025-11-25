@@ -170,9 +170,13 @@ const FeaturedStories: React.FC = () => {
                       <article className="gym-blog-card-gradient rounded-xl overflow-hidden gym-blog-hover-lift transition-all duration-500 group">
                         <div className="relative h-48 overflow-hidden">
                           <Image
-                            src={blog.thumbnail?.startsWith('/uploads/')
-                              ? `${process.env.NEXT_PUBLIC_BACKEND_URL}${blog.thumbnail}`
-                              : blog.thumbnail || "/images/gym-blog-1.svg"}
+                            src={
+                              !blog.thumbnail || blog.thumbnail.trim() === ''
+                                ? "/images/gym-blog-1.svg"
+                                : blog.thumbnail.startsWith('http://') || blog.thumbnail.startsWith('https://')
+                                  ? blog.thumbnail
+                                  : `${process.env.NEXT_PUBLIC_BACKEND_URL || ''}${blog.thumbnail.startsWith('/') ? blog.thumbnail : `/${blog.thumbnail}`}`
+                            }
                             alt={blog.title}
                             fill
                             className="object-cover group-hover:scale-110 transition-transform duration-500"

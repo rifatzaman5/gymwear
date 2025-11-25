@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL ;
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
 
 export interface PopularCategory {
   _id: string;
@@ -50,18 +50,18 @@ export const popularCategoriesService = {
   getCategoryImage(category: PopularCategory): string {
     // Priority: thumbnailUrl -> bannerUrl -> fallback
     const imageUrl = category.thumbnailUrl || category.bannerUrl;
-    
-    if (!imageUrl) {
+
+    if (!imageUrl || imageUrl.trim() === '') {
       return '/images/gym-5.svg'; // fallback image
     }
     
     // If it's already a full URL, return as is
-    if (imageUrl.startsWith('http')) {
+    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
       return imageUrl;
     }
-    
+
     // Otherwise, prepend the backend URL
-    return `${API_BASE_URL}${imageUrl}`;
+    return `${API_BASE_URL}${imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`}`;
   }
 };
 
