@@ -160,7 +160,7 @@ export default function InvoicePage() {
                 <tr key={index} className="border-b">
                   <td className="py-3">
                     <div className="font-medium text-gray-900">
-                      {item.product?.name || 'Product'}
+                      {typeof item.product === 'object' ? item.product?.name : 'Product'}
                     </div>
                     {(item.color || item.size) && (
                       <div className="text-sm text-gray-500">

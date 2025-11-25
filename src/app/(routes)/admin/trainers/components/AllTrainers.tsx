@@ -183,8 +183,8 @@ const AllTrainers: React.FC<AllTrainersProps> = ({
           <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-gray-700">
-                Showing <span className="font-medium">{((pagination.page - 1) * pagination.limit) + 1}</span> to{' '}
-                <span className="font-medium">{Math.min(pagination.page * pagination.limit, pagination.total)}</span> of{' '}
+                Showing <span className="font-medium">{((pagination.page - 1) * Math.ceil(pagination.total / pagination.pages)) + 1}</span> to{' '}
+                <span className="font-medium">{Math.min(pagination.page * Math.ceil(pagination.total / pagination.pages), pagination.total)}</span> of{' '}
                 <span className="font-medium">{pagination.total}</span> results
               </p>
             </div>

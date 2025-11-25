@@ -199,7 +199,7 @@ export default function POSPage() {
       ? `${customer.firstName} ${customer.lastName}`
       : undefined;
 
-    holdCart({ ...cart, customer }, customerName);
+    holdCart({ ...cart, customer: customer ?? undefined }, customerName);
     setHeldCarts(getHeldCarts());
 
     // Clear current cart

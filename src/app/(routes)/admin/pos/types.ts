@@ -76,7 +76,7 @@ export interface PaymentMethod {
 }
 
 export interface POSOrderItem {
-  product: string; // Product ID
+  product: string | { _id: string; name: string }; // Product ID or populated product
   variantId?: string;
   sku: string;
   quantity: number;
